@@ -10,14 +10,9 @@ public class BodyController_Base : MonoBehaviour
 {
     public Transform trans_Offset;
     public SortingGroup sortingGroup_Root;
-    protected float float_Speed = 0;
-    public float GetSpeed()
-    {
-        return float_Speed;
-    }
     public virtual void Start()
     {
-        Local_ResetPos(transform.position);
+        ResetPos(transform.position);
 
     }
     public virtual void Update()
@@ -25,30 +20,54 @@ public class BodyController_Base : MonoBehaviour
         UpdateVehicleFront();
         UpdateWave(Time.deltaTime);
     }
-    #region//检查
+    #region//检查速度
     protected Vector2 vector2_Last;
     protected Vector2 vector2_Cur;
     protected Vector2 vector2_Dir;
-    public virtual void Local_CheckPos(float dt,float dtRec)
+    protected float float_SpeedCur = 0;
+    private float float_SpeedSmooth = 0f;
+    private float float_LockSpeedTimer = 0;
+    private const float SMOOTH_FACTOR = 0.75f;
+    public float GetSpeed()
+    {
+        return float_SpeedCur;
+    }
+    public void CheckPos(float dt, float dtRec, float speedCommon)
     {
         vector2_Cur = transform.position;
-        vector2_Dir = vector2_Cur - vector2_Last;
         if (bool_Ride)
         {
-            float_Speed = 0;
+            float_SpeedCur = 0;
         }
         else
         {
-            //float distanceManhattan = Mathf.Abs(vector2_Dir.x) + Mathf.Abs(vector2_Dir.y);
-            float distanceManhattan = Vector2.Distance(vector2_Cur, vector2_Last);
-            float_Speed = Math.Min(distanceManhattan * dtRec, 10);
+            vector2_Dir = vector2_Cur - vector2_Last;
+            float_SpeedCur = Math.Min(vector2_Dir.magnitude * dtRec, 10);
+            float_SpeedSmooth = Mathf.Lerp(float_SpeedSmooth, float_SpeedCur, SMOOTH_FACTOR);
+            //Debug.Log(float_SpeedSmooth);
         }
-
-        UpdateBody(dt);
-        PlaySpeedEffect(dt);
+        if (float_LockSpeedTimer <= 0)
+        {
+            CheckSpeed(float_SpeedCur, float_SpeedSmooth, speedCommon);
+        }
+        else
+        {
+            float_LockSpeedTimer -= dt;
+        }
         vector2_Last = vector2_Cur;
     }
-    public void Local_ResetPos(Vector2 pos)
+    public void CheckSpeed(float speedCur, float speedSmooth, float speedCommon)
+    {
+        if (speedCur > 0.1f)
+        {
+            PlayMove(MathF.Max(speedCur, 2), speedSmooth > speedCommon + 1);
+        }
+        else
+        {
+            PlayIdle(1);
+        }
+    }
+    public void ResetPos(Vector2 pos)
     {
         vector2_Cur = pos;
         vector2_Last = pos;
@@ -75,27 +94,14 @@ public class BodyController_Base : MonoBehaviour
         bodyAction_Cur.bodyLockTime = lockTime;
         if (bodyAction_Cur.bodyActionPos != null)
         {
-            Local_ResetPos((Vector2)bodyAction_Cur.bodyActionPos);
+            ResetPos((Vector2)bodyAction_Cur.bodyActionPos);
         }
     }
     public BodyAction GetBodyAction()
     {
         return bodyAction_Cur;
     }
-    public void UpdateBody(float dt)
-    {
-        if (float_Speed > 0.1f)
-        {
-            float anmiaSpeed = Mathf.Min(float_Speed, 5);
-            PlayMove(anmiaSpeed);
-        }
-        else
-        {
-            PlayIdle(1);
-        }
-
-    }
-    public void PlayMove(float anmiaSpeed)
+    public virtual void PlayMove(float anmiaSpeed, bool speedUp = false)
     {
         if (bool_StandOnWater)
         {
@@ -121,9 +127,12 @@ public class BodyController_Base : MonoBehaviour
         }
         turnDir = (vector2_Cur - vector2_Last).normalized;
         if (turnDir.x > 0.1f) TurnRight();
-        if (turnDir.x < -0.1f) TurnLeft();
+        else if (turnDir.x < -0.1f) TurnLeft();
+        if (turnDir.y > 0.1f) TurnUp();
+        else if (turnDir.y < -0.1f) TurnDown();
+
     }
-    public void PlayIdle(float anmiaSpeed)
+    public virtual void PlayIdle(float anmiaSpeed)
     {
         if (GetBodyAction().bodyActionType == BodyActionType.Walk)
         {
@@ -139,6 +148,7 @@ public class BodyController_Base : MonoBehaviour
     }
     public void PlayBodyAction(BodyActionType bodyActionType, float speed, Vector2? lockPos = null)
     {
+        float_LockSpeedTimer = 0.5f;
         switch (bodyActionType)
         {
             case BodyActionType.LayToUp:
@@ -148,6 +158,7 @@ public class BodyController_Base : MonoBehaviour
                 SetAnimatorBool(BodyPart.Body, "Walk", false);
                 SetAnimatorTrigger(BodyPart.Head, "Sleep");
                 SetAnimatorBool(BodyPart.Head, "Walk", false);
+                SetAnimatorBool(BodyPart.Hand, "Walk", false);
                 break;
             case BodyActionType.LayToLeft:
                 SetBodyAction(bodyActionType, lockPos, 0.2f);
@@ -157,6 +168,7 @@ public class BodyController_Base : MonoBehaviour
                 SetAnimatorBool(BodyPart.Body, "Walk", false);
                 SetAnimatorTrigger(BodyPart.Head, "Sleep");
                 SetAnimatorBool(BodyPart.Head, "Walk", false);
+                SetAnimatorBool(BodyPart.Hand, "Walk", false);
                 break;
             case BodyActionType.LayToRight:
                 SetBodyAction(bodyActionType, lockPos, 0.2f);
@@ -166,6 +178,7 @@ public class BodyController_Base : MonoBehaviour
                 SetAnimatorBool(BodyPart.Body, "Walk", false);
                 SetAnimatorTrigger(BodyPart.Head, "Sleep");
                 SetAnimatorBool(BodyPart.Head, "Walk", false);
+                SetAnimatorBool(BodyPart.Hand, "Walk", false);
                 break;
             case BodyActionType.SitToRight:
                 SetBodyAction(bodyActionType, lockPos, 0.2f);
@@ -174,6 +187,7 @@ public class BodyController_Base : MonoBehaviour
                 SetAnimatorTrigger(BodyPart.Body, "SitDown");
                 SetAnimatorBool(BodyPart.Body, "Walk", false);
                 SetAnimatorBool(BodyPart.Head, "Walk", false);
+                SetAnimatorBool(BodyPart.Hand, "Walk", false);
                 break;
             case BodyActionType.SitToLeft:
                 SetBodyAction(bodyActionType, lockPos, 0.2f);
@@ -182,14 +196,7 @@ public class BodyController_Base : MonoBehaviour
                 SetAnimatorTrigger(BodyPart.Body, "SitDown");
                 SetAnimatorBool(BodyPart.Body, "Walk", false);
                 SetAnimatorBool(BodyPart.Head, "Walk", false);
-                break;
-            case BodyActionType.SitToDown:
-                SetBodyAction(bodyActionType, lockPos, 0.2f);
-                TurnRight();
-                SetAnimatorFloat(BodyPart.Body, "Speed", speed);
-                SetAnimatorTrigger(BodyPart.Body, "SitDown");
-                SetAnimatorBool(BodyPart.Body, "Walk", false);
-                SetAnimatorBool(BodyPart.Head, "Walk", false);
+                SetAnimatorBool(BodyPart.Hand, "Walk", false);
                 break;
             case BodyActionType.RideOn:
                 SetBodyAction(bodyActionType, lockPos, 0.2f);
@@ -197,6 +204,7 @@ public class BodyController_Base : MonoBehaviour
                 SetAnimatorFloat(BodyPart.Body, "Speed", speed);
                 SetAnimatorBool(BodyPart.Body, "Walk", false);
                 SetAnimatorBool(BodyPart.Head, "Walk", false);
+                SetAnimatorBool(BodyPart.Hand, "Walk", false);
                 SetAnimatorTrigger(BodyPart.Body, "RideOn");
                 break;
             case BodyActionType.RideOff:
@@ -205,6 +213,7 @@ public class BodyController_Base : MonoBehaviour
                 SetAnimatorFloat(BodyPart.Body, "Speed", speed);
                 SetAnimatorBool(BodyPart.Body, "Walk", false);
                 SetAnimatorBool(BodyPart.Head, "Walk", false);
+                SetAnimatorBool(BodyPart.Hand, "Walk", false);
                 SetAnimatorTrigger(BodyPart.Body, "RideOff");
                 break;
         }
@@ -220,12 +229,17 @@ public class BodyController_Base : MonoBehaviour
                 SetAnimatorTrigger(BodyPart.Head, "Pick");
                 break;
             case HeadActionType.Work:
-                Debug.Log("aaahead");
                 SetAnimatorTrigger(BodyPart.Head, "Work");
+                break;
+            case HeadActionType.Yell:
+                SetAnimatorTrigger(BodyPart.Head, "Yell");
+                break;
+            case HeadActionType.Talk:
+                SetAnimatorTrigger(BodyPart.Head, "Talk");
                 break;
         }
     }
-    public void PlayHandAction(HandActionType handAction, float speed = 1)
+    public void PlayHandAction(HandActionType handAction)
     {
         switch (handAction)
         {
@@ -243,6 +257,12 @@ public class BodyController_Base : MonoBehaviour
                 break;
             case HandActionType.PunchLeft:
                 SetAnimatorTrigger(BodyPart.Hand, "PunchLeft");
+                break;
+            case HandActionType.Greeting:
+                SetAnimatorTrigger(BodyPart.Hand, "Greeting");
+                break;
+            case HandActionType.Gesture:
+                SetAnimatorTrigger(BodyPart.Hand, $"Gesture_{UnityEngine.Random.Range(0,2)}");
                 break;
         }
     }
@@ -279,7 +299,6 @@ public class BodyController_Base : MonoBehaviour
     public Vector2 faceDir;
     [HideInInspector]
     public Vector2 turnDir;
-    protected bool turnRight = true;
     protected bool faceRight = true;
     /// <summary>
     /// 面向左边
@@ -300,7 +319,6 @@ public class BodyController_Base : MonoBehaviour
     /// </summary>
     public virtual void TurnLeft()
     {
-        turnRight = false;
         if (faceRight) { FaceRight(); }
         else { FaceLeft(); }
     }
@@ -309,10 +327,24 @@ public class BodyController_Base : MonoBehaviour
     /// </summary>
     public virtual void TurnRight()
     {
-        turnRight = true;
         if (faceRight) { FaceRight(); }
         else { FaceLeft(); }
     }
+    /// <summary>
+    /// 转向上面
+    /// </summary>
+    public virtual void TurnUp()
+    {
+
+    }
+    /// <summary>
+    /// 转向下面
+    /// </summary>
+    public virtual void TurnDown()
+    {
+
+    }
+
     #endregion
     #region//步伐
     protected int int_StepAudioIndex = 0;
@@ -322,9 +354,9 @@ public class BodyController_Base : MonoBehaviour
     }
     public virtual void PlayStep()
     {
-        if (int_StepAudioIndex > 0) AudioManager.Instance.Play3DEffect(int_StepAudioIndex + new System.Random().Next(0, 9), transform.position);
+        if (int_StepAudioIndex > 0) AudioManager.Instance.Play3DEffect(int_StepAudioIndex + UnityEngine.Random.Range(0, 9), transform.position);
     }
-    public virtual void PlaySpeedEffect(float dt)
+    public virtual void PlaySpeedEffect(bool play)
     {
 
     }
@@ -409,7 +441,7 @@ public class BodyController_Base : MonoBehaviour
             else
             {
                 //if (float_WaveTimer > 0) LiquidManager.Instance.AddWave(transform.position + vector_WaveOffset);
-                if (float_Speed > 0.1) LiquidManager.Instance.AddWave(transform.position + vector_WaveOffset);
+                if (float_SpeedCur > 0.1) LiquidManager.Instance.AddWave(transform.position + vector_WaveOffset);
                 float_WaveTimer -= dt;
             }
         }
@@ -433,7 +465,7 @@ public class BodyController_Base : MonoBehaviour
 
     #endregion
     #region//死亡
-    public virtual void Dead()
+    public virtual void Dead(int damageVal, int damageState, Vector2 damageDir, bool slow = false)
     {
 
     }
@@ -468,7 +500,6 @@ public enum BodyActionType
     LayToUp,
     SitToRight,
     SitToLeft,
-    SitToDown,
     RideOn,
     RideOff,
     Swim,
@@ -478,6 +509,8 @@ public enum HeadActionType
     Default,
     Eat,
     Pick,
+    Yell, 
+    Talk,
     Work
 }
 public enum HandActionType
@@ -488,4 +521,6 @@ public enum HandActionType
     PunchRight,
     PunchLeft,
     Work,
+    Greeting,
+    Gesture,
 }

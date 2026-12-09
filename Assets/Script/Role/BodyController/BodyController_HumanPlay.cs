@@ -11,6 +11,7 @@ public class BodyController_HumanPlay : BodyController_Human
     private bool bool_StepLeft = false;
     private float float_rotateSpeed = 5;
     private const float float_SpeedLineMinSpeed = 5;
+    private bool bool_ShowSpeedEffect = false;
     public override void PlayStep()
     {
         if (bool_StepLeft) particleSystem_Dust_Left?.Play();
@@ -19,12 +20,16 @@ public class BodyController_HumanPlay : BodyController_Human
         bool_StepLeft = !bool_StepLeft;
         base.PlayStep();
     }
-    public override void PlaySpeedEffect(float dt)
+    public override void PlaySpeedEffect(bool play)
     {
-        particleSystem_SpeedLine.transform.right = Vector3.Slerp(particleSystem_SpeedLine.transform.right, vector2_Dir, float_rotateSpeed * dt);
-
-        if (float_Speed > float_SpeedLineMinSpeed) particleSystem_SpeedLine?.Play();
-        else particleSystem_SpeedLine?.Stop();
-        base.PlaySpeedEffect(dt);
+        //if (bool_ShowSpeedEffect != play)
+        //{
+        //    particleSystem_SpeedLine.transform.right = vector2_Dir;
+        //    bool_ShowSpeedEffect = play;
+        //    if (bool_ShowSpeedEffect) particleSystem_SpeedLine?.Play();
+        //    else particleSystem_SpeedLine?.Stop();
+        //}
+        base.PlaySpeedEffect(play);
     }
+
 }

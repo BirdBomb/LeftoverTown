@@ -6,115 +6,46 @@ using UnityEngine;
 
 public class AcrorManager_Zombie_Runner : ActorManager_Monster
 {
-    [Header("Åü¿³ÉËº¦")]
-    public int Hack_DamageVal;
-    [Header("Åü¿³·¶Î§")]
-    public float Hack_Range;
-    [Header("ÌøÅüÉËº¦")]
-    public int Jump_DamageVal;
-    [Header("ÌøÅü·¶Î§")]
-    public float Jump_Range;
-    [Header("ÌøÅü×îÐ¡¾àÀë")]
-    public float Jump_MinDistance;
-    [Header("ÌøÅü×î´ó¾àÀë")]
-    public float Jump_MaxDistance;
-    public System.Random random = new System.Random();
-    #region//¼àÌý
-    public override void ForState_Listen_MyselfInjured(int parameter, HpChangeReason reason, NetworkId id)
+    public override void All_BindStates()
     {
-        NetworkObject networkObject = actorNetManager.Runner.FindObject(id);
-        if (networkObject != null && networkObject.TryGetComponent(out ActorManager who) && who.actorAuthority.isPlayer)
-        {
-            State_InAttack(who);
-        }
+        All_InitializeStates
+            (
+            new ActorPerceive_Monster(this),
+            new ActorSchedule_AnimalNightTime(this),
+            null,
+            new ActorCombat_Melee(this),
+            new ActorIdle_Monster(this),
+            new ActorSocial_Monster(this),
+            new ActorSleep_SleepInHome(this),
+            null,
+            null
+            );
     }
-
-    #endregion
-    #region//¼ì²é
-    public override bool State_CheckNearbyActor()
-    {
-        if (brainManager.globalTime_Now != GlobalTime.Evening) { return true; }
-        List<ActorManager> temp = brainManager.State_GetNearbyActors();
-        foreach (ActorManager actor in temp)
-        {
-            if (actionManager.LookAt(actor, State_CalculateView()))
-            {
-                if (actor.statusManager.statusType != StatusType.Animal_Common && actor.statusManager.statusType != StatusType.Monster_Common)
-                {
-                    State_InAttack(actor);
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    #endregion
-    #region//Ë¼¿¼
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
-    {
-        switch (time)
-        {
-            case GlobalTime.Evening:
-                {
-                    State_Think_GoToStroll_Long(2, 5);
-                    return;
-                }
-        }
-        if (pathManager.vector3Int_CurPos == brainManager.state_homePostion.position)
-        {
-            actionManager.Despawn();
-        }
-        else
-        {
-            if (!State_Think_GoToHome()) State_Think_GoToStroll_Long(2, 5);
-        }
-        actionManager.TakeDamage(10, DamageState.RealDamage, null);
-    }
-    #endregion
     #region//¼¼ÄÜ
     private enum Skill
     {
         Hack,
         Jump
     }
-    public override void State_AttackLoop()
+    public override void State_AttackSkill(ActorManager target)
     {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
+        if (Vector3.Distance(target.transform.position, transform.position) < Hack_Range)
         {
-            float realDistance = (target.transform.position - transform.position).sqrMagnitude;
-            if (realDistance > 1)
-            {
-                State_Follow(target.pathManager.vector3Int_CurPos);
-            }
+            actorNetManager.RPC_State_NpcUseSkill((int)Skill.Hack, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id, 0);
+            pathManager.State_Stop(1);
+            State_SetStateTimer(Hack_CD);
         }
-        base.State_AttackLoop();
-    }
-    public override bool State_Attack()
-    {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
+        else 
         {
-            if (State_CheckingHackDistance())
-            {
-                pathManager.State_Stop(1f);
-                State_RsetAttackTime(float_StateAttackCD);
-                actorNetManager.RPC_State_NpcUseSkill((int)Skill.Hack, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id);
-                return true;
-            }
-            if (State_CheckingJumpDistance())
-            {
-                if (random.Next(0, 10) > 5)
-                {
-                    pathManager.State_Stop(1f);
-                    State_RsetAttackTime(float_StateAttackCD);
-                    actorNetManager.RPC_State_NpcUseSkill((int)Skill.Jump, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id);
-                }
-                return true;
-            }
+            actorNetManager.RPC_State_NpcUseSkill((int)Skill.Jump, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id, 0);
+            pathManager.State_Stop(1);
+            State_SetStateTimer(Jump_CD);
 
         }
-        return false;
+        base.State_AttackSkill(target);
     }
-    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId)
+
+    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId, short seed = 0)
     {
         switch ((Skill)id) 
         {
@@ -129,10 +60,15 @@ public class AcrorManager_Zombie_Runner : ActorManager_Monster
                     break;
                 }
         }
-        base.ForAll_Listen_NpcAction(id, vector3, networkId);
+        base.ForAll_Listen_NpcAction(id, vector3, networkId, seed);
     }
     #endregion
     #region//Åü¿³
+    [Header("Åü¿³ÉËº¦")]
+    public int Hack_DamageVal;
+    [Header("Åü¿³·¶Î§")]
+    public float Hack_Range;
+    private const float Hack_CD = 2;
     private void AllClient_Hack(Vector3Int vector3, NetworkId networkId)
     {
         actionManager.TurnTo(actorNetManager.Runner.FindObject(networkId).transform.position - transform.position);
@@ -200,7 +136,7 @@ public class AcrorManager_Zombie_Runner : ActorManager_Monster
 
     public bool State_CheckingHackDistance()
     {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
+        if (brainManager.ForAll_GetHostileTarget(out ActorManager target))
         {
             return (target.transform.position - transform.position).sqrMagnitude <= Hack_Range * Hack_Range;
         }
@@ -208,6 +144,11 @@ public class AcrorManager_Zombie_Runner : ActorManager_Monster
     }
     #endregion
     #region//ÌøÔ¾
+    [Header("ÌøÅüÉËº¦")]
+    public int Jump_DamageVal;
+    [Header("ÌøÅü·¶Î§")]
+    public float Jump_Range;
+    private const float Jump_CD = 3;
     private void AllClient_Jump(Vector3Int vector3, NetworkId networkId)
     {
         if (actorNetManager.Runner.FindObject(networkId) != null)
@@ -219,7 +160,7 @@ public class AcrorManager_Zombie_Runner : ActorManager_Monster
             {
                 if (str.Equals("StartJump"))
                 {
-                    actionManager.Client_TakeForce(dir.normalized, 40);
+                    actorNetManager.State_SetExternalForce(dir.normalized * 10, ExternalForceType.Myself);
                     return true;
                 }
                 else
@@ -231,6 +172,7 @@ public class AcrorManager_Zombie_Runner : ActorManager_Monster
             {
                 if (str.Equals("OverJump"))
                 {
+                    actorNetManager.State_CleanExternalForce(ExternalForceType.Myself);
                     RaycastHit2D[] raycastHit2Ds = Physics2D.CircleCastAll(transform.position, Jump_Range, Vector2.zero);
                     foreach (RaycastHit2D hit2D in raycastHit2Ds)
                     {
@@ -265,44 +207,5 @@ public class AcrorManager_Zombie_Runner : ActorManager_Monster
         effect.GetComponent<Effect_Impact>().PlayBludgeoning(actor.transform.position - transform.position, true);
         effect.transform.position = actor.transform.position;
     }
-
-    public bool State_CheckingJumpDistance()
-    {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
-        {
-            if ((target.transform.position - transform.position).sqrMagnitude < Jump_MaxDistance * Jump_MaxDistance &&
-                (target.transform.position - transform.position).sqrMagnitude > Jump_MinDistance * Jump_MinDistance)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
     #endregion
-}
-[Serializable]
-public struct ActorConfig_ZombieRunner
-{
-    [Header("ÉúÃü")]
-    public short short_Hp;
-    [Header("»¤¼×")]
-    public short short_Armor;
-    [Header("Ä§¿¹")]
-    public short short_Resistance;
-    [Header("ÒÆ¶¯ËÙ¶È")]
-    public short short_MoveSpeed;
-    [Header("ÒÆ¶¯¾àÀë"), Range(1, 10)]
-    public short short_MoveStep;
-    [Header("Åü¿³¹¥»÷¾àÀë"), Range(1, 5)]
-    public float float_HackDistance;
-    [Header("×¼±¸ÌøÔ¾µÄ×îÐ¡¾àÀë"), Range(0, 25)]
-    public float float_MinJumpDistance;
-    [Header("×¼±¸ÌøÔ¾µÄ×î´ó¾àÀë"), Range(0, 25)]
-    public float float_MaxJumpDistance;
-    [Header("ÌøÔ¾ÉËº¦")]
-    public int int_JumpDamage;
-    [Header("Åü¿³ÉËº¦")]
-    public int int_HackDamage;
-    [Header("ÊÓÒ°¾àÀë"), Range(1, 99)]
-    public float float_ViewDistance;
 }

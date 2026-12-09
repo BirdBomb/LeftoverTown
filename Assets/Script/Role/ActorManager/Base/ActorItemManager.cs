@@ -19,8 +19,6 @@ public class ActorItemManager
     [HideInInspector]
     public ItemBase itemBase_OnBody = new ItemBase();
     private int lastItemID_OnBody = -1;
-    [HideInInspector]
-    public List<ItemBase> itemBases_InBag = new List<ItemBase>();
     public void Bind(ActorManager actorManager)
     {
         this.actorManager = actorManager;
@@ -152,6 +150,7 @@ public class ActorItemManager
         if (itemBase_OnHead != null) { itemBase_OnHead.OnHead_Over(actorManager, bodyController); }
         itemBase_OnHead = new ItemBase();
         bodyController.CleanItemOnHead();
+        bodyController.ShowHair(true);
     }
     #endregion
     #region//身
@@ -245,5 +244,60 @@ public class ActorItemManager
         initData.C = count;
         return initData;
     }
+    #endregion
+    #region//背包(State)
+    public void State_PutOnHand(Func<ItemConfig, bool> function)
+    {
+        if (itemBase_OnHand != null && function.Invoke(itemBase_OnHand.itemConfig)) return;
+        List<ItemData> items = actorManager.actorNetManager.Local_ItemBag_Get();
+        int count = items.Count;
+        if (count == 0) return;
+
+        // 构造下标数组并打乱，避免直接改动原 list
+        int[] order = new int[count];
+        for (int k = 0; k < count; k++) order[k] = k;
+        // Fisher-Yates 洗牌
+        for (int k = count - 1; k > 0; k--)
+        {
+            int r = UnityEngine.Random.Range(0, k + 1);
+            (order[k], order[r]) = (order[r], order[k]);
+        }
+
+        for (int n = 0; n < count; n++)
+        {
+            int i = order[n];
+
+            if (function.Invoke(ItemConfigData.GetItemConfig(items[i].I)))
+            {
+                int index = i;
+                ItemData itemData_Old = actorManager.actorNetManager.Local_ItemHand;
+                ItemData itemData_New = items[i];
+                actorManager.actorNetManager.Local_ItemHand_Change(itemData_Old, itemData_New);
+                actorManager.actorNetManager.Local_ItemBag_Change(index, itemData_Old);
+                return;
+            }
+        }
+    }
+    public void State_PutDownHand()
+    {
+        ItemData itemData_Old = actorManager.actorNetManager.Local_ItemHand;
+        ItemData itemData_New = new ItemData(0);
+        actorManager.actorNetManager.Local_ItemHand_Change(itemData_Old, itemData_New);
+        actorManager.actorNetManager.Local_ItemBag_Add(0, itemData_Old, ItemFrom.Hand);
+    }
+    public void State_ResetBag()
+    {
+        List<ItemData> itemDatas = new List<ItemData>();
+        if (actorManager.actorConfig.Bag_List != null)
+        {
+            foreach (LootFixedInfo lootFixedInfo in actorManager.actorConfig.Bag_List)
+            {
+                ItemData item = CreateItemData(lootFixedInfo.ID, (short)lootFixedInfo.CountMin);
+                itemDatas.Add(item);
+            }
+        }
+        actorManager.actorNetManager.Local_ItemBag_Set(itemDatas);
+    }
+
     #endregion
 }

@@ -2,6 +2,7 @@ using DG.Tweening;
 using Fusion;
 using System;
 using System.Collections;
+using UniRx;
 using UnityEngine;
 using static GameEvent;
 /// <summary>
@@ -68,9 +69,9 @@ public class ActorManager : MonoBehaviour
         transform.localScale = Vector3.one;
         transform.DOPunchScale(new Vector3(-0.1f, 0.2f, 0), 0.2f).SetEase(Ease.InOutBack);
         ForAll_AddListener();
-
         actorAuthority.isLocal = actorNetManager.Object.HasStateAuthority;
         actorAuthority.isState = actorNetManager.Object.HasStateAuthority;
+        All_BindStates();
     }
     /// <summary>
     /// 服务器初始化
@@ -78,6 +79,10 @@ public class ActorManager : MonoBehaviour
     public virtual void State_Init()
     {
         actorNetManager.State_SendInfoToAll();
+    }
+    public virtual void All_BindStates()
+    {
+        All_InitializeStates();
     }
     public void State_InitHeadAndBody(ItemData headItem, ItemData bodyItem)
     {
@@ -123,7 +128,7 @@ public class ActorManager : MonoBehaviour
     /// </summary>
     public virtual void ForAll_AddListener()
     {
-
+        MessageBroker.Default.Receive<GameEvent_All_UpdateHour>().Subscribe(ForAll_Listen_UpdateTime).AddTo(this);
     }
     /// <summary>
     /// 监听某物进入视野范围(客户端)
@@ -140,7 +145,7 @@ public class ActorManager : MonoBehaviour
     /// <param name="obj"></param>
     public virtual void ForState_Listen_ItemInView(ItemNetObj obj)
     {
-
+        actorPerceive?.State_SeeItem(obj);
     }
     /// <summary>
     /// 监听某物离开视野范围(客户端)
@@ -187,13 +192,22 @@ public class ActorManager : MonoBehaviour
     {
         
     }
+    /// <summary>
+    /// 监听时间变化(本地)
+    /// </summary>
+    /// <param name="eventData"></param>
     public virtual void ForAll_Listen_UpdateTime(GameEvent_All_UpdateHour eventData)
     {
+        brainManager.SetTime(eventData.day, eventData.hour, eventData.now);
         if (actorAuthority.isState) ForState_Listen_UpdateTime(eventData);
     }
+    /// <summary>
+    /// 监听时间变化(服务器)
+    /// </summary>
+    /// <param name="eventData"></param>
     public virtual void ForState_Listen_UpdateTime(GameEvent_All_UpdateHour eventData)
     {
-
+        State_CheckSchedule();
     }
     public virtual void ForAll_Listen_MoveMyself(Vector3Int pos)
     {
@@ -210,7 +224,7 @@ public class ActorManager : MonoBehaviour
     }
     public virtual void ForState_Listen_RoleCommit(GameEvent_AllClient_SomeoneCommit eventData)
     {
-
+        actorSocial?.State_Witness(eventData);
     }
     public virtual void ForAll_Listen_RoleSendEmoji(GameEvent_AllClient_SomeoneSendEmoji eventData)
     {
@@ -218,31 +232,34 @@ public class ActorManager : MonoBehaviour
     }
     public virtual void ForState_Listen_RoleSendEmoji(GameEvent_AllClient_SomeoneSendEmoji eventData)
     {
-
+        if (actionManager.HearTo(eventData)) actorSocial?.State_Listen(eventData);
     }
-    public virtual void ForAll_Listen_MyselfHpChange(int parameter, HpChangeReason reason, Fusion.NetworkId id)
+    public virtual void ForAll_Listen_MyselfHpChange(int parameter, DamageState reason, Fusion.NetworkId id)
     {
         Color32 color32 = new Color32();
         NumPlayType numPlayType = new NumPlayType();
         string showText = "";
         switch (reason)
         {
-            case HpChangeReason.AttackDamage:
+            case DamageState.AttackReapDamage:
+            case DamageState.AttackPiercingDamage:
+            case DamageState.AttackSlashingDamage:
+            case DamageState.AttackBludgeoningDamage:
                 color32 = new Color32(255, 100, 0, 255);
                 numPlayType = NumPlayType.Jump;
                 showText = Math.Round(parameter * 0.1f, 1).ToString();
                 break;
-            case HpChangeReason.MagicDamage:
+            case DamageState.MagicDamage:
                 color32 = new Color32(200, 0, 255, 255);
                 numPlayType = NumPlayType.Jump;
                 showText = Math.Round(parameter * 0.1f, 1).ToString();
                 break;
-            case HpChangeReason.RealDamage:
+            case DamageState.RealDamage:
                 color32 = new Color32(255, 255, 255, 255);
                 numPlayType = NumPlayType.Jump;
                 showText = Math.Round(parameter * 0.1f, 1).ToString();
                 break;
-            case HpChangeReason.Healing:
+            case DamageState.Healing:
                 color32 = new Color32(0, 255, 0, 255);
                 numPlayType = NumPlayType.Float;
                 showText = $"+{Math.Round(parameter * 0.1f, 1)}";
@@ -250,13 +267,13 @@ public class ActorManager : MonoBehaviour
         }
         AllClient_ShowNumUI(showText, color32, Vector2.up, numPlayType);
     }
-    public virtual void ForState_Listen_MyselfDead(int parameter, HpChangeReason reason, Fusion.NetworkId id)
+    public virtual void ForState_Listen_MyselfDead(int parameter, DamageState reason, Fusion.NetworkId id)
     {
 
     }
-    public virtual void ForState_Listen_MyselfInjured(int parameter, HpChangeReason reason, Fusion.NetworkId id)
+    public virtual void ForState_Listen_MyselfInjured(int parameter, DamageState reason, Fusion.NetworkId id)
     {
-
+         actorPerceive?.State_Injured(parameter, reason, id);
     }
     public virtual void ForAll_Listen_ChangeAttackState(bool attacking)
     {
@@ -269,19 +286,13 @@ public class ActorManager : MonoBehaviour
     }
     public virtual void ForAll_Listen_ChangeAttackTarget(NetworkId id)
     {
-        brainManager.ForAll_SetAttackTarget((id == new NetworkId()) ? null : actorNetManager.Runner.FindObject(id).GetComponent<ActorManager>());
-        brainManager.ForAll_SetAttackID(id);
+        brainManager.ForAll_SetHostileTarget((id == new NetworkId()) ? null : actorNetManager.Runner.FindObject(id).GetComponent<ActorManager>());
+        brainManager.ForAll_SetHostileID(id);
         if (actorAuthority.isState) ForState_Listen_ChangeAttackTarget(id);
     }
     public virtual void ForState_Listen_ChangeAttackTarget(NetworkId id)
     {
 
-    }
-    public virtual void ForAll_Listen_ChangeThreatenedTarget(NetworkId id)
-    {
-        brainManager.ForAll_SetThreatenedTarget((id == new NetworkId()) ? null : actorNetManager.Runner.FindObject(id).GetComponent<ActorManager>());
-        brainManager.ForAll_SetThreatenedID(id);
-        if (actorAuthority.isState) ForState_Listen_ChangeThreatenedTarget(id);
     }
     public virtual void ForState_Listen_ChangeThreatenedTarget(NetworkId id)
     {
@@ -293,7 +304,14 @@ public class ActorManager : MonoBehaviour
     /// <param name="id"></param>
     /// <param name="vector3"></param>
     /// <param name="networkId"></param>
-    public virtual void ForAll_Listen_NpcAction(int id, Vector3Int vector3, Fusion.NetworkId networkId)
+    public virtual void ForAll_Listen_NpcAction(int id, Vector3Int vector3, Fusion.NetworkId networkId, short seed = 0)
+    {
+
+    }
+    #endregion
+    /*不同技能*/
+    #region
+    public virtual void State_AttackSkill(ActorManager target)
     {
 
     }
@@ -306,10 +324,16 @@ public class ActorManager : MonoBehaviour
     private float secondUpdateTimer;
     public virtual void FixedUpdate()
     {
+        All_SimulatePlayerInput(Time.fixedDeltaTime);
         customUpdateTimer += Time.fixedDeltaTime;
-        if (customUpdateTimer > const_customUpdateTime) { customUpdateTimer = 0; CustomUpdate(const_customUpdateTime); }
+        if (customUpdateTimer > const_customUpdateTime) { customUpdateTimer -= const_customUpdateTime; CustomUpdate(const_customUpdateTime); }
         secondUpdateTimer += Time.fixedDeltaTime;
         if (secondUpdateTimer > 1) { secondUpdateTimer = 0; SecondUpdate(); }
+        if (actorAuthority.isState && !actorAuthority.isPlayer) State_FixedUpdate(Time.fixedDeltaTime);
+    }
+    public virtual void All_SimulatePlayerInput(float dt)
+    {
+        actorCombat?.All_SimulateInput(dt);
     }
     /// <summary>
     /// 网络更新(主机)
@@ -317,7 +341,10 @@ public class ActorManager : MonoBehaviour
     /// <param name="dt"></param>
     public virtual void State_FixedUpdateNetwork(float dt)
     {
-        if (!actorAuthority.isPlayer) pathManager.State_RunningPath(dt);
+        if (!actorAuthority.isPlayer) 
+        { 
+            pathManager.State_RunningPath(dt); 
+        }
     }
     public void CustomUpdate(float dt)
     {
@@ -329,13 +356,13 @@ public class ActorManager : MonoBehaviour
     }
     public virtual void ForAll_CustomUpdate(float dt)
     {
-        bodyController.Local_CheckPos(const_customUpdateTime, const_customUpdateTimeRec);
+        bodyController.CheckPos(const_customUpdateTime, const_customUpdateTimeRec, actorNetManager.Net_SpeedCommon * 0.1f);
         pathManager.ForAll_CheckTile(dt);
         if (actorAuthority.isState) { ForState_CustomUpdate(); }
     }
     public virtual void ForState_CustomUpdate()
     {
-        pathManager.ForState_CheckTile();
+        
     }
     public virtual void ForAll_SecondUpdate()
     {
@@ -400,6 +427,238 @@ public class ActorManager : MonoBehaviour
 
     }
     #endregion
+    /*Emoji*/
+    #region
+    private Coroutine coroutine_SendEmoji;
+    /// <summary>
+    /// 发送Emoji(服务器)
+    /// </summary>
+    /// <param name="wait">等待</param>
+    /// <param name="emoji">表情类别</param>
+    public void State_TryToSendEmoji(float wait, Emoji emoji, float duration, bool loop, Vector2 center, short distance = 10)
+    {
+        if (actorAuthority.isState)
+        {
+            if (coroutine_SendEmoji != null) StopCoroutine(coroutine_SendEmoji);
+            coroutine_SendEmoji = StartCoroutine(State_SendEmoji(wait, emoji, duration, loop, center, distance));
+        }
+    }
+    /// <summary>
+    /// 发送Emoji(服务器)
+    /// </summary>
+    /// <param name="wait"></param>
+    /// <returns></returns>
+    private IEnumerator State_SendEmoji(float wait, Emoji emoji, float duration, bool loop, Vector2 center, short distance)
+    {
+        yield return new WaitForSeconds(wait);
+        actionManager.AllClient_SendEmoji((short)emoji, duration, loop, center, distance);
+    }
+    #endregion
+
+    /*状态机*/
+    #region
+    protected delegate void StateAction(float dt);
+    protected delegate void StateEnterAction(bool enter);
+
+    protected StateAction commonStateAction;
+    protected StateAction[] commonStateActions;
+    protected StateEnterAction commonStateEnterAction;
+    protected StateEnterAction[] commonStateEnterActions;
+
+    public IActorPerceive actorPerceive;
+    public IActorCombat actorCombat;
+
+    protected IActorSchedule actorSchedule;
+    protected IActorWork actorWork;
+    protected IActorIdle actorIdle;
+    protected IActorSocial actorSocial;
+    protected IActorSleep actorSleep;
+    protected IActorEat actorEat;
+    protected IActorPickUp  actorPickUp;
+
+    public const int STATE_DEAD = 0;
+    public const int STATE_IDLE = 1;
+    public const int STATE_PICKUP = 2;
+    public const int STATE_SLEEP = 3;
+    public const int STATE_WORK = 4;
+    public const int STATE_SOCIAL = 5;
+    public const int STATE_Eat = 6;
+
+
+
+    protected int currentCommonState = -1;
+
+    /// <summary>
+    /// 状态计时器
+    /// </summary>
+    protected float stateTimer;
+    /// <summary>
+    /// 状态检查间隔
+    /// </summary>
+    protected float stateInterval = 1f;
+    /// <summary>
+    /// 感知计时器
+    /// </summary>
+    protected float perceiveTimer;
+    /// <summary>
+    /// 感知检查间隔
+    /// </summary>
+    protected float perceiveInterval = 0.5f;
+    /// <summary>
+    /// 初始化行为状态机
+    /// </summary>
+    public void All_InitializeStates(
+        IActorPerceive perceive = null,  
+        IActorSchedule schedule = null, 
+        IActorWork work = null, 
+        IActorCombat combat = null, 
+        IActorIdle hangOut = null, 
+        IActorSocial social = null, 
+        IActorSleep sleep = null, 
+        IActorEat eat = null,
+        IActorPickUp pickUp = null)
+    {
+        actorPerceive = perceive ?? new ActorPerceive();
+        actorSchedule = schedule ?? new ActorSchedule();
+        actorWork = work ?? new ActorWork();
+        actorCombat = combat ?? new ActorCombat();
+        actorIdle = hangOut ?? new ActorIdle();
+        actorSocial = social ?? new ActorSocial();
+        actorSleep = sleep ?? new ActorSleep();
+        actorEat = eat ?? new ActorEat();
+        actorPickUp = pickUp ?? new ActorPickUp();
+        commonStateActions = new StateAction[]
+            {
+                State_ExecuteDead,
+                State_ExecuteIdle,
+                State_ExecutePickUp,
+                State_ExecuteSleep,
+                State_ExecuteWork,
+                State_ExecuteSocial,
+                State_ExecuteEat,
+            };
+        commonStateEnterActions = new StateEnterAction[]
+        {
+                State_EnterDead,
+                State_EnterIdle,
+                State_EnterPickUp,
+                State_EnterSleep,
+                State_EnterWork,
+                State_EnterSocial,
+                State_EnterEat,
+        };
+    }
+    public void State_Waiting(float waitTime)
+    {
+        pathManager.State_Stop(waitTime);
+        stateTimer = -waitTime;
+    }
+    public void State_FixedUpdate(float dt)
+    {
+        if (currentCommonState == STATE_DEAD) return;
+        stateTimer += dt;
+        if (stateTimer >= stateInterval)
+        {
+            stateTimer = 0;
+            if(brainManager.ForAll_GetHostileTarget(out _)) actorCombat.State_ExecuteHostile();
+            else
+            {
+                if (currentCommonState < 0)
+                {
+                    State_CheckSchedule();
+                }
+                else commonStateAction?.Invoke(dt);
+            }
+        }
+        perceiveTimer += dt;
+        if (perceiveTimer >= perceiveInterval)
+        {
+            perceiveTimer = 0;
+            actorPerceive?.State_Perceive(dt);
+        }
+    }
+    public void State_SwitchCommonState(int newState, float delay = 0)
+    {
+        if (newState == currentCommonState) return;
+        State_SetStateTimer(delay);
+        commonStateEnterAction?.Invoke(false);
+        currentCommonState = newState;
+        commonStateAction = commonStateActions[newState];
+        commonStateEnterAction = commonStateEnterActions[newState];
+        commonStateEnterAction?.Invoke(true);
+    }
+    public void State_SetStateTimer(float delay)
+    {
+        stateTimer = stateInterval - delay;
+    }
+    #region CommonState
+    public void State_CheckSchedule()
+    {
+        if (actorSchedule != null)
+        {
+            State_SwitchCommonState(actorSchedule.State_CheckTransitions(), UnityEngine.Random.Range(0, 5f));
+        }
+    }
+
+    protected void State_EnterDead(bool enter)
+    {
+
+    }
+    protected void State_ExecuteDead(float dt)
+    {
+        
+    }
+    protected void State_EnterIdle(bool enter)
+    {
+        actorIdle.State_EnterIdleState(enter);
+    }
+    protected void State_ExecuteIdle(float dt)
+    {
+        actorIdle.State_ExecuteIdle();
+    }
+    protected void State_EnterPickUp(bool enter)
+    {
+        actorPickUp.State_EnterPickUpState(enter);
+    }
+    protected void State_ExecutePickUp(float dt)
+    {
+        actorPickUp.State_ExecutePickUp();
+    }
+    protected void State_EnterSleep(bool enter)
+    {
+        actorSleep.State_EnterSleepState(enter);
+    }
+    protected void State_ExecuteSleep(float dt)
+    {
+        actorSleep.State_ExecuteSleep(this, dt, ref stateTimer);
+    }
+    protected void State_EnterWork(bool enter)
+    {
+        actorWork.State_EnterWorkState(enter);
+    }
+    protected void State_ExecuteWork(float dt)
+    {
+        actorWork.State_ExecuteWork(this, dt, ref stateTimer);
+    }
+    protected void State_EnterSocial(bool enter)
+    {
+        actorSocial.State_EnterSocialState(enter);
+    }
+    protected void State_ExecuteSocial(float dt)
+    {
+        actorSocial.State_ExecuteSocial(this);
+    }
+    protected void State_EnterEat(bool enter)
+    {
+        actorEat.State_EnterEatState(enter);
+    }
+    protected void State_ExecuteEat(float dt)
+    {
+        actorEat.State_ExecuteEat();
+    }
+
+    #endregion
+    #endregion
 }
 /// <summary>
 /// 角色状态
@@ -460,6 +719,10 @@ public enum DamageState
     /// 真实伤害
     /// </summary>
     RealDamage,
+    /// <summary>
+    /// 治疗
+    /// </summary>
+    Healing,
 }
 public enum DamageTarget
 {

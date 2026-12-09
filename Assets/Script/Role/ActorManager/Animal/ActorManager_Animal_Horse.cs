@@ -6,30 +6,21 @@ using Fusion;
 
 public class ActorManager_Animal_Horse : ActorManager_Animal
 {
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
+    public override void All_BindStates()
     {
-        switch (time)
-        {
-            case GlobalTime.Evening:
-                {
-                    if (pathManager.vector3Int_CurPos == brainManager.state_homePostion.position)
-                    {
-                        actionManager.Despawn();
-                    }
-                    else
-                    {
-                        if (!State_Think_GoToHome()) State_Think_GoToStroll_Long(4, 5);
-                    }
-                    return;
-                }
-        }
-        State_Think_GoToStroll_Long(4, 5);
+        All_InitializeStates
+            (
+            new ActorPerceive_Animal(this),
+            new ActorSchedule_AnimalDayTime(this),
+            null,
+            new ActorCombat_Animal(this),
+            new ActorIdle_Animal(this),
+            new ActorSocial_Animal(this),
+            new ActorSleep_SleepInHome(this),
+            null,
+            null
+            );
     }
-    public override void State_ThinkByTimeChange(int date, int hour, GlobalTime time)
-    {
-        base.State_ThinkByTimeUpdate(date, hour, time);
-    }
-
     #region//½»»¥
     public override bool Local_IsInteractable()
     {
@@ -74,11 +65,11 @@ public class ActorManager_Animal_Horse : ActorManager_Animal
 
     public virtual void Local_TryToGetOn(ActorManager actor)
     {
-        actorNetManager.RPC_Local_NpcUseSkill((int)Skill.CarryStart, pathManager.vector3Int_CurPos, actor.actorNetManager.Object.Id);
+        actorNetManager.RPC_Local_NpcUseSkill((int)Skill.CarryStart, pathManager.vector3Int_CurPos, actor.actorNetManager.Object.Id, 0);
     }
     public virtual void Local_TryToGetOff(ActorManager actor)
     {
-        actorNetManager.RPC_Local_NpcUseSkill((int)Skill.CarryOver, pathManager.vector3Int_CurPos, actor.actorNetManager.Object.Id);
+        actorNetManager.RPC_Local_NpcUseSkill((int)Skill.CarryOver, pathManager.vector3Int_CurPos, actor.actorNetManager.Object.Id, 0);
     }
     #endregion
     #region//¼¼ÄÜ
@@ -86,7 +77,7 @@ public class ActorManager_Animal_Horse : ActorManager_Animal
     {
         CarryStart, CarryOver
     }
-    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId)
+    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId, short seed = 0)
     {
         if (id == (int)Skill.CarryStart)
         {
@@ -96,7 +87,7 @@ public class ActorManager_Animal_Horse : ActorManager_Animal
         {
             AllClinet_CarryOver(vector3, networkId);
         }
-        base.ForAll_Listen_NpcAction(id, vector3, networkId);
+        base.ForAll_Listen_NpcAction(id, vector3, networkId, seed);
     }
     private void AllClinet_CarryStart(Vector3Int vector3, NetworkId networkId)
     {

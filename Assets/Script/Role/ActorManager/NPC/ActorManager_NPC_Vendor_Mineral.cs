@@ -10,88 +10,63 @@ using static GameEvent;
 /// </summary>
 public class ActorManager_NPC_Vendor_Mineral : ActorManager_NPC
 {
-    #region//行为逻辑
-    /// <summary>
-    /// 根据时间决定动作(经常触发)
-    /// </summary>
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
+    public override void All_BindStates()
     {
-        switch (time)
-        {
-            case GlobalTime.Morning:
-                {
-                    if (State_Think_GoForFood()) return;
-                    break;
-                }
-            case GlobalTime.Evening:
-                {
-                    if (State_Think_GoToSleep()) return;
-                    break;
-                }
-        }
-        if (State_Think_GoToWork()) return;
-        base.State_ThinkByTimeUpdate(date, hour, time);
+        All_InitializeStates
+            (
+            new ActorPerceive_Civilian(this),
+            new ActorSchedule_WorkAtDayTime(this),
+            new ActorWork_Vendor(this),
+            new ActorCombat_Flee(this),
+            new ActorIdle_Vendor(this),
+            new ActorSocial_Vendor(this),
+            new ActorSleep_SleepOnBed(this),
+            new ActorEat_CommonFood(this),
+            new ActorPickUp_Human(this)
+            );
     }
-    /// <summary>
-    /// 根据时间变化决定动作(关键时间触发)
-    /// </summary>
-    public override void State_ThinkByTimeChange(int date, int hour, GlobalTime globalTime)
-    {
-        switch (globalTime)
-        {
-            case GlobalTime.Morning:
-                StartCoroutine(State_Think_FindFoodPos());
-                break;
-            case GlobalTime.Forenoon:
-                StartCoroutine(State_Think_FindWorkPos());
-                break;
-            case GlobalTime.Highnoon:
-                StartCoroutine(State_Think_FindWorkPos());
-                break;
-            case GlobalTime.Afternoon:
-                StartCoroutine(State_Think_FindWorkPos());
-                break;
-            case GlobalTime.Dusk:
-                StartCoroutine(State_Think_FindWorkPos());
-                break;
-            case GlobalTime.Evening:
-                StartCoroutine(State_Think_FindSleepPos());
-                break;
-        }
 
-    }
-    public override bool State_Think_CheckWorkPlace(BuildingTile buildingTile)
+    #region//交易
+    public override int Local_Offer(ItemData itemData, out float off)
     {
-        return buildingTile.tileID == 2102;
+        off = 0.5f;
+        return (int)(ItemConfigData.GetItemConfig(itemData.I).Item_Value * itemData.C * off);
     }
     #endregion
-    #region//交互
+    #region//对话
     public override void ForAll_InitDialog()
     {
         dialogMap = new Dictionary<int, Action>();
-        dialogMap[0] = Dialog_Start;
+        dialogMap[0] = Dialog_Deal;
+        dialogMap[1] = Dialog_NotAGoodTime;
     }
-    public override void Local_StartDialog()
+    public override void Local_StartDialog(ActorManager who)
     {
-        base.Local_StartDialog();
-        ChooseDialog(0);
-    }
-    public void Dialog_Start()
-    {
-        List<DialogOption> options = new List<DialogOption>
+        base.Local_StartDialog(who);
+        switch (currentCommonState)
         {
-            new DialogOption("Vendor_Mineral_Dialog0_Option0", Local_StartDeal),
-            new DialogOption("Vendor_Mineral_Dialog0_Option1", Local_OverDialog)
-        };
-        ShowDialog("Vendor_Mineral_Dialog0", options);
+            case STATE_WORK:
+                ChooseDialog(0);
+                break;
+            default:
+                ChooseDialog(1);
+                break;
+        }
     }
-    #endregion
-    #region//交易
-    public override int Local_Offer(ItemData itemData)
+    public void Dialog_Deal()
     {
-        ItemConfig itemConfig = ItemConfigData.GetItemConfig(itemData.I);
-        int offer = itemConfig.Item_Value * itemData.C / 2 + 1;
-        return offer;
+        ShowDialog("Vendor_Mineral_DoWantDeal", new List<DialogOption>
+            {
+                new DialogOption("Option(Deal)", Local_StartDeal),
+                new DialogOption("Option(OK)", Local_OverDialog)
+            });
+    }
+    public void Dialog_NotAGoodTime()
+    {
+        ShowDialog("Vendor_Mineral_NotAGoodTime", new List<DialogOption>
+            {
+                new DialogOption("Option(OK)", Local_OverDialog)
+            });
     }
     #endregion
 

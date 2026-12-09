@@ -265,28 +265,28 @@ public class ActorNetManager : NetworkBehaviour
     /// <param name="parameter"></param>
     /// <param name="networkId"></param>
     [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
-    public void RPC_AllClient_HpChange(int parameter, int reason, NetworkId networkId)
+    public void RPC_AllClient_HpChange(int parameter, int reason, Vector2 damageDir, NetworkId networkId)
     {
-        actorManager_Local.ForAll_Listen_MyselfHpChange(parameter, (HpChangeReason)reason, networkId);
+        actorManager_Local.ForAll_Listen_MyselfHpChange(parameter, (DamageState)reason, networkId);
         if (actorManager_Local.actorAuthority.isState)
         {
-            OnlyState_HpChange(parameter, reason, networkId);
+            OnlyState_HpChange(parameter, reason, damageDir, networkId);
         }
     }
-    private void OnlyState_HpChange(int parameter, int reason, NetworkId networkId)
+    private void OnlyState_HpChange(int parameter, int reason, Vector2 damageDir, NetworkId networkId)
     {
         int hp = Net_HpCur + parameter;
 
         if (hp > 0)
         {
             Net_HpCur = hp > Local_HpMax ? Local_HpMax : (short)(Net_HpCur + parameter);
-            if (parameter < 0) actorManager_Local.ForState_Listen_MyselfInjured(parameter, (HpChangeReason)reason, networkId);
+            if (parameter < 0) actorManager_Local.ForState_Listen_MyselfInjured(parameter, (DamageState)reason, networkId);
         }
         else
         {
             Net_HpCur = 0; Net_SpeedCommon = 0;
-            actorManager_Local.ForState_Listen_MyselfDead(parameter, (HpChangeReason)reason, networkId);
-            RPC_AllClient_Dead();
+            actorManager_Local.ForState_Listen_MyselfDead(parameter, (DamageState)reason, networkId);
+            RPC_AllClient_Dead(parameter, reason, damageDir);
         }
     }
     /// <summary>
@@ -482,13 +482,13 @@ public class ActorNetManager : NetworkBehaviour
     #endregion
 
     #region//物体持握(所有客户端)
-    private ItemData local_ItemHand;
+    private ItemData local_ItemHand = new ItemData(id: short.MinValue);
     public ItemData Local_ItemHand 
     {
         get { return local_ItemHand; }
         set 
         {
-            if (!local_ItemHand.FullyEqual(value))
+            if (!local_ItemHand.EqualsFully(value))
             {
                 local_ItemHand = value;
                 actorManager_Local.itemManager.UpdateItemHand(local_ItemHand);
@@ -535,13 +535,13 @@ public class ActorNetManager : NetworkBehaviour
     }
     #endregion
     #region//物体帽子(所有客户端)
-    private ItemData loacl_ItemHead;
+    private ItemData loacl_ItemHead = new ItemData(id: short.MinValue);
     public ItemData Local_ItemHead
     {
         get { return loacl_ItemHead; }
         set
         {
-            if (!loacl_ItemHead.FullyEqual(value))
+            if (!loacl_ItemHead.EqualsFully(value))
             {
                 loacl_ItemHead = value;
                 actorManager_Local.itemManager.UpdateItemHead(loacl_ItemHead);
@@ -566,7 +566,7 @@ public class ActorNetManager : NetworkBehaviour
         if (Local_ItemHead.Equals(itemData_Old)) Local_ItemHead = itemData_New; 
     }
     /// <summary>
-    /// 上传本地手持物体
+    /// 上传本地头部物体
     /// </summary>
     /// <param name="itemData"></param>
     [Rpc(sources: RpcSources.All, targets: RpcTargets.StateAuthority)]
@@ -586,13 +586,13 @@ public class ActorNetManager : NetworkBehaviour
 
     #endregion
     #region//物体衣物(所有客户端)
-    private ItemData loacl_ItemBody;
+    private ItemData loacl_ItemBody = new ItemData(id: short.MinValue);
     public ItemData Local_ItemBody
     {
         get { return loacl_ItemBody; }
         set
         {
-            if (!loacl_ItemBody.FullyEqual(value))
+            if (!loacl_ItemBody.EqualsFully(value))
             {
                 loacl_ItemBody = value;
                 actorManager_Local.itemManager.UpdateItemBody(loacl_ItemBody);
@@ -635,13 +635,13 @@ public class ActorNetManager : NetworkBehaviour
     }
     #endregion
     #region//物体饰品(所有客户端)
-    private ItemData loacl_ItemAccessory;
+    private ItemData loacl_ItemAccessory = new ItemData(id: short.MinValue);
     public ItemData Local_ItemAccessory
     {
         get { return loacl_ItemAccessory; }
         set
         {
-            if (!loacl_ItemAccessory.FullyEqual(value))
+            if (!loacl_ItemAccessory.EqualsFully(value))
             {
                 loacl_ItemAccessory = value;
                 actorManager_Local.itemManager.UpdateItemAccessory(loacl_ItemAccessory);
@@ -682,13 +682,13 @@ public class ActorNetManager : NetworkBehaviour
     }
     #endregion
     #region//物体耗材(所有客户端)
-    private ItemData loacl_ItemConsumables;
+    private ItemData loacl_ItemConsumables = new ItemData(id: short.MinValue);
     public ItemData Local_ItemConsumables
     {
         get { return loacl_ItemConsumables; }
         set
         {
-            if (!loacl_ItemConsumables.FullyEqual(value))
+            if (!loacl_ItemConsumables.EqualsFully(value))
             {
                 loacl_ItemConsumables = value;
                 actorManager_Local.itemManager.UpdateItemConsumables(loacl_ItemConsumables);
@@ -989,30 +989,6 @@ public class ActorNetManager : NetworkBehaviour
     }
 
     #endregion
-    #region//Buff(只在本地端计算)
-    public List<BuffData> Local_GetBuffList()
-    {
-        actorManager_Local.buffManager.Local_GetBuffList(out List<BuffData> buffdata);
-        return buffdata;
-    }
-    public void Local_SetBuffList(List<BuffData> buffDatas)
-    {
-        actorManager_Local.buffManager.Local_InitBuffs(buffDatas);
-    }
-    public void Local_AddBuff(short buffData, short buffVal,Vector3Int buffPos)
-    {
-        actorManager_Local.buffManager.Local_AddBuff(new BuffData(buffData, buffVal, buffPos));
-    }
-    public void Local_RemoveBuff(short buffID)
-    {
-        actorManager_Local.buffManager.Local_RemoveBuff(buffID);
-    }
-    [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
-    public void RPC_Local_PlayBuffEffect(short ID,short index)
-    {
-        actorManager_Local.buffManager.All_PlayBuffEffect(ID,index);
-    }
-    #endregion
     #region//角色技能操作
     /// <summary>
     /// 更改攻击状态
@@ -1032,17 +1008,6 @@ public class ActorNetManager : NetworkBehaviour
     {
         actorManager_Local.ForAll_Listen_ChangeAttackTarget(id);
     }
-
-    /// <summary>
-    /// 更改威胁目标
-    /// </summary>
-    /// <param name="id"></param>
-    [Rpc(sources: RpcSources.StateAuthority, targets: RpcTargets.All)]
-    public void RPC_State_NpcChangeThreatenedTarget(NetworkId id)
-    {
-        actorManager_Local.ForAll_Listen_ChangeThreatenedTarget(id);
-    }
-
     /// <summary>
     /// 使用技能
     /// </summary>
@@ -1050,9 +1015,9 @@ public class ActorNetManager : NetworkBehaviour
     /// <param name="vector3"></param>
     /// <param name="networkId"></param>
     [Rpc(sources: RpcSources.StateAuthority, targets: RpcTargets.All)]
-    public void RPC_State_NpcUseSkill(int id, Vector3Int vector3, NetworkId networkId)
+    public void RPC_State_NpcUseSkill(int id, Vector3Int vector3, NetworkId networkId,short seed)
     {
-        actorManager_Local.ForAll_Listen_NpcAction(id, vector3, networkId);
+        actorManager_Local.ForAll_Listen_NpcAction(id, vector3, networkId, seed);
     }
     /// <summary>
     /// 使用技能
@@ -1061,9 +1026,9 @@ public class ActorNetManager : NetworkBehaviour
     /// <param name="vector3"></param>
     /// <param name="networkId"></param>
     [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
-    public void RPC_Local_NpcUseSkill(int id, Vector3Int vector3, NetworkId networkId)
+    public void RPC_Local_NpcUseSkill(int id, Vector3Int vector3, NetworkId networkId, short seed)
     {
-        actorManager_Local.ForAll_Listen_NpcAction(id, vector3, networkId);
+        actorManager_Local.ForAll_Listen_NpcAction(id, vector3, networkId, seed);
     }
     #endregion
     #region//角色位移
@@ -1073,88 +1038,79 @@ public class ActorNetManager : NetworkBehaviour
     [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
     public void RPC_Local_SetNetworkTransform(Vector3 pos)
     {
-        State_SetNetworkRigidbody(pos);
-    }
-    [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
-    public void RPC_Local_SyncNetworkTransform(Vector3 pos)
-    {
-        if (Vector3.Distance(pos, transform.position) > 0.5f)
-        {
-            State_SetNetworkRigidbody(pos);
-        }
-    }
-    /// <summary>
-    /// 网络权威设置位置
-    /// </summary>
-    /// <param name="pos"></param>
-    private void State_SetNetworkRigidbody(Vector3 pos)
-    {
         float_LockTimer = 0.05f;
-        if (!local_Simulation)
-        {
-            if (networkRigidbody != null)
-            {
-                networkRigidbody.Rigidbody.velocity = Vector2.zero;
-                networkRigidbody.Rigidbody.position = (pos);
-                actorManager_Local.bodyController.Local_ResetPos(pos);
-            }
-        }
-        else
+        if (local_Simulation)
         {
             localRigidbody.velocity = Vector2.zero;
             localRigidbody.MovePosition(pos);
         }
+        else if (networkRigidbody)
+        {
+            networkRigidbody.Rigidbody.velocity = Vector2.zero;
+            networkRigidbody.Teleport(pos);
+        }
+        actorManager_Local.bodyController.ResetPos(pos);
     }
+    [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
+    public void RPC_Local_SyncNetworkTransform(Vector3 pos)
+    {
+        Debug.Log(pos);
+        if (Vector3.Distance(pos, transform.position) > 0.5f) 
+        {
+            networkRigidbody.Rigidbody.velocity = Vector2.zero;
+            networkRigidbody.Teleport(pos);
+        }
+    }
+    #endregion
+    #region//角色连续移动
+
     private Dictionary<ExternalForceType, Vector2> dic_ExternalForce = new Dictionary<ExternalForceType, Vector2>();
+    Vector3 vector_Last;
+    Vector3 vector_PendingPos;
     public Vector3 dic_ResultantForce { get; set; }
-    public enum ExternalForceType { Pull, Wind, MySleft }
     public void State_SetExternalForce(Vector2 forceDir, ExternalForceType forceType)
     {
         dic_ExternalForce[forceType] = forceDir;
+        State_CalculateForce();
+    }
+    public void State_CleanExternalForce(ExternalForceType forceType)
+    {
+        dic_ExternalForce.Remove(forceType);
+        State_CalculateForce();
+    }
+    private void State_CalculateForce()
+    {
         dic_ResultantForce = Vector2.zero;
         foreach (var kvp in dic_ExternalForce)
         {
             dic_ResultantForce += (Vector3)kvp.Value;
         }
-        
-    }
-    public void State_CleanExternalForce(ExternalForceType forceType)
-    {
-        dic_ExternalForce.Remove(forceType);
-        dic_ResultantForce = Vector3.zero;
     }
     /// <summary>
     /// 网络权威移动位置
     /// </summary>
     /// <param name="dir"></param>
     /// <param name="dt"></param>
-    public Vector3 State_MoveNetworkRigidbody(Vector2 dir, float dt)
+    public Vector3 State_MoveNetworkRigidbody(Vector2 dir, float dt, bool shift = false)
     {
         dir = dir.normalized;
-        float speed = actorManager_Local.actionManager.Client_GetSpeed();
+        float speed = actorManager_Local.actionManager.Client_GetSpeed(shift);
         Vector3 velocity = new Vector3(dir.x * speed, dir.y * speed, 0);
-        Vector3 pos = transform.position + (velocity + dic_ResultantForce) * dt;
-        State_UpdateNetworkRigidbody(pos, speed, dt);
-        return pos;
+        if (Vector3.Distance(transform.position, vector_PendingPos) > 0.2) { vector_PendingPos = transform.position; }
+        if (transform.position == vector_Last)
+        {
+            vector_PendingPos = vector_PendingPos + (velocity + dic_ResultantForce) * dt;
+        }
+        else
+        {
+            vector_PendingPos = transform.position + (velocity + dic_ResultantForce) * dt;
+            vector_Last = transform.position;
+        }
+        State_UpdateNetworkRigidbody(vector_PendingPos, speed, dt);
+        return vector_PendingPos;
     }
     /// <summary>
-    /// 本地模拟移动位置
-    /// </summary>
-    /// <param name="dir"></param>
-    /// <param name="dt"></param>
-    /// <returns></returns>
-    public Vector3 Local_MoveNetworkRigidbody(Vector2 dir, float dt) 
-    {
-        dir = dir.normalized;
-        float speed = actorManager_Local.actionManager.Client_GetSpeed();
-        Vector3 velocity = new Vector2(dir.x * speed, dir.y * speed);
-        Vector3 pos = transform.position + (velocity + dic_ResultantForce) * dt;
-        Local_UpdateSimulationRigidbody(pos, velocity.magnitude, dt);
-        return pos;
-    }
-
-    /// <summary>
-    /// 网络权威更新位置
+    /// 网络权威计算位置
     /// </summary>
     /// <param name="pos"></param>
     /// <param name="speed"></param>
@@ -1167,9 +1123,25 @@ public class ActorNetManager : NetworkBehaviour
             if (networkRigidbody && networkRigidbody.Rigidbody.velocity.magnitude <= speed)
             {
                 networkRigidbody.Rigidbody.velocity = Vector2.zero;
-                networkRigidbody.Rigidbody.position = (pos);
+                networkRigidbody.Rigidbody.MovePosition(pos);
+                
             }
         }
+    }
+    /// <summary>
+    /// 本地模拟移动位置
+    /// </summary>
+    /// <param name="dir"></param>
+    /// <param name="dt"></param>
+    /// <returns></returns>
+    public Vector3 Local_MoveNetworkRigidbody(Vector2 dir, float dt, bool shift = false)
+    {
+        dir = dir.normalized;
+        float speed = actorManager_Local.actionManager.Client_GetSpeed(shift);
+        Vector3 velocity = new Vector2(dir.x * speed, dir.y * speed);
+        Vector3 pos = transform.position + (velocity + dic_ResultantForce) * dt;
+        Local_UpdateSimulationRigidbody(pos, velocity.magnitude, dt);
+        return pos;
     }
     /// <summary>
     /// 本地模拟更新位置
@@ -1195,19 +1167,11 @@ public class ActorNetManager : NetworkBehaviour
         if (float_SimulationTimer > float_SyncCD)
         {
             float_SimulationTimer = 0;
-            RPC_Local_SyncNetworkTransform(pos);
+            RPC_Local_SyncNetworkTransform(pos); 
         }
         else
         {
             float_SimulationTimer += dt;
-        }
-    }
-    [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
-    public void RPC_AllClient_AddForce(Vector2 dir, short force)
-    {
-        if (actorManager_Local.actorAuthority.isState)
-        {
-            State_AddForce(dir, force);
         }
     }
     private void State_AddForce(Vector2 dir, short force)
@@ -1257,7 +1221,7 @@ public class ActorNetManager : NetworkBehaviour
     [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
     public void RPC_Local_SetHandAction(short id, float speed)
     {
-        actorManager_Local.bodyController.PlayHandAction((HandActionType)id, speed);
+        actorManager_Local.bodyController.PlayHandAction((HandActionType)id);
     }
 
     #endregion
@@ -1266,9 +1230,31 @@ public class ActorNetManager : NetworkBehaviour
     /// 本地端发送表情
     /// </summary>
     [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
-    public void RPC_LocalInput_SendEmoji(short id, float duration, bool loop, short distance)
+    public void RPC_LocalInput_SendEmoji(short id, float duration, bool loop, Vector2 center, short distance)
     {
-        actorManager_Local.actorUI.SendEmoji((Emoji)id, duration, loop, distance);
+        actorManager_Local.actorUI.SendEmoji((Emoji)id, duration, loop, center, distance);
+        switch ((Emoji)id)
+        {
+            case Emoji.Yell:
+            case Emoji.Panic:
+                actorManager_Local.bodyController.PlayHeadAction(HeadActionType.Yell);
+                break;
+            case Emoji.Greeting:
+                actorManager_Local.bodyController.PlayHandAction(HandActionType.Greeting);
+                actorManager_Local.bodyController.PlayHeadAction(HeadActionType.Talk);
+                break;
+            case Emoji.Chat:
+                actorManager_Local.bodyController.PlayHandAction(HandActionType.Gesture);
+                actorManager_Local.bodyController.PlayHeadAction(HeadActionType.Talk);
+                break;
+            case Emoji.Hawk:
+                actorManager_Local.bodyController.PlayHandAction(HandActionType.Greeting);
+                actorManager_Local.bodyController.PlayHeadAction(HeadActionType.Talk);
+                break;
+            default:
+                actorManager_Local.bodyController.PlayHeadAction(HeadActionType.Talk);
+                break;
+        }
     }
     /// <summary>
     /// 本地端发送语言
@@ -1348,11 +1334,19 @@ public class ActorNetManager : NetworkBehaviour
     /// RPC:本地端停下
     /// </summary>
     [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
-    public void RPC_LocalInput_StandDown(short time)
+    public void RPC_LocalInput_Stop(short time)
     {
         if (actorManager_Local.actorAuthority.isState)
         {
             actorManager_Local.pathManager.State_Stop(time);
+        }
+    }
+    [Rpc(sources: RpcSources.All, targets: RpcTargets.All)]
+    public void RPC_LocalInput_Continue()
+    {
+        if (actorManager_Local.actorAuthority.isState)
+        {
+            actorManager_Local.pathManager.State_Continue();
         }
     }
     /// <summary>
@@ -1372,17 +1366,18 @@ public class ActorNetManager : NetworkBehaviour
         }
     }
     [Rpc(sources: RpcSources.StateAuthority, targets: RpcTargets.All)]
-    public void RPC_AllClient_Dead()
+    public void RPC_AllClient_Dead(int damageVal, int damageState, Vector2 damageDir)
     {
-        actorManager_Local.bodyController.Dead();
+        actorManager_Local.bodyController.Dead(damageVal, damageState, damageDir, actorManager_Local.actorAuthority.isLocal && actorManager_Local.actorAuthority.isPlayer);
         actorManager_Local.actionManager.Dead();
     }
     #endregion
 }
-public enum HpChangeReason
-{
-    MagicDamage,
-    AttackDamage,
-    RealDamage,
-    Healing,
-}
+//public enum HpChangeReason
+//{
+//    MagicDamage,
+//    AttackDamage,
+//    RealDamage,
+//    Healing,
+//}
+public enum ExternalForceType { Pull, Wind, Myself }

@@ -6,86 +6,51 @@ using UnityEngine;
 
 public class ActorManager_Robot_SpiderFire : ActorManager_Monster
 {
-    #region//¼àÌý
-    public override void ForState_Listen_MyselfInjured(int parameter, HpChangeReason reason, NetworkId id)
+    public override void All_BindStates()
     {
-        NetworkObject networkObject = actorNetManager.Runner.FindObject(id);
-        if (networkObject != null && networkObject.TryGetComponent(out ActorManager who) && who.actorAuthority.isPlayer)
-        {
-            State_InAttack(who);
-        }
+        All_InitializeStates
+            (
+            new ActorPerceive_Monster(this),
+            new ActorSchedule_AnimalNightTime(this),
+            null,
+            new ActorCombat_Melee(this),
+            new ActorIdle_Monster(this),
+            new ActorSocial_Monster(this),
+            new ActorSleep_SleepInHome(this),
+            null,
+            null
+            );
     }
+    #region//¼àÌý
     public override void State_SecondUpdate()
     {
         State_UpdateSkillTimer();
         base.State_SecondUpdate();
     }
-    public override void AllClient_UpdateHpBar(float val)
-    {
-        UI_BossInfo.Instance.Show(actorNetManager.Net_HpCur, actorNetManager.Local_HpMax, "ÆûÓÍ¹Þ", actorNetManager.Object.Id);
-        base.AllClient_UpdateHpBar(val);
-    }
 
     #endregion
-    #region//¼ì²é
-    public override bool State_CheckNearbyActor()
-    {
-        List<ActorManager> temp = brainManager.State_GetNearbyActors();
-        foreach (ActorManager actor in temp)
-        {
-            if (actionManager.LookAt(actor, State_CalculateView()))
-            {
-                if (actor.statusManager.statusType != StatusType.Animal_Common && actor.statusManager.statusType != StatusType.Monster_Common)
-                {
-                    State_InAttack(actor);
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    #endregion
-    #region//Ë¼¿¼
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
-    {
-        State_Think_GoToStroll_Long(2, 5);
-    }
-    #endregion
-    #region//
+    #region//Skill
     private enum Skill
     {
         JetFire
-    }
-    public override void State_AttackLoop()
-    {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
-        {
-            float realDistance = (target.transform.position - transform.position).sqrMagnitude;
-            if (realDistance > 1)
-            { 
-                State_Follow(target.pathManager.vector3Int_CurPos);
-            }
-        }
-        base.State_AttackLoop();
-    }
-    public override bool State_Attack()
-    {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
-        {
-            if (int_JetTimer <= 0)
-            {
-                actorNetManager.RPC_State_NpcUseSkill((int)Skill.JetFire, pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id);
-                int_JetTimer = int_JetCD;
-                return true;
-            }
-        }
-        return false;
     }
     public void State_UpdateSkillTimer()
     {
         int_JetTimer--;
     }
-    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId)
+    public override void State_AttackSkill(ActorManager target)
+    {
+        if (int_JetTimer <= 0)
+        {
+            int_JetTimer = int_JetCD;
+            actorNetManager.RPC_State_NpcUseSkill((int)Skill.JetFire, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id, 0);
+            //pathManager.State_Stop(1);
+            //State_SetStateTimer(Punch_CD);
+        }
+        base.State_AttackSkill(target);
+    }
+
+    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId, short seed = 0)
     {
         if (id == (int)Skill.JetFire)
         {
@@ -94,7 +59,7 @@ public class ActorManager_Robot_SpiderFire : ActorManager_Monster
                 coroutine_Jeting = StartCoroutine(AllClient_JetPlaying(vector3, networkId));
             }
         }
-        base.ForAll_Listen_NpcAction(id, vector3, networkId);
+        base.ForAll_Listen_NpcAction(id, vector3, networkId, seed);
     }
     #endregion
     #region//¼¼ÄÜ_ÅçÉä»ðÑæ

@@ -29,10 +29,11 @@ public class ActorUI : MonoBehaviour
     private SpriteRenderer spriteRenderer_Emoji;
     private EmojiQuest emojiQuest;
     private Coroutine emojiLoop;
-    public void SendEmoji(Emoji emoji, float duration, bool isLoop, float distance)
+    public void SendEmoji(Emoji emoji, float duration, bool isLoop, Vector2 center, float distance)
     {
         emojiQuest.emoji = emoji;
         emojiQuest.loop = isLoop;
+        emojiQuest.center = center;
         emojiQuest.distance = distance;
         if (emojiLoop != null) { StopCoroutine(emojiLoop); }
         emojiLoop = StartCoroutine(EmojiLoop(duration));
@@ -58,9 +59,9 @@ public class ActorUI : MonoBehaviour
             obj_SingalUI_Emoji.transform.localScale = Vector3.one;
             obj_SingalUI_Emoji.transform.DOPunchScale(new Vector3(-0.1f, 0.2f, 0), 0.2f).SetEase(Ease.InOutBack);
             obj_SingalUI_Emoji.TryGetComponent(out spriteRenderer_Emoji);
-            if (emojiQuest.emoji == Emoji.Talking)
+            if (emojiQuest.emoji == Emoji.Chat)
             {
-                int random = new System.Random().Next(0, 10);
+                int random = UnityEngine.Random.Range(0, 10);
                 spriteRenderer_Emoji.sprite = spriteAtlas_Emoji.GetSprite($"Emoji_{(int)emojiQuest.emoji}_{random}");
             }
             else
@@ -71,6 +72,7 @@ public class ActorUI : MonoBehaviour
             {
                 actor = actorManager_Bind,
                 emoji = emojiQuest.emoji,
+                center = emojiQuest.center,
                 distance = emojiQuest.distance,
             });
         }
@@ -125,6 +127,7 @@ public class ActorUI : MonoBehaviour
             {
                 actor = actorManager_Bind,
                 emoji = textQuest.emoji,
+                center = actorManager_Bind.transform.position,
                 distance = textQuest.distance,
             });
         }
@@ -225,11 +228,23 @@ public enum Emoji
     /// <summary>
     /// ¿ªÊ¼ÏÐÁÄ
     /// </summary>
-    Talking,
+    Chat,
     /// <summary>
-    /// ½áÊøÏÐÁÄ
+    /// µÀ±ð
+    /// </summary> 
+    GoodBye,
+    /// <summary>
+    /// ½ÐÂô
     /// </summary>
-    TalkEnd,
+    Hawk,
+    /// <summary>
+    /// Î£ÏÕÔ¤¾¯
+    /// </summary>
+    Danger,
+    /// <summary>
+    /// ÎÊºò
+    /// </summary>
+    GreetingBack,
 }
-public struct EmojiQuest { public Emoji emoji; public bool loop; public float distance; }
+public struct EmojiQuest { public Emoji emoji; public bool loop; public Vector2 center; public float distance; }
 public struct TextQuest { public string text;public Emoji emoji; public bool loop; public float distance; }

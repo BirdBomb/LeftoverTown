@@ -10,29 +10,6 @@ using static GameEvent;
 /// </summary>
 public class ActorManager_NPC_Guide : ActorManager_NPC
 {
-    System.Random random = new System.Random(); 
-    #region//检查
-    public override bool State_CheckNearbyActor()
-    {
-        return true;
-    }
-    #endregion
-    #region//思考
-    /// <summary>
-    /// 根据时间决定动作(经常触发)
-    /// </summary>
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
-    {
-
-    }
-    /// <summary>
-    /// 根据时间变化决定动作(关键时间触发)
-    /// </summary>
-    public override void State_ThinkByTimeChange(int date, int hour, GlobalTime globalTime)
-    {
-
-    }
-    #endregion
     #region//百科
     private TileUI_Dictionary tileUI_Dictionary;
     public override void Local_PlayerFaraway(ActorManager actor)
@@ -61,9 +38,8 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
 
     #endregion
     #region//交互
-    public override void Local_StartDialog()
+    public override void ForAll_InitDialog()
     {
-        base.Local_StartDialog();
         dialogMap = new Dictionary<int, Action>();
         dialogMap[0] = DiagLog_TheSunlightIsTooWeek;
         dialogMap[1] = DiagLog_NeedSunDebris;
@@ -73,11 +49,13 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
         dialogMap[5] = DiagLog_BeatSomeEnemy;
         dialogMap[6] = DiagLog_ISealSomething;
         dialogMap[7] = DiagLog_IDonotCare;
-        
+    }
+
+    public override void Local_StartDialog(ActorManager who)
+    {
+        base.Local_StartDialog(who);
         if (WorldManager.Instance.gameNetManager.SunLight < 50) ChooseDialog(0);
         else ChooseDialog(3);
-
-        
     }
 
     /// <summary>
@@ -87,9 +65,9 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     {
         List<DialogOption> options = new List<DialogOption>
         {
-            new DialogOption("Guide_Dialog_SunTooWeek_Option_HowToLeave", ()=>ChooseDialog(1)),
+            new DialogOption("Guide_SunTooWeek_Option(HowToLeave)", ()=>ChooseDialog(1)),
         };
-        ShowDialog("Guide_Dialog_SunTooWeek", options);
+        ShowDialog("Guide_SunTooWeek", options);
     }
     /// <summary>
     /// 祭坛需要碎片来提高光照等级
@@ -98,9 +76,9 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     {
         List<DialogOption> options = new List<DialogOption>
         {
-            new DialogOption("Guide_Dialog_NeedSunDebris_Option_HowToGet", ()=>ChooseDialog(2)),
+            new DialogOption("Guide_NeedSunDebris_Option(HowToGet)", ()=>ChooseDialog(2)),
         };
-        ShowDialog("Guide_Dialog_NeedSunDebris", options);
+        ShowDialog("Guide_NeedSunDebris", options);
     }
     /// <summary>
     /// 倒在小屋里的那个家伙身上可能有
@@ -109,9 +87,9 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     {
         List<DialogOption> options = new List<DialogOption>
         {
-            new DialogOption("Guide_Dialog_Option_OK", ()=>Local_OverDialog()),
+            new DialogOption("Option(OK)", ()=>Local_OverDialog()),
         };
-        ShowDialog("Guide_Dialog_PoorGuyHaveSome", options);
+        ShowDialog("Guide_PoorGuyHaveSome", options);
     }
     /// <summary>
     /// 太阳亮一点了，你需要更多碎片来修复下一阶段
@@ -120,11 +98,11 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     {
         List<DialogOption> options = new List<DialogOption>
         {
-            new DialogOption("Guide_Dialog_Option_AskSomething", ()=>ChooseDialog(4)),
-            new DialogOption("Guide_Dialog_Option_Deal", ()=>Local_StartDeal()),
-            new DialogOption("Guide_Dialog_Option_Dictionary", ()=>Local_StartDictionary()),
+            new DialogOption("Option(AskSomething)", ()=>ChooseDialog(4)),
+            new DialogOption("Option(Deal)", ()=>Local_StartDeal()),
+            new DialogOption("Option(Dictionary)", ()=>Local_StartDictionary()),
         };
-        ShowDialog("Guide_Dialog_TheSunlightIsBetterNow", options);
+        ShowDialog("Guide_TheSunlightIsBetterNow", options);
     }
     /// <summary>
     /// 你想知道什么
@@ -133,11 +111,11 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     {
         List<DialogOption> options = new List<DialogOption>
         {
-            new DialogOption("Guide_Dialog_WhatDoYouWantToKnow_Option_HowToGetMore", ()=>ChooseDialog(5)),
-            new DialogOption("Guide_Dialog_WhatDoYouWantToKnow_Option_WhoAreYou", ()=>ChooseDialog(6)),
-            new DialogOption("Guide_Dialog_WhatDoYouWantToKnow_Option_WhatToDo", ()=>ChooseDialog(7)),
+            new DialogOption("Guide_WhatDoYouWantToKnow_Option(HowToGetMore)", ()=>ChooseDialog(5)),
+            new DialogOption("Guide_WhatDoYouWantToKnow_Option(WhoAreYou)", ()=>ChooseDialog(6)),
+            new DialogOption("Guide_WhatDoYouWantToKnow_Option(WhatToDo)", ()=>ChooseDialog(7)),
         };
-        ShowDialog("Guide_Dialog_WhatDoYouWantToKnow", options);
+        ShowDialog("Guide_WhatDoYouWantToKnow", options);
     }
     /// <summary>
     /// 去打倒一些敌人
@@ -146,10 +124,10 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     {
         List<DialogOption> options = new List<DialogOption>
         {
-            new DialogOption("Guide_Dialog_Option_AskSomething", ()=>ChooseDialog(4)),
-            new DialogOption("Guide_Dialog_Option_OK", ()=>Local_OverDialog()),
+            new DialogOption("Option(AskSomething)", ()=>ChooseDialog(4)),
+            new DialogOption("Option(OK)", ()=>Local_OverDialog()),
         };
-        ShowDialog("Guide_Dialog_BeatSomeEnemy", options);
+        ShowDialog("Guide_BeatSomeEnemy", options);
     }
     /// <summary>
     /// 这里既明亮又有稳定客源，我在这里卖一些东西。你如果想买其他的就去南边的镇子看看，那里卖什么的都有
@@ -158,11 +136,11 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     {
         List<DialogOption> options = new List<DialogOption>
         {
-            new DialogOption("Guide_Dialog_Option_AskSomething", ()=>ChooseDialog(4)),
-            new DialogOption("Guide_Dialog_Option_Deal", ()=>Local_StartDeal()),
-            new DialogOption("Guide_Dialog_Option_OK", ()=>Local_OverDialog()),
+            new DialogOption("Option(AskSomething)", ()=>ChooseDialog(4)),
+            new DialogOption("Option(Deal)", ()=>Local_StartDeal()),
+            new DialogOption("Option(OK)", ()=>Local_OverDialog()),
         };
-        ShowDialog("Guide_Dialog_ISealSomething", options);
+        ShowDialog("Guide_ISealSomething", options);
     }
     /// <summary>
     /// 如果你想的话就帮忙收集一些太阳碎片，不想的话尽量活下去。要是你觉得野外太危险就找个镇子住进去，从这里往南边走就是
@@ -171,10 +149,10 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     {
         List<DialogOption> options = new List<DialogOption>
         {
-            new DialogOption("Guide_Dialog_Option_AskSomething", ()=>ChooseDialog(4)),
-            new DialogOption("Guide_Dialog_Option_OK", ()=>Local_OverDialog()),
+            new DialogOption("Option(AskSomething)", ()=>ChooseDialog(4)),
+            new DialogOption("Option(OK)", ()=>Local_OverDialog()),
         };
-        ShowDialog("Guide_Dialog_IDonotCare", options);
+        ShowDialog("Guide_IDonotCare", options);
     }
     #endregion
     #region//交易
@@ -183,10 +161,10 @@ public class ActorManager_NPC_Guide : ActorManager_NPC
     /// </summary>
     /// <param name="itemData"></param>
     /// <returns></returns>
-    public override int Local_Offer(ItemData itemData)
+    public override int Local_Offer(ItemData itemData, out float off)
     {
-        int offer = 0;
-        return offer;
+        off = 0.5f;
+        return (int)(ItemConfigData.GetItemConfig(itemData.I).Item_Value * itemData.C * off);
     }
     #endregion
 }

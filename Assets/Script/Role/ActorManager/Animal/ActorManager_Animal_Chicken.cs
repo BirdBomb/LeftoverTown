@@ -8,27 +8,19 @@ using static GameEvent;
 
 public class ActorManager_Animal_Chicken : ActorManager_Animal
 {
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
+    public override void All_BindStates()
     {
-        switch (time)
-        {
-            case GlobalTime.Evening:
-                {
-                    if (pathManager.vector3Int_CurPos == brainManager.state_homePostion.position)
-                    {
-                        actionManager.Despawn();
-                    }
-                    else
-                    {
-                        if (!State_Think_GoToHome()) State_Think_GoToStroll_Long(4, 5);
-                    }
-                    return;
-                }
-        }
-        State_Think_GoToStroll_Long(4, 5);
-    }
-    public override void State_ThinkByTimeChange(int date, int hour, GlobalTime time)
-    {
-        base.State_ThinkByTimeUpdate(date, hour, time);
+        All_InitializeStates
+            (
+            new ActorPerceive_Animal(this),
+            new ActorSchedule_AnimalDayTime(this),
+            null,
+            new ActorCombat_Animal(this),
+            new ActorIdle_Animal(this),
+            new ActorSocial_Animal(this),
+            new ActorSleep_SleepInHome(this),
+            null,
+            null
+            );
     }
 }

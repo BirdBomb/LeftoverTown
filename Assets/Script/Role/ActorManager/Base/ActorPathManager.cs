@@ -14,12 +14,13 @@ public class ActorPathManager
     }
     public Vector3Int vector3Int_LastPos;
     public Vector3Int vector3Int_CurPos;
+    public bool bool_Fly = false;
     
     private GroundTile groundTile_StandOn;
     private BuildingTile buildingTile_StandOn;
 
     private float float_StandingInSameTileTimer;//站立不动计时器
-    private const float float_StandingInSameTileMaxTime = 1;//站立不动重设路径时间
+    private const float float_StandingInSameTileMaxTime = 5;//站立不动重设路径时间
     private float float_GroundSpeedOffset = 1;//地板速度系数
     private List<BuildingTile> buildingTiles_NearbyRecord = new List<BuildingTile>();
     /// <summary>
@@ -32,6 +33,7 @@ public class ActorPathManager
         {
             vector3Int_LastPos = vector3Int_CurPos;
             float_StandingInSameTileTimer = 0;
+
             ForAll_UpdateNearbyBuildings();
             ForAll_UpdateStandBuilding();
             ForAll_UpdateStandGround();
@@ -44,15 +46,16 @@ public class ActorPathManager
         }
         else
         {
-            float_StandingInSameTileTimer += dt;
-        }
-    }
-    public void ForState_CheckTile()
-    {
-        if (float_StandingInSameTileTimer > float_StandingInSameTileMaxTime)
-        {
-            float_StandingInSameTileTimer = 0;
-            State_ClearPath();
+            if (actorManager.actorAuthority.isState && State_CheckRemainingPathCount() > 0)
+            {
+                float_StandingInSameTileTimer += dt;
+                if (float_StandingInSameTileTimer > float_StandingInSameTileMaxTime)
+                {
+                    float_StandingInSameTileTimer = 0;
+                    State_RefreshPath();
+                }
+            }
+            
         }
     }
     public float ForAll_GetSpeedOffset()
@@ -73,9 +76,11 @@ public class ActorPathManager
     }
     public void ForAll_UpdateStandBuilding()
     {
-        if (MapManager.Instance.GetBuilding(vector3Int_CurPos,out buildingTile_StandOn))
+        buildingTile_StandOn?.StandOnTileByActor(actorManager, false);
+        if (MapManager.Instance.GetBuilding(vector3Int_CurPos,out BuildingTile buildingTile))
         {
-            buildingTile_StandOn.StandOnTileByActor(actorManager);
+            buildingTile?.StandOnTileByActor(actorManager, true);
+            buildingTile_StandOn = buildingTile;
         }
     }
     public void ForAll_UpdateNearbyBuildings()
@@ -131,17 +136,10 @@ public class ActorPathManager
     /// </summary>
     public Action State_ArriveCallBack;
     /// <summary>
-    /// 检查剩余路径百分比(主机)
+    /// 寻路随机偏移
     /// </summary>
-    /// <returns>剩余百分比</returns>
-    public float State_CheckRemainingPathProportion()
-    {
-        if(State_PathLenght == 0) { return 1; }
-        else
-        {
-            return (float)(State_PathCompleted + 1) / (float)State_PathLenght;
-        }
-    }
+    private Vector2 vector2_PosRandomOffset = new Vector2(0.5f, 0.5f);
+    private const float float_RandomOffsetVal = 0.2f;
     /// <summary>
     /// 检查剩余路径数量(主机)
     /// </summary>
@@ -164,31 +162,30 @@ public class ActorPathManager
     /// <param name="dt"></param>
     public void State_RunningPath(float dt)
     {
+        Vector2 temp = Vector2.zero;
         if (float_PathFrezzeTime > 0) 
         {
-            float_PathFrezzeTime -= dt; 
-            return; 
+            float_PathFrezzeTime -= dt;
         }
-        if (State_NextPosIsValue)
+        else if (State_NextPosIsValue)
         {
-            Vector2 temp = Vector2.zero;
             /*已经在目标地块*/
             if (vector3Int_CurPos == State_NextPos)
             {
                 /*进一步校准位置*/
-                if (actorManager.transform.position.x > vector3Int_CurPos.x + 0.2f + 0.5f)
+                if (actorManager.transform.position.x > vector3Int_CurPos.x + 0.2f + vector2_PosRandomOffset.x)
                 {
                     temp += new Vector2(-1, 0);
                 }
-                else if (actorManager.transform.position.x < vector3Int_CurPos.x - 0.2f + 0.5f)
+                else if (actorManager.transform.position.x < vector3Int_CurPos.x - 0.2f + vector2_PosRandomOffset.x)
                 {
                     temp += new Vector2(1, 0);
                 }
-                if (actorManager.transform.position.y > vector3Int_CurPos.y + 0.2f + 0.5f)
+                if (actorManager.transform.position.y > vector3Int_CurPos.y + 0.2f + vector2_PosRandomOffset.y)
                 {
                     temp += new Vector2(0, -1);
                 }
-                else if (actorManager.transform.position.y < vector3Int_CurPos.y - 0.2f + 0.5f)
+                else if (actorManager.transform.position.y < vector3Int_CurPos.y - 0.2f + vector2_PosRandomOffset.y)
                 {
                     temp += new Vector2(0, 1);
                 }
@@ -211,31 +208,40 @@ public class ActorPathManager
             else
             {
                 /*还未到达路径点，前往路径点*/
-                if (vector3Int_CurPos.x > State_NextPos.x)
+                if (bool_Fly)
                 {
-                    temp += new Vector2(-1, 0);
+                    temp = (Vector3)(State_NextPos - vector3Int_CurPos);
+                    temp = temp.normalized;
                 }
-                else if (vector3Int_CurPos.x < State_NextPos.x)
+                else
                 {
-                    temp += new Vector2(1, 0);
-                }
-                if (vector3Int_CurPos.y > State_NextPos.y)
-                {
-                    temp += new Vector2(0, -1);
-                }
-                else if (vector3Int_CurPos.y < State_NextPos.y)
-                {
-                    temp += new Vector2(0, 1);
+                    if (vector3Int_CurPos.x > State_NextPos.x)
+                    {
+                        temp += new Vector2(-1, 0);
+                    }
+                    else if (vector3Int_CurPos.x < State_NextPos.x)
+                    {
+                        temp += new Vector2(1, 0);
+                    }
+                    if (vector3Int_CurPos.y > State_NextPos.y)
+                    {
+                        temp += new Vector2(0, -1);
+                    }
+                    else if (vector3Int_CurPos.y < State_NextPos.y)
+                    {
+                        temp += new Vector2(0, 1);
+                    }
                 }
             }
-            actorManager.actorNetManager.State_MoveNetworkRigidbody(temp, dt);
         }
+        actorManager.actorNetManager.State_MoveNetworkRigidbody(temp, dt, actorManager.inputManager.bool_ShiftPress);
     }
     /// <summary>
     /// 设置路径(主机)
     /// </summary>
     public void State_SettingPath(List<Vector3Int> path, Action callBack)
     {
+        State_ClearPath();
         State_ArriveCallBack = callBack;
         path.RemoveAt(0);
         foreach (Vector3Int pos in path)
@@ -247,14 +253,32 @@ public class ActorPathManager
         State_PathCompleted = -1;
         State_GoToNext(false);
     }
+    public void State_SettingPath(Vector3Int target, Action callBack)
+    {
+        State_ClearPath();
+        State_ArriveCallBack = callBack;
+        State_Path.Enqueue(target);
+        State_TargetPos = target;
+        State_PathLenght = State_Path.Count;
+        State_PathCompleted = -1;
+        State_GoToNext(false);
+    }
     public void State_ClearPath()
     {
         State_Path.Clear();
-        State_NextPos = new Vector3Int(int.MaxValue, int.MaxValue, 0);
-        State_TargetPos = new Vector3Int(int.MaxValue, int.MaxValue, 0);
         State_PathLenght = 0;
         State_PathCompleted = -1;
         State_ClearTargetTile();
+    }
+    /// <summary>
+    /// 重置路径
+    /// </summary>
+    public void State_RefreshPath()
+    {
+        if(State_TargetPos!=new Vector3Int(int.MaxValue, int.MaxValue))
+        {
+            //NavManager.Instance.FindPath(vector3Int_CurPos, State_TargetPos, 200);
+        }
     }
     /// <summary>
     /// 前往下一个目标点(主机)
@@ -268,7 +292,8 @@ public class ActorPathManager
             State_ClearTargetTile();
             if (State_ArriveCallBack != null) 
             {
-                State_ArriveCallBack.Invoke(); 
+                State_ArriveCallBack.Invoke();
+                State_ArriveCallBack = null;
             }
         }
         else
@@ -283,8 +308,8 @@ public class ActorPathManager
     /// </summary>
     public void State_UpdateTargetTile(Vector3Int groundTile)
     {
-        State_NextPos = groundTile;
         State_NextPosIsValue = true;
+        State_NextPos = groundTile;
     }
     /// <summary>
     /// 清除目标地块(主机)
@@ -292,30 +317,25 @@ public class ActorPathManager
     public void State_ClearTargetTile()
     {
         State_NextPosIsValue = false;
+        State_NextPos = new Vector3Int(int.MaxValue, int.MaxValue, 0);
+        State_TargetPos = new Vector3Int(int.MaxValue, int.MaxValue, 0);
     }
     /// <summary>
-    /// 移动(短途)
+    /// 停下
     /// </summary>
-    /// <param name="targetPos">目标位置</param>
-    /// <param name="callBack">抵达回调</param>
-    /// <param name="maxStep">最大步数</param>
-    /// <returns></returns>
-    public bool State_MoveShort(Vector3Int targetPos, Action callBack)
+    /// <param name="time"></param>
+    public void State_Stop(float time)
     {
-        if (State_CheckTargetPos(targetPos)) { return true; }//已经在路上
-        List<Vector3Int> temp = NavManager.Instance.FindPath(targetPos, vector3Int_CurPos, 200);
-        if (temp.Count > 0)
-        {
-            State_ClearPath();
-            State_SettingPath(temp, callBack);
-            NavManager.Instance.ReturnListToPool(temp);
-            return true;
-        }
-        else
-        {
-            return false;
-        }
+        float_PathFrezzeTime = time;
+        State_ClearPath();
     }
+    public void State_Continue()
+    {
+        float_PathFrezzeTime = 0;
+    }
+    #endregion
+    #region//移动方式预设
+    public Vector2Int vector2Int_Temp;
     /// <summary>
     /// 移动(长途)
     /// </summary>
@@ -325,40 +345,172 @@ public class ActorPathManager
     /// <returns></returns>
     public bool State_MoveLong(Vector3Int targetPos, int range, Action callBack = null)
     {
-        if (State_CheckTargetPos(targetPos)) { return true; }//已经在路上
-        float distance = (targetPos - vector3Int_CurPos).sqrMagnitude;
-        if (distance < 100)//我离目标点够近,直接去
-        {
-            if (State_MoveShort(targetPos, callBack)) return true;
-        }
+        if (State_CheckTargetPos(targetPos)) {return true; }//已经在路上
+        vector2Int_Temp = Vector2Int.zero;
+        List<Vector2Int> State_tempList = new List<Vector2Int>();
 
-        while ((targetPos - vector3Int_CurPos).sqrMagnitude > 100)
+        for (int r = 0; r <= range; r++)
         {
-            targetPos = (targetPos + vector3Int_CurPos) / 2;
-        }
-        Vector3Int offset = Vector3Int.zero;
-        for (int x = -range; x < range; x++)
-        {
-            for (int y = -range; y < range; y++)
+            State_tempList.Clear();
+            for (int x = -r; x <= r; x++)
+                for (int y = -r; y <= r; y++)
+                    if (r == 0 || Math.Abs(x) == r || Math.Abs(y) == r)
+                        State_tempList.Add(new Vector2Int(x, y));
+
+            // Fisher-Yates 打乱
+            for (int k = State_tempList.Count - 1; k > 0; k--)
             {
-                offset.x = x; offset.y = y;
-                if (State_MoveShort(targetPos + offset, callBack))
-                {
-                    return true;
-                }
+                int j = UnityEngine.Random.Range(0, k + 1);
+                (State_tempList[k], State_tempList[j]) = (State_tempList[j], State_tempList[k]);
+            }
+
+            foreach (var off in State_tempList)
+            {
+                vector2Int_Temp = off;
+                if (State_Move(targetPos + (Vector3Int)vector2Int_Temp, callBack)) return true;
             }
         }
         return false;
     }
-    public void State_Stop(float time)
+
+    /// <summary>
+    /// 走位
+    /// </summary>
+    /// <param name="targetPos"></param>
+    public void State_Elude(Vector3 targetPos)
     {
-        float_PathFrezzeTime = time;
-        State_ClearPath();
+        float distance_x = Math.Abs(targetPos.x - actorManager.transform.position.x);
+        float distance_y = Math.Abs(targetPos.y - actorManager.transform.position.y);
+        Vector3Int offset = (distance_x < distance_y) ? Vector3Int.left : Vector3Int.down;
+        if (UnityEngine.Random.Range(0, 2) > 0) { offset *= -1; }
+        State_Step(vector3Int_CurPos + offset, null);
     }
-    public void State_Continue(float time = 0)
+    /// <summary>
+    /// 撤退
+    /// </summary>
+    /// <param name="targetPos"></param>
+    public void State_Retreat(Vector3 targetPos)
     {
-        float_PathFrezzeTime = time;
-        State_ClearPath();
+        Vector3Int dirX = (targetPos.x > actorManager.transform.position.x) ? Vector3Int.left : Vector3Int.right;
+        Vector3Int dirY = (targetPos.y > actorManager.transform.position.y) ? Vector3Int.down : Vector3Int.up;
+        //短距离对角逃窜
+        if (State_Move(vector3Int_CurPos + dirX + dirY, null)) return;
+        //短距离水平逃窜
+        if (State_Move(vector3Int_CurPos + dirX, null)) return;
+        //短距离垂直逃窜
+        if (State_Move(vector3Int_CurPos + dirY, null)) return;
     }
+    /// <summary>
+    /// 逃走
+    /// </summary>
+    /// <param name="from"></param>
+    public bool State_RunAway(Vector3 from,Action callBack = null)
+    {
+        if (State_CheckRemainingPathCount() > 0)
+        {
+            //路径未完成
+            return false;
+        }
+        Vector3Int dirX = (from.x > actorManager.transform.position.x) ? Vector3Int.left : Vector3Int.right;
+        Vector3Int dirY = (from.y > actorManager.transform.position.y) ? Vector3Int.down : Vector3Int.up;
+        //短距离对角逃窜
+        if (State_Step(vector3Int_CurPos + dirX + dirY, callBack)) return true;
+        //短距离水平逃窜
+        if (State_Step(vector3Int_CurPos + dirX, callBack)) return true;
+        //短距离垂直逃窜
+        if (State_Step(vector3Int_CurPos + dirY, callBack)) return true;
+        //长距离对角逃窜
+        if (State_MoveLong(vector3Int_CurPos + dirX + dirY, 2, callBack)) return true;
+        if (State_MoveLong(vector3Int_CurPos - dirX - dirY, 2, callBack)) return true;
+        return false;
+    }
+    /// <summary>
+    /// 靠近
+    /// </summary>
+    /// <param name="targetPos"></param>
+    public bool State_Approach(Vector3 targetPos,float targetDistance, Action callBack = null)
+    {
+        if (State_CheckRemainingPathCount() > 0)
+        {
+            //路径未完成
+            return false;
+        }
+        if (Vector3.Distance(targetPos, vector3Int_CurPos) > targetDistance)
+        {
+            Vector3Int dirX = (Mathf.Abs(targetPos.x - actorManager.transform.position.x) < targetDistance)
+                ? Vector3Int.zero
+                : (targetPos.x < actorManager.transform.position.x) ? Vector3Int.left : Vector3Int.right;
+
+            Vector3Int dirY = (Mathf.Abs(targetPos.y - actorManager.transform.position.y) < targetDistance)
+                ? Vector3Int.zero
+                : (targetPos.y < actorManager.transform.position.y) ? Vector3Int.down : Vector3Int.up;            
+            //短距离对角靠近
+            if (State_Move(vector3Int_CurPos + dirX + dirY, callBack)) return true;
+            //短距离水平靠近
+            if (State_Move(vector3Int_CurPos + dirX, callBack)) return true;
+            //短距离垂直靠近
+            if (State_Move(vector3Int_CurPos + dirY, callBack)) return true;
+            return false;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    #endregion
+    #region//移动方式基本
+    /// <summary>
+    /// 飞行
+    /// </summary>
+    /// <param name="targetPos"></param>
+    /// <param name="callBack"></param>
+    /// <returns></returns>
+    public bool State_Fly(Vector3Int targetPos, Action callBack)
+    {
+        if (State_CheckTargetPos(targetPos)) { return true; }//已经在路上
+        State_SettingPath(targetPos, null);
+        bool_Fly = true;
+        return true;
+    }
+    /// <summary>
+    /// 移动
+    /// </summary>
+    /// <param name="targetPos">目标位置</param>
+    /// <param name="callBack">抵达回调</param>
+    /// <param name="maxStep">最大步数</param>
+    /// <returns></returns>
+    public bool State_Move(Vector3Int targetPos, Action callBack)
+    {
+        if (State_CheckTargetPos(targetPos)) { return true; }//已经在路上
+        List<Vector3Int> temp = NavManager.Instance.FindPath(targetPos, vector3Int_CurPos, 200);
+        if (temp.Count > 0)
+        {
+            State_SettingPath(temp, callBack);
+            bool_Fly = false;
+            NavManager.Instance.ReturnListToPool(temp);
+            return true;
+        }
+        else
+        {
+            if (targetPos == vector3Int_CurPos) callBack?.Invoke();
+            return false;
+        }
+    }
+    /// <summary>
+    /// 迈步
+    /// </summary>
+    /// <param name="targetPos"></param>
+    /// <returns></returns>
+    public bool State_Step(Vector3Int targetPos, Action callBack)
+    {
+        if (State_CheckTargetPos(targetPos)) { return true; }//已经在路上
+        if (NavManager.Instance.CheckPassable(targetPos)) 
+        {
+            State_SettingPath(targetPos, callBack);
+            return true;
+        }
+        return false;
+    }
+
     #endregion
 }

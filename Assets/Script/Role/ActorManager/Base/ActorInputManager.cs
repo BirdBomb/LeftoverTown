@@ -54,30 +54,30 @@ public class ActorInputManager
         actorManager.actionManager.FaceTo(dir);
         actorManager.itemManager.itemBase_OnHand?.OnHand_UpdateMousePos(dir);
     }
-    public Vector3 State_InputMove(float deltaTime, Vector2 dir)
+    public Vector3 State_InputMove(float deltaTime, Vector2 dir, bool shift = false)
     {
         if (actorManager.vehicleManager.vehicleState == VehicleState.AsRider)
         {
-            Vector3 pos = actorManager.vehicleManager.actorManager_Vehicle.inputManager.State_InputMove(deltaTime, dir);
+            Vector3 pos = actorManager.vehicleManager.actorManager_Vehicle.inputManager.State_InputMove(deltaTime, dir, shift);
             actorManager.actorNetManager.State_UpdateNetworkRigidbody(pos + new Vector3(0, -0.0625f, 0), 0, deltaTime);
             return pos;
         }
         else
         {
-            return actorManager.actorNetManager.State_MoveNetworkRigidbody(dir, deltaTime);
+            return actorManager.actorNetManager.State_MoveNetworkRigidbody(dir, deltaTime, shift);
         }
     }
-    public Vector3 Local_InputMove(float deltaTime, Vector2 dir)
+    public Vector3 Local_InputMove(float deltaTime, Vector2 dir, bool shift = false)
     {
         if (actorManager.vehicleManager.vehicleState == VehicleState.AsRider)
         {
-            Vector3 pos = actorManager.vehicleManager.actorManager_Vehicle.inputManager.Local_InputMove(deltaTime, dir);
+            Vector3 pos = actorManager.vehicleManager.actorManager_Vehicle.inputManager.Local_InputMove(deltaTime, dir, shift);
             actorManager.actorNetManager.Local_UpdateSimulationRigidbody(pos + new Vector3(0, -0.0625f, 0), 0, deltaTime);
             return pos;
         }
         else
         {
-            return actorManager.actorNetManager.Local_MoveNetworkRigidbody(dir, deltaTime);
+            return actorManager.actorNetManager.Local_MoveNetworkRigidbody(dir, deltaTime, shift);
         }
     }
     public void Local_AddInputKeycodeAction(Action<ActorManager, KeyCode> action)
@@ -93,6 +93,7 @@ public class ActorInputManager
     private float float_MouseRightPressTimer;
     private float float_MouseLeftPressTimer;
     private Vector3 vector3_MouseLocation;
+    public bool bool_ShiftPress;
     /// <summary>
     /// 操作输入
     /// </summary>
@@ -129,6 +130,10 @@ public class ActorInputManager
     {
         actorManager.actionManager.FaceTo(dir);
         actorManager.itemManager.itemBase_OnHand.OnHand_UpdateMousePos(dir);
+    }
+    public void Simulate_InputShift(bool press)
+    {
+        bool_ShiftPress = press;
     }
     /// <summary>
     /// 鼠标按键按下方法

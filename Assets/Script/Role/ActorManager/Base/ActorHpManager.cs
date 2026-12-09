@@ -28,7 +28,7 @@ public class ActorHpManager
     public void HealHp(int val)
     {
         if (actorManager.actorState == ActorState.Dead) return;
-        actorManager.actorNetManager.RPC_AllClient_HpChange(val, (int)HpChangeReason.Healing, new NetworkId());
+        actorManager.actorNetManager.RPC_AllClient_HpChange(val, (int)DamageState.Healing, Vector2.zero, new NetworkId());
     }
     /// <summary>
     /// 增加上限

@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class BodyController_OnlyBody : BodyController_Base
 {
+    public bool bool_LockTurn = false;
     public Transform transform_Body;
     public SpriteRenderer spriteRenderer_Body;
     public Animator animator_Body;
@@ -52,12 +53,12 @@ public class BodyController_OnlyBody : BodyController_Base
     }
     public override void TurnRight()
     {
-        transform_Body.localScale = new Vector3(1, 1, 1);
+        if(!bool_LockTurn) transform_Body.localScale = new Vector3(1, 1, 1);
         base.TurnRight();
     }
     public override void TurnLeft()
     {
-        transform_Body.localScale = new Vector3(-1, 1, 1);
+        if (!bool_LockTurn) transform_Body.localScale = new Vector3(-1, 1, 1);
         base.TurnLeft();
     }
     public override void Flash()

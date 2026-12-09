@@ -5,51 +5,26 @@ using Fusion;
 
 public class ActorManager_Robot_SpiderThrow : ActorManager_Monster
 {
-    public Transform trans_Muzzle;
-
-    #region//¼àÌý
-    public override void ForState_Listen_MyselfInjured(int parameter, HpChangeReason reason, NetworkId id)
+    public override void All_BindStates()
     {
-        NetworkObject networkObject = actorNetManager.Runner.FindObject(id);
-        if (networkObject != null && networkObject.TryGetComponent(out ActorManager who) && who.actorAuthority.isPlayer)
-        {
-            State_InAttack(who);
-        }
+        All_InitializeStates
+            (
+            new ActorPerceive_Monster(this),
+            new ActorSchedule_AnimalNightTime(this),
+            null,
+            new ActorCombat_Melee(this),
+            new ActorIdle_Monster(this),
+            new ActorSocial_Monster(this),
+            new ActorSleep_SleepInHome(this),
+            null,
+            null
+            );
     }
+    #region//¼àÌý
     public override void State_SecondUpdate()
     {
         State_UpdateSkillTimer();
         base.State_SecondUpdate();
-    }
-    public override void AllClient_UpdateHpBar(float val)
-    {
-        UI_BossInfo.Instance.Show(actorNetManager.Net_HpCur, actorNetManager.Local_HpMax, "ÖÀµ¯¾®", actorNetManager.Object.Id);
-        base.AllClient_UpdateHpBar(val);
-    }
-    #endregion
-    #region//¼ì²é
-    public override bool State_CheckNearbyActor()
-    {
-        if (brainManager.globalTime_Now != GlobalTime.Evening) { return true; }
-        List<ActorManager> temp = brainManager.State_GetNearbyActors();
-        foreach (ActorManager actor in temp)
-        {
-            if (actionManager.LookAt(actor, State_CalculateView()))
-            {
-                if (actor.statusManager.statusType != StatusType.Animal_Common && actor.statusManager.statusType != StatusType.Monster_Common)
-                {
-                    State_InAttack(actor);
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    #endregion
-    #region//Ë¼¿¼
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
-    {
-        State_Think_GoToStroll_Long(2, 5);
     }
     #endregion
     #region//¼¼ÄÜ
@@ -57,46 +32,33 @@ public class ActorManager_Robot_SpiderThrow : ActorManager_Monster
     {
         Throw
     }
-    public override void State_AttackLoop()
+    public void State_UpdateSkillTimer()
     {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
-        {
-            float realDistance = (target.transform.position - transform.position).sqrMagnitude;
-            if (realDistance > 1)
-            {
-                State_Follow(target.pathManager.vector3Int_CurPos);
-            }
-        }
-        base.State_AttackLoop();
+        int_ThrowTimer--;
     }
-    public override bool State_Attack()
+    public override void State_AttackSkill(ActorManager target)
     {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
+        if (int_ThrowTimer <= 0)
         {
-            if (int_ThrowTimer <= 0)
-            {
-                actorNetManager.RPC_State_NpcUseSkill((int)Skill.Throw, pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id);
-                int_ThrowTimer = int_ThrowCD;
-                return true;
-            }
+            int_ThrowTimer = int_ThrowCD;
+            actorNetManager.RPC_State_NpcUseSkill((int)Skill.Throw, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id, 0);
+            pathManager.State_Stop(5);
         }
-        return false;
+        base.State_AttackSkill(target);
     }
-    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId)
+    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId, short seed = 0)
     {
         if (id == (int)Skill.Throw)
         {
             AllClient_ThrowBullet(vector3, networkId);
         }
-        base.ForAll_Listen_NpcAction(id, vector3, networkId);
-    }
-    public void State_UpdateSkillTimer()
-    {
-        int_ThrowTimer--;
+        base.ForAll_Listen_NpcAction(id, vector3, networkId, seed);
     }
     #endregion
     #region//¼¼ÄÜ_Í¶ÖÀ·Éµ¯
     [Header("-------Í¶ÖÀ·Éµ¯--------")]
+    [Header("·Éµ¯·¢Éä¿Ú")]
+    public Transform trans_Muzzle;
     [Header("·Éµ¯±¬Õ¨ÉËº¦")]
     public int int_BludgeoningDamage;
     [Header("·Éµ¯±¬Õ¨·¶Î§")]
@@ -114,15 +76,13 @@ public class ActorManager_Robot_SpiderThrow : ActorManager_Monster
     {
         if (str.Equals("Throw_0"))
         {
-            UnityEngine.Random.InitState(pathManager.vector3Int_CurPos.x * pathManager.vector3Int_CurPos.x + pathManager.vector3Int_CurPos.y);
             GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_SpiderThrowBomb");
             effect.transform.position = trans_Muzzle.position;
 
             GameObject obj = PoolManager.Instance.GetObject("Bullet/Bullet_Grenade");
-            if (obj.TryGetComponent(out Bullet_Bomb bulletBase) && brainManager.ForAll_GetAttackTarget(out ActorManager target))
+            if (obj.TryGetComponent(out Bullet_Bomb bulletBase) && brainManager.ForAll_GetHostileTarget(out ActorManager target))
             {
-                Vector3 offset = new Vector3(UnityEngine.Random.Range(-1, 1), UnityEngine.Random.Range(-1, 1), 0);
-                bulletBase.SetPath(trans_Muzzle.position, target.transform.position + offset, 9);
+                bulletBase.SetPath(trans_Muzzle.position, target.transform.position, 9);
                 bulletBase.SetBomb(int_BludgeoningDamage, float_ExplodeRange);
                 bulletBase.SetOwner(this);
             }
@@ -137,15 +97,13 @@ public class ActorManager_Robot_SpiderThrow : ActorManager_Monster
     {
         if (str.Equals("Throw_1"))
         {
-            UnityEngine.Random.InitState(pathManager.vector3Int_CurPos.x * pathManager.vector3Int_CurPos.x + pathManager.vector3Int_CurPos.y + 1);
             GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_SpiderThrowBomb");
             effect.transform.position = trans_Muzzle.position;
 
             GameObject obj = PoolManager.Instance.GetObject("Bullet/Bullet_Grenade");
-            if (obj.TryGetComponent(out Bullet_Bomb bulletBase) && brainManager.ForAll_GetAttackTarget(out ActorManager target))
+            if (obj.TryGetComponent(out Bullet_Bomb bulletBase) && brainManager.ForAll_GetHostileTarget(out ActorManager target))
             {
-                Vector3 offset = new Vector3(UnityEngine.Random.Range(-1, 1), UnityEngine.Random.Range(-1, 1), 0);
-                bulletBase.SetPath(trans_Muzzle.position, target.transform.position + offset, 9);
+                bulletBase.SetPath(trans_Muzzle.position, target.transform.position, 9); 
                 bulletBase.SetBomb(int_BludgeoningDamage, float_ExplodeRange);
                 bulletBase.SetOwner(this);
             }
@@ -160,15 +118,13 @@ public class ActorManager_Robot_SpiderThrow : ActorManager_Monster
     {
         if (str.Equals("Throw_2"))
         {
-            UnityEngine.Random.InitState(pathManager.vector3Int_CurPos.x * pathManager.vector3Int_CurPos.x + pathManager.vector3Int_CurPos.y + 2);
             GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_SpiderThrowBomb");
             effect.transform.position = trans_Muzzle.position;
 
             GameObject obj = PoolManager.Instance.GetObject("Bullet/Bullet_Grenade");
-            if (obj.TryGetComponent(out Bullet_Bomb bulletBase) && brainManager.ForAll_GetAttackTarget(out ActorManager target))
+            if (obj.TryGetComponent(out Bullet_Bomb bulletBase) && brainManager.ForAll_GetHostileTarget(out ActorManager target))
             {
-                Vector3 offset = new Vector3(UnityEngine.Random.Range(-1, 1), UnityEngine.Random.Range(-1, 1), 0);
-                bulletBase.SetPath(trans_Muzzle.position, target.transform.position + offset, 9);
+                bulletBase.SetPath(trans_Muzzle.position, target.transform.position, 9);
                 bulletBase.SetBomb(int_BludgeoningDamage, float_ExplodeRange);
                 bulletBase.SetOwner(this);
             }

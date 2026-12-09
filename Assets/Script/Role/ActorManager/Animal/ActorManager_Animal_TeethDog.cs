@@ -5,99 +5,51 @@ using Fusion;
 
 public class ActorManager_Animal_TeethDog : ActorManager_Animal
 {
-    [Header("¿ÐÒ§ÉËº¦")]
-    public int Bite_DamageVal;
-    [Header("¿ÐÒ§·¶Î§")]
-    public float Bite_Range;
-    #region//¼àÌý
-    public override void ForState_Listen_MyselfInjured(int parameter, HpChangeReason reason, NetworkId id)
+    public override void All_BindStates()
     {
-        NetworkObject networkObject = actorNetManager.Runner.FindObject(id);
-        if (networkObject != null && networkObject.TryGetComponent(out ActorManager who) && who.actorAuthority.isPlayer)
-        {
-            State_InAttack(who);
-        }
+        All_InitializeStates
+            (
+            new ActorPerceive_Monster(this),
+            new ActorSchedule_AnimalNightTime(this),
+            null,
+            new ActorCombat_Melee(this),
+            new ActorIdle_Monster(this),
+            new ActorSocial_Monster(this),
+            new ActorSleep_SleepInHome(this),
+            null,
+            null
+            );
     }
-    #endregion
-    #region//¼ì²é
-    public override bool State_CheckNearbyActor()
-    {
-        if (brainManager.globalTime_Now == GlobalTime.Evening) { return true; }
-        List<ActorManager> temp = brainManager.State_GetNearbyActors();
-        foreach (ActorManager actor in temp)
-        {
-            if (actionManager.LookAt(actor, State_CalculateView()))
-            {
-                if (actor.statusManager.statusType != StatusType.Animal_Common && actor.statusManager.statusType != StatusType.Monster_Common)
-                {
-                    State_InAttack(actor);
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    #endregion
-    #region//Ë¼¿¼
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
-    {
-        switch (time)
-        {
-            case GlobalTime.Evening:
-                {
-                    if (pathManager.vector3Int_CurPos == brainManager.state_homePostion.position)
-                    {
-                        actionManager.Despawn();
-                    }
-                    else
-                    {
-                        if (!State_Think_GoToHome()) State_Think_GoToStroll_Long(4, 5);
-                    }
-                    return;
-                }
-        }
-        State_Think_GoToStroll_Long(4, 5);
 
-    }
-    #endregion
     #region//¼¼ÄÜ
     private enum Skill
     {
         Bite,Woof
     }
-    public override void State_AttackLoop()
+    public override void State_AttackSkill(ActorManager target)
     {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
+        if (Vector3.Distance(target.transform.position, transform.position) < Bite_Range)
         {
-            float realDistance = (target.transform.position - transform.position).sqrMagnitude;
-            if (realDistance > 1)
-            {
-                State_Follow(target.pathManager.vector3Int_CurPos);
-            }
+            actorNetManager.RPC_State_NpcUseSkill((int)Skill.Bite, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id, 0);
+            State_Waiting(1);
         }
-        base.State_AttackLoop();
+        base.State_AttackSkill(target);
     }
-    public override bool State_Attack()
-    {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target) && State_CheckingBiteDistance())
-        {
-            pathManager.State_Stop(1);
-            State_RsetAttackTime(float_StateAttackCD);
-            actorNetManager.RPC_State_NpcUseSkill((int)Skill.Bite, pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id);
-            return true;
-        }
-        return false;
-    }
-    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId)
+    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId, short seed = 0)
     {
         if (id == (int)Skill.Bite)
         {
             AllClient_Bite(vector3, networkId);
         }
-        base.ForAll_Listen_NpcAction(id, vector3, networkId);
+        base.ForAll_Listen_NpcAction(id, vector3, networkId, seed);
     }
     #endregion
     #region//ËºÒ§
+    [Header("¿ÐÒ§ÉËº¦")]
+    public int Bite_DamageVal;
+    [Header("¿ÐÒ§·¶Î§")]
+    public float Bite_Range;
+
     private void AllClient_Bite(Vector3Int vector3, NetworkId networkId)
     {
         actionManager.TurnTo(((Vector3)(vector3 - pathManager.vector3Int_CurPos)));
@@ -139,14 +91,5 @@ public class ActorManager_Animal_TeethDog : ActorManager_Animal
             actionManager.ApplyDamageToActor(Bite_DamageVal, DamageState.AttackSlashingDamage, DamageTarget.WithoutMe, actor, out _);
         }
     }
-    public bool State_CheckingBiteDistance()
-    {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
-        {
-            return (target.transform.position - transform.position).sqrMagnitude <= Bite_Range * Bite_Range;
-        }
-        return false;
-    }
-
     #endregion
 }

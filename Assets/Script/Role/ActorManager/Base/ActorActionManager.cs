@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
+using static GameEvent;
 
 public class ActorActionManager 
 {
@@ -10,7 +11,7 @@ public class ActorActionManager
     private BodyController_Base bodyController;
     private LayerMask layerMask_ItemObj;
     private LayerMask layerMask_Wall;
-    private System.Random random = new System.Random();
+    //private System.Random random = new System.Random();
     public void Bind(ActorManager actorManager)
     {
         this.actorManager = actorManager;
@@ -191,16 +192,30 @@ public class ActorActionManager
         }
         return true;
     }
-    public bool HearTo(ActorManager who, float view)
+    public bool LookAt(ActorManager who, float view,out float distanceSqr) 
     {
-        if (who == null || who.actorState == ActorState.Dead) return false;
+        if (who == null || who.actorState == ActorState.Dead)
+        {
+            distanceSqr = 0;
+            return false;
+        }
         float viewSqr = view * view;
-        float distanceSqr = (actorManager.transform.position - who.transform.position).sqrMagnitude;
-        if (distanceSqr >= viewSqr)
+        distanceSqr = (actorManager.transform.position - who.transform.position).sqrMagnitude;
+        if (distanceSqr >= viewSqr || Physics2D.LinecastAll(who.transform.position, actorManager.transform.position, layerMask_Wall).Length > 0)
         {
             return false;
         }
-        return true;
+        else
+        {
+            return true;
+        }
+    }
+    public bool HearTo(GameEvent_AllClient_SomeoneSendEmoji gameEvent)
+    {
+        if (gameEvent.actor == null || gameEvent.actor.actorState == ActorState.Dead) return false;
+        float viewSqr = gameEvent.distance * gameEvent.distance;
+        float distanceSqr = ((Vector2)actorManager.transform.position - gameEvent.center).sqrMagnitude;
+        return distanceSqr< viewSqr;
     }
     #endregion
     #region//伤害相关
@@ -229,21 +244,30 @@ public class ActorActionManager
         return true;
     }
     /// <summary>
-    /// 造成伤害
+    /// 造成伤害(群体)
     /// </summary>
     /// <param name="val"></param>
     /// <param name="damageState"></param>
     /// <param name="to"></param>
-    public void ApplyDamageToActors(int val, DamageState damageState,DamageTarget damageTarget, List<ActorManager> targets,out List<ApplyActorDamageCallBack> callBack)
+    public void ApplyDamageToActors(int val, DamageState damageState, DamageTarget damageTarget, List<ActorManager> targets, out List<ApplyActorDamageCallBack> callBack)
     {
         callBack = new List<ApplyActorDamageCallBack>();
-        foreach (ActorManager actor in targets)
+        foreach (ActorManager target in targets)
         {
-            if (!CheckApplyDamageTarget(actor, damageTarget)) continue;
-            int realDamage = actor.actionManager.TakeDamage(val, damageState, actorManager);
-            callBack.Add(new ApplyActorDamageCallBack(actor, realDamage));
+            if (!CheckApplyDamageTarget(target, damageTarget)) continue;
+            Vector2 damageDir = (actorManager.transform.position - target.transform.position).normalized;
+            int realDamage = target.actionManager.TakeDamage(val, damageState, damageDir, actorManager);
+            callBack.Add(new ApplyActorDamageCallBack(target, realDamage));
         }
     }
+    /// <summary>
+    /// 造成伤害(单体)
+    /// </summary>
+    /// <param name="val"></param>
+    /// <param name="damageState"></param>
+    /// <param name="damageTarget"></param>
+    /// <param name="target"></param>
+    /// <param name="callBack"></param>
     public void ApplyDamageToActor(int val, DamageState damageState, DamageTarget damageTarget, ActorManager target, out ApplyActorDamageCallBack callBack)
     {
         if (!CheckApplyDamageTarget(target, damageTarget)) 
@@ -251,12 +275,30 @@ public class ActorActionManager
             callBack = null;
             return;
         }
-        int realDamage = target.actionManager.TakeDamage(val, damageState, actorManager);
+        Vector2 damageDir = (actorManager.transform.position - target.transform.position).normalized;
+        int realDamage = target.actionManager.TakeDamage(val, damageState, damageDir, actorManager);
         callBack = new ApplyActorDamageCallBack(target, realDamage);
     }
-
     /// <summary>
-    /// 造成伤害
+    /// 造成伤害(自定义伤害方向)
+    /// </summary>
+    /// <param name="val"></param>
+    /// <param name="damageState"></param>
+    /// <param name="damageTarget"></param>
+    /// <param name="target"></param>
+    /// <param name="callBack"></param>
+    public void ApplyDamageToActor(int val, DamageState damageState, DamageTarget damageTarget, ActorManager target, Vector2 damageDir, out ApplyActorDamageCallBack callBack)
+    {
+        if (!CheckApplyDamageTarget(target, damageTarget))
+        {
+            callBack = null;
+            return;
+        }
+        int realDamage = target.actionManager.TakeDamage(val, damageState, damageDir, actorManager);
+        callBack = new ApplyActorDamageCallBack(target, realDamage);
+    }
+    /// <summary>
+    /// 造成伤害(建筑)
     /// </summary>
     /// <param name="val"></param>
     /// <param name="damageState"></param>
@@ -277,50 +319,34 @@ public class ActorActionManager
     /// <param name="val"></param>
     /// <param name="damageState"></param>
     /// <param name="from"></param>
-    public int TakeDamage(int val, DamageState damageState, ActorManager from)
+    public int TakeDamage(int val, DamageState damageState, Vector2 damageDir, ActorManager fromRole) 
     {
         NetworkId networkId = new NetworkId();
         if (actorManager.actorState == ActorState.Dead) return 0;
-        if (from == null || from.actorNetManager.Object.Id == null) 
+        if (fromRole == null || fromRole.actorNetManager.Object.Id == null) 
         {
 
         }
         else
         {
-            networkId = from.actorNetManager.Object.Id;
+            networkId = fromRole.actorNetManager.Object.Id;
         }
         switch (damageState)
         {
             case DamageState.AttackPiercingDamage:
-                {
-                    val = val > actorManager.actorNetManager.Net_Armor ? val - actorManager.actorNetManager.Net_Armor : 0;
-                    actorManager.actorNetManager.RPC_AllClient_HpChange(-val, (int)HpChangeReason.AttackDamage, networkId);
-                }
-                break;
             case DamageState.AttackSlashingDamage:
-                {
-                    val = val > actorManager.actorNetManager.Net_Armor ? val - actorManager.actorNetManager.Net_Armor : 0;
-                    actorManager.actorNetManager.RPC_AllClient_HpChange(-val, (int)HpChangeReason.AttackDamage, networkId);
-                }
-                break;
             case DamageState.AttackBludgeoningDamage:
                 {
                     val = val > actorManager.actorNetManager.Net_Armor ? val - actorManager.actorNetManager.Net_Armor : 0;
-                    actorManager.actorNetManager.RPC_AllClient_HpChange(-val, (int)HpChangeReason.AttackDamage, networkId);
                 }
                 break;
             case DamageState.MagicDamage:
                 {
                     val = val > actorManager.actorNetManager.Net_Resistance ? val - actorManager.actorNetManager.Net_Resistance : 0;
-                    actorManager.actorNetManager.RPC_AllClient_HpChange(-val, (int)HpChangeReason.MagicDamage, networkId);
-                }
-                break;
-            case DamageState.RealDamage:
-                {
-                    actorManager.actorNetManager.RPC_AllClient_HpChange(-val, (int)HpChangeReason.RealDamage, networkId);
                 }
                 break;
         }
+        actorManager.actorNetManager.RPC_AllClient_HpChange(-val, (int)damageState, damageDir, networkId);
         actorManager.bodyController.Flash();
         actorManager.bodyController.Shake();
         return val;
@@ -375,7 +401,7 @@ public class ActorActionManager
     /// </summary>
     public void DropDown()
     {
-        List<ItemData> dropItem = actorManager.actorNetManager.Local_ItemBag_Get();
+        List<ItemData> dropItem = new List<ItemData>();
         if (actorManager.actorNetManager.Local_ItemHand.I > 0) dropItem.Add(actorManager.actorNetManager.Local_ItemHand);
         if (actorManager.actorNetManager.Local_ItemHead.I > 0) dropItem.Add(actorManager.actorNetManager.Local_ItemHead);
         if (actorManager.actorNetManager.Local_ItemBody.I > 0) dropItem.Add(actorManager.actorNetManager.Local_ItemBody);
@@ -390,7 +416,7 @@ public class ActorActionManager
             {
                 Type type = Type.GetType("Item_" + lootFixedInfos[i].ID.ToString());
                 ((ItemBase)Activator.CreateInstance(type)).StaticAction_InitData(lootFixedInfos[i].ID, out ItemData initData);
-                initData.C = (short)random.Next(lootFixedInfos[i].CountMin, lootFixedInfos[i].CountMax);
+                initData.C = (short)UnityEngine.Random.Range(lootFixedInfos[i].CountMin, lootFixedInfos[i].CountMax);
                 dropItem.Add(initData);
             }
         }
@@ -407,18 +433,17 @@ public class ActorActionManager
                 for (int j = 0; j < lootRandomInfos.Length; j++)
                 {
                     temp += (int)lootRandomInfos[i].Weight;
-                    if (random.Next(0, weightCount) < temp)
+                    if (UnityEngine.Random.Range(0, weightCount) < temp)
                     {
                         Type type = Type.GetType("Item_" + lootRandomInfos[i].ID.ToString());
                         ((ItemBase)Activator.CreateInstance(type)).StaticAction_InitData(lootRandomInfos[i].ID, out ItemData initData);
-                        initData.C = (short)random.Next(lootRandomInfos[i].CountMin, lootRandomInfos[i].CountMax);
+                        initData.C = (short)UnityEngine.Random.Range(lootRandomInfos[i].CountMin, lootRandomInfos[i].CountMax);
                         dropItem.Add(initData);
                         break;
                     }
                 }
             }
         }
-
         for (int i = 0; i < dropItem.Count; i++)
         {
             float angle = i * (360 / dropItem.Count);
@@ -426,7 +451,6 @@ public class ActorActionManager
 
             float x = Mathf.Cos(angleRad) * 0.5f;
             float y = Mathf.Sin(angleRad) * 0.5f;
-            Debug.Log(dropItem[i].I + "/" + dropItem[i].C);
             Vector3 position = new Vector3(x, y, 0);
             MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnItem()
             {
@@ -438,22 +462,30 @@ public class ActorActionManager
     }
     #endregion
     #region//速度相关
-    public float Client_GetSpeed()
+    private float float_SpeedUpValue = 2f;
+    private float float_SpeedMaxOffset = 2f;
+    public float Client_GetSpeed(bool shift = false)
     {
-        float temp = actorManager.actorNetManager.Net_SpeedCommon * 0.1f;
+        float temp = 1;
+        float speedCommon = actorManager.actorNetManager.Net_SpeedCommon * 0.1f;
+        float speedReal = actorManager.actorNetManager.Net_SpeedCommon * 0.1f;
+
+        if (shift)
+        {
+            speedReal += float_SpeedUpValue;
+        }
         if (actorManager.actorAuthority.isPlayer)
         {
             temp = Client_CalculateMoveSpeedBySan(temp);
             temp = Client_CalculateMoveSpeedByFloor(temp);
+            speedReal *= temp;
         }
         else
         {
-            if (actorManager.vehicleManager.vehicleState == VehicleState.AsVehicle)
-            {
-                temp *= 2;
-            }
+            
         }
-        return temp;
+
+        return Mathf.Min(speedReal, speedCommon * float_SpeedMaxOffset);
     }
     public float Client_CalculateMoveSpeedBySan(float speed)
     {
@@ -488,16 +520,6 @@ public class ActorActionManager
     }
     #endregion
     #region//其他相关
-    /// <summary>
-    /// 受力
-    /// </summary>
-    /// <param name="dir"></param>
-    /// <param name="force"></param>
-    public void Client_TakeForce(Vector2 dir, short force)
-    {
-        return;
-        actorManager.actorNetManager.RPC_AllClient_AddForce(dir, force);
-    }
     public bool PayCoin(int coin)
     {
         if (actorManager.actorNetManager.Local_Coin >= coin)
@@ -555,9 +577,9 @@ public class ActorActionManager
             actorManager.actorNetManager.RPC_Local_ChangeFine(0);
         }
     }
-    public void AllClient_SendEmoji(short emojiID, float duration, bool loop, short distance)
+    public void AllClient_SendEmoji(short emojiID, float duration, bool loop, Vector2 center, short distance)
     {
-        actorManager.actorNetManager.RPC_LocalInput_SendEmoji(emojiID, duration, loop, distance);
+        actorManager.actorNetManager.RPC_LocalInput_SendEmoji(emojiID, duration, loop, center, distance);
     }
     public void AllClient_SendText(string text, short emojiID, float duration, bool loop, short distance)
     {

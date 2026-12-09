@@ -20,7 +20,6 @@ public class ActorManager_Player : ActorManager
     #region//¼àÌý
     public override void ForAll_AddListener()
     {
-        MessageBroker.Default.Receive<GameEvent.GameEvent_All_UpdateHour>().Subscribe(ForAll_Listen_UpdateTime).AddTo(this);
         base.ForAll_AddListener();
     }
     public override void ForAll_SecondUpdate()
@@ -50,18 +49,19 @@ public class ActorManager_Player : ActorManager
     private ActorManager actorManager_Closest = null;
     public void Local_UpdateClosestActor()
     {
-        if (brainManager.actorManagers_Nearby.Count > 0)
+        List<ActorManager> actors = brainManager.State_GetNearbyActors();
+        if (actors.Count > 0)
         {
-            if (brainManager.actorManagers_Nearby.Count == 1)
+            if (actors.Count == 1)
             {
-                if (actorManager_Closest != brainManager.actorManagers_Nearby[0])
+                if (actorManager_Closest != actors[0])
                 {
                     if (actorManager_Closest != null)
                     { 
                         actorManager_Closest.Local_PlayerFaraway(this);
                         actorManager_Closest = null;
                     }
-                    actorManager_Closest = brainManager.actorManagers_Nearby[0];
+                    actorManager_Closest = actors[0];
                     actorManager_Closest.Local_PlayerClose(this);
                 }
             }
@@ -69,13 +69,13 @@ public class ActorManager_Player : ActorManager
             {
                 float distance_Temp = float.MaxValue;
                 ActorManager actorManager_Temp = null;
-                for (int i = 0; i < brainManager.actorManagers_Nearby.Count; i++)
+                for (int i = 0; i < actors.Count; i++)
                 {
-                    float temp = Vector3.Distance(transform.position, brainManager.actorManagers_Nearby[i].transform.position);
+                    float temp = Vector3.Distance(transform.position, actors[i].transform.position);
                     if (temp < distance_Temp)
                     {
                         distance_Temp = temp;
-                        actorManager_Temp = brainManager.actorManagers_Nearby[i];
+                        actorManager_Temp = actors[i];
                     }
                 }
 
@@ -118,7 +118,7 @@ public class ActorManager_Player : ActorManager
     }
     public void Local_Listen_Input(ActorManager actor, KeyCode keyCode)
     {
-        if (actorManager_Closest != null && brainManager.actorManagers_Nearby.Contains(actorManager_Closest))
+        if (actorManager_Closest != null && brainManager.State_GetNearbyActors().Contains(actorManager_Closest))
         {
             actorManager_Closest.Local_GetPlayerInput(this, keyCode);
         }

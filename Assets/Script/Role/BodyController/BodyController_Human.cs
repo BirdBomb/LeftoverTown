@@ -21,14 +21,10 @@ public class BodyController_Human : BodyController_Base
     public Transform transform_Body;
     public Animator animator_Body;
     public AnimaEventListen animaEventListen_Body;
-    [Header("上半部分层级")]
-    public SortingGroup sortingGroup_Top;
-    [Header("下半部分层级")]
-    public SortingGroup sortingGroup_Down;
-    [Header("手持部分层级")]
-    public SortingGroup sortingGroup_HoldingItem;
 
     [Header("———躯体———")]
+    [Header("躯干层级")]
+    public SortingGroup sortingGroup_Torso;
     [Header("躯体物品位置")]
     public Transform transform_ItemOnTorso;
     [HideInInspector]
@@ -44,6 +40,8 @@ public class BodyController_Human : BodyController_Base
     public Transform transform_ItemInRightHand;
     [Header("左手物品位置")]
     public Transform transform_ItemInLeftHand;
+    [Header("双手物品位置")]
+    public Transform transform_ItemInBothHand;
     [HideInInspector]
     public List<GameObject> gameObjects_ItemInHand = new List<GameObject>();
     public Animator animator_Hand;
@@ -201,13 +199,14 @@ public class BodyController_Human : BodyController_Base
         }
         base.FaceLeft();
     }
-    public override void Dead()
+    public override void Dead(int damageVal, int damageState, Vector2 damageDir, bool slow = false)
     {
         Effect_DeadBody deadBody = PoolManager.Instance.GetEffectObj("Effect/Effect_DeadBody").GetComponent<Effect_DeadBody>();
-        deadBody.SetBodyForce(GetComponentInParent<NetworkRigidbody2D>(), faceRight, turnRight);
-        deadBody.SetBodyFace(spriteRenderer_Hair.sprite,spriteRenderer_Hair.color);
+        deadBody.SetAnimation(damageVal, damageState, turnDir, damageDir, slow);
+        deadBody.SetForce(damageVal, damageDir, slow);
+        deadBody.SetHair(spriteRenderer_Hair.sprite, spriteRenderer_Hair.color);
         deadBody.transform.position = transform.position;
-        base.Dead();
+        base.Dead(damageVal, damageState, damageDir, slow);
     }
     public override void Flash()
     {
@@ -220,10 +219,45 @@ public class BodyController_Human : BodyController_Base
         transform_Body.DOPunchScale(new Vector3(0, -0.1f, 0), 0.2f);
     }
 
+    #region//动作
+    public override void PlayMove(float anmiaSpeed, bool speedUp = false)
+    {
+        if (bool_StandOnWater)
+        {
+            SetBodyAction(BodyActionType.Walk, null);
+            SetAnimatorFloat(BodyPart.Body, "Speed", anmiaSpeed);
+            SetAnimatorBool(BodyPart.Body, "Walk", false);
+            SetAnimatorBool(BodyPart.Body, "Swim", true);
+            SetAnimatorFloat(BodyPart.Hand, "Speed", anmiaSpeed);
+            SetAnimatorBool(BodyPart.Hand, "Walk", false);
+            SetAnimatorFloat(BodyPart.Head, "Speed", anmiaSpeed);
+            SetAnimatorBool(BodyPart.Head, "Walk", false);
+        }
+        else
+        {
+            PlaySpeedEffect(speedUp);
+            SetBodyAction(BodyActionType.Walk, null);
+            SetAnimatorFloat(BodyPart.Body, "Speed", anmiaSpeed);
+            SetAnimatorBool(BodyPart.Body, "Walk", true);
+            SetAnimatorBool(BodyPart.Body, "Run", speedUp);
+            SetAnimatorBool(BodyPart.Body, "Swim", false);
+            SetAnimatorFloat(BodyPart.Hand, "Speed", anmiaSpeed);
+            SetAnimatorBool(BodyPart.Hand, "Walk", true);
+            SetAnimatorBool(BodyPart.Hand, "Run", speedUp);
+            SetAnimatorFloat(BodyPart.Head, "Speed", anmiaSpeed);
+            SetAnimatorBool(BodyPart.Head, "Walk", true);
+            SetAnimatorBool(BodyPart.Head, "Run", speedUp);
+        }
+        turnDir = (vector2_Cur - vector2_Last).normalized;
+        if (turnDir.x > 0.1f) TurnRight();
+        if (turnDir.x < -0.1f) TurnLeft();
+    }
+    #endregion
+
     #region//手
     public void AddItemOnBothHand(GameObject itemObj, Vector3 pos, Quaternion quaternion, Vector3 scale)
     {
-        itemObj.transform.SetParent(transform_Hand);
+        itemObj.transform.SetParent(transform_ItemInBothHand);
         gameObjects_ItemInHand.Add(itemObj);
         itemObj.transform.localPosition = pos;
         itemObj.transform.localRotation = quaternion;
@@ -370,9 +404,14 @@ public class BodyController_Human : BodyController_Base
         transform_ItemOnHead.GetComponent<SpriteRenderer>().sprite = null;
 
     }
+    public SpriteRenderer ShowHair(bool show)
+    {
+        spriteRenderer_Hair.enabled = show;
+        return spriteRenderer_Hair;
+    }
 
     #endregion
-
+    #region//游泳
     public override void StandOnWater(bool on)
     {
         if (bool_StandOnWater != on)
@@ -384,14 +423,7 @@ public class BodyController_Human : BodyController_Base
     public override void EnterWater()
     {
         bool_EnterWater = true;
-        sortingGroup_Root.enabled = !bool_EnterWater;
-        sortingGroup_Top.enabled = bool_EnterWater;
-        sortingGroup_Down.enabled = bool_EnterWater;
-        sortingGroup_HoldingItem.enabled = bool_EnterWater;
-        sortingGroup_HoldingItem.sortingOrder = 0;
-        //trans_Offset.localPosition = bool_Swim ? new Vector3(0, -1f, 0) : Vector3.zero;
-        LiquidManager.Instance.AddWave(transform.position + vector_WaveOffset, null, Vector3.one * 10);
-        LiquidManager.Instance.AddWave(transform.position + vector_WaveOffset, null, Vector3.one * 5);
+        sortingGroup_Torso.enabled = bool_EnterWater;
 
         GameObject waterEnter = PoolManager.Instance?.GetEffectObj("Effect/Effect_WaterEnter");
         if (waterEnter != null)
@@ -408,14 +440,9 @@ public class BodyController_Human : BodyController_Base
     public override void ExitWater()
     {
         bool_EnterWater = false;
-        sortingGroup_Root.enabled = !bool_EnterWater;
-        sortingGroup_Top.enabled = bool_EnterWater;
-        sortingGroup_Down.enabled = bool_EnterWater;
-        sortingGroup_HoldingItem.enabled = bool_EnterWater;
-        sortingGroup_HoldingItem.sortingOrder = 0;
+        sortingGroup_Torso.enabled = bool_EnterWater;
         SetAnimatorTrigger(BodyPart.Hand, "ExitWater");
         SetAnimatorTrigger(BodyPart.Head, "ExitWater");
-        //trans_Offset.localPosition = bool_Swim ? new Vector3(0, -1f, 0) : Vector3.zero;
     }
     public override void UpdateWave(float dt)
     {
@@ -432,4 +459,6 @@ public class BodyController_Human : BodyController_Base
         //sortingGroup_HoldingItem.sortingOrder = on ? 4 : 0;
         base.ShowAsRider(on, vehicle);
     }
+
+    #endregion
 }

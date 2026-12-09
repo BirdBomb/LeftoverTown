@@ -11,7 +11,7 @@ public class ActorManager_Vehicle : ActorManager
     protected float float_StateThinkTimer;
     protected float float_StateAttackCD = 1;
     protected float float_StateAttackTimer;
-    private System.Random random = new System.Random();
+    //private System.Random random = new System.Random();
     #region//初始化
     public override void AllClient_Init()
     {
@@ -21,10 +21,8 @@ public class ActorManager_Vehicle : ActorManager
     public override void State_Init()
     {
         actorNetManager.Object.AssignInputAuthority(actorNetManager.Object.StateAuthority);
-        float_StateThinkCD += random.Next(0, 100) * 0.01f;
-        float_StateAttackCD += random.Next(0, 100) * 0.01f;
-        //State_ResetThinkTime(float_StateThinkCD);
-        //State_RsetAttackTime(float_StateAttackCD);
+        float_StateThinkCD += UnityEngine.Random.Range(0, 1f) * 0.01f;
+        float_StateAttackCD += UnityEngine.Random.Range(0, 1f) * 0.01f;
         State_InitNPCData();
         base.State_Init();
     }
@@ -41,12 +39,6 @@ public class ActorManager_Vehicle : ActorManager
     public virtual void State_InitNPCData()
     {
         State_InitAbilityData(actorConfig.Hp, actorConfig.Armor, actorConfig.Resistance, actorConfig.Speed);
-    }
-    public override void ForAll_AddListener()
-    {
-        MessageBroker.Default.Receive<GameEvent.GameEvent_AllClient_SomeoneSendEmoji>().Subscribe(ForAll_Listen_RoleSendEmoji).AddTo(this);
-        MessageBroker.Default.Receive<GameEvent.GameEvent_All_UpdateHour>().Subscribe(ForAll_Listen_UpdateTime).AddTo(this);
-        base.ForAll_AddListener();
     }
     #endregion
     //#region//生命周期

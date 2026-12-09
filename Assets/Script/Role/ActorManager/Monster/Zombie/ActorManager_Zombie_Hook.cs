@@ -5,74 +5,23 @@ using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
 
-public class ActorManager_Zombie_Hook : ActorManager_Monster
+public class ActorManager_Zombie_Hook : ActorManager_Boss
 {
-    [Header("È­»÷ÉËº¦")]
-    public int Punch_DamageVal;
-    [Header("È­»÷·¶Î§")]
-    public float Punch_Range;
-    [Header("Ìú¹³ÉËº¦")]
-    public int Hook_DamageVal;
-    [Header("ÌøÔ¾ÉËº¦")]
-    public int Jump_DamageVal;
-    [Header("ÌøÔ¾·¶Î§")]
-    public float Jump_DamageDistance;
-    [Header("ÌøÅü×îÐ¡¾àÀë")]
-    public float Jump_MinDistance;
-    [Header("ÌøÅü×î´ó¾àÀë")]
-    public float Jump_MaxDistance;
-
-
-    [SerializeField, Header("Ìú¹³")]
-    private Bullet_Hook bullet_Hook;
-    private System.Random random = new System.Random();
-    #region//¼àÌý
-    public override void ForState_Listen_MyselfInjured(int parameter, HpChangeReason reason, NetworkId id)
+    public override void All_BindStates()
     {
-        NetworkObject networkObject = actorNetManager.Runner.FindObject(id);
-        if (networkObject != null && networkObject.TryGetComponent(out ActorManager who) && who.actorAuthority.isPlayer)
-        {
-            State_InAttack(who);
-        }
+        All_InitializeStates
+            (
+            new ActorPerceive_Monster(this),
+            new ActorSchedule_AnimalNightTime(this),
+            null,
+            new ActorCombat_Melee(this),
+            new ActorIdle_Monster(this),
+            new ActorSocial_Monster(this),
+            new ActorSleep_SleepInHome(this),
+            null,
+            null
+            );
     }
-    public override void AllClient_UpdateHpBar(float val)
-    {
-        UI_BossInfo.Instance.Show(actorNetManager.Net_HpCur, actorNetManager.Local_HpMax, "Ìú¹³½©Ê¬",actorNetManager.Object.Id);
-        base.AllClient_UpdateHpBar(val);
-    }
-    #endregion
-    #region//¼ì²é
-    public override bool State_CheckNearbyActor()
-    {
-        if (brainManager.globalTime_Now != GlobalTime.Evening) { return true; }
-        List<ActorManager> temp = brainManager.State_GetNearbyActors();
-        foreach (ActorManager actor in temp)
-        {
-            if (actionManager.LookAt(actor, State_CalculateView()))
-            {
-                if (actor.statusManager.statusType != StatusType.Animal_Common && actor.statusManager.statusType != StatusType.Monster_Common)
-                {
-                    State_InAttack(actor);
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    #endregion
-    #region//Ë¼¿¼
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
-    {
-        if (brainManager.state_homePostion.isValue && MapManager.Instance.GetBuilding(brainManager.state_homePostion.position, out _))
-        {
-            State_Think_GoToStroll_Long(2, 5);
-        }
-        else
-        {
-            actionManager.Despawn();
-        }
-    }
-    #endregion
     #region//¼¼ÄÜ
     private enum Skill
     {
@@ -80,49 +29,17 @@ public class ActorManager_Zombie_Hook : ActorManager_Monster
         Punch,
         Jump
     }
-    public override void State_AttackLoop()
+    public override void State_AttackSkill(ActorManager target)
     {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
+        if (Vector3.Distance(target.transform.position, transform.position) < Punch_Range)
         {
-            float realDistance = (target.transform.position - transform.position).sqrMagnitude;
-            if (realDistance > 1)
-            {
-                State_Follow(target.pathManager.vector3Int_CurPos);
-            }
+            actorNetManager.RPC_State_NpcUseSkill((int)Skill.Punch, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id, 0);
+            pathManager.State_Stop(1);
+            State_SetStateTimer(Punch_CD);
         }
-        base.State_AttackLoop();
+        base.State_AttackSkill(target);
     }
-    public override bool State_Attack()
-    {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
-        {
-            if (State_CheckingPunchDistance())
-            {
-                pathManager.State_Stop(2f);
-                State_RsetAttackTime(float_StateAttackCD);
-                actorNetManager.RPC_State_NpcUseSkill((int)Skill.Punch, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id);
-                return true;
-            }
-            if (State_CheckingJumpDistance())
-            {
-                if (random.Next(0, 10) > 5)
-                {
-                    pathManager.State_Stop(4f);
-                    State_RsetAttackTime(float_StateAttackCD);
-                    actorNetManager.RPC_State_NpcUseSkill((int)Skill.Jump, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id);
-                }
-                else
-                {
-                    pathManager.State_Stop(2f);
-                    State_RsetAttackTime(float_StateAttackCD);
-                    actorNetManager.RPC_State_NpcUseSkill((int)Skill.ShotHook, target.pathManager.vector3Int_CurPos, target.actorNetManager.Object.Id);
-                }
-                return true;
-            }
-        }
-        return false;
-    }
-    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId)
+    public override void ForAll_Listen_NpcAction(int id, Vector3Int vector3, NetworkId networkId, short seed = 0)
     {
         switch ((Skill)id)
         {
@@ -142,10 +59,13 @@ public class ActorManager_Zombie_Hook : ActorManager_Monster
                     break;
                 }
         }
-        base.ForAll_Listen_NpcAction(id, vector3, networkId);
+        base.ForAll_Listen_NpcAction(id, vector3, networkId, seed);
     }
     #endregion
     #region//·¢ÉäÌú¹³
+    private const int Hook_DamageVal = 10;
+    [SerializeField, Header("Ìú¹³")]
+    private Bullet_Hook bullet_Hook;
     private void AllClient_ShotHook(Vector3Int vector3, NetworkId networkId)
     {
         actionManager.TurnTo(actorNetManager.Runner.FindObject(networkId).transform.position - transform.position);
@@ -169,6 +89,10 @@ public class ActorManager_Zombie_Hook : ActorManager_Monster
     }
     #endregion
     #region//ÌøÔ¾
+    public const int Jump_DamageVal = 20;
+    public const float Jump_DamageDistance = 1;
+    public const float Jump_MinDistance = 10;
+    public const float Jump_MaxDistance = 5;
     private void AllClient_Jump(Vector3Int vector3, NetworkId networkId)
     {
         if (actorNetManager.Runner.FindObject(networkId) != null)
@@ -180,7 +104,6 @@ public class ActorManager_Zombie_Hook : ActorManager_Monster
             {
                 if (str.Equals("StartJump"))
                 {
-                    actionManager.Client_TakeForce(dir.normalized, 40);
                     return true;
                 }
                 else
@@ -234,7 +157,7 @@ public class ActorManager_Zombie_Hook : ActorManager_Monster
     }
     public bool State_CheckingJumpDistance()
     {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
+        if (brainManager.ForAll_GetHostileTarget(out ActorManager target))
         {
             if ((target.transform.position - transform.position).sqrMagnitude < Jump_MaxDistance * Jump_MaxDistance &&
                 (target.transform.position - transform.position).sqrMagnitude > Jump_MinDistance * Jump_MinDistance)
@@ -247,6 +170,9 @@ public class ActorManager_Zombie_Hook : ActorManager_Monster
 
     #endregion
     #region//È­»÷
+    private const int Punch_DamageVal =20;
+    private const float Punch_Range = 2;
+    private const float Punch_CD = 3;
     private void AllClient_Punch(Vector3Int vector3, NetworkId networkId)
     {
         actionManager.TurnTo(actorNetManager.Runner.FindObject(networkId).transform.position - transform.position);
@@ -279,7 +205,6 @@ public class ActorManager_Zombie_Hook : ActorManager_Monster
     {
         if (actorAuthority.isLocal)
         {
-            actor.actionManager.Client_TakeForce((actor.transform.position - transform.position).normalized, 25);
             actionManager.ApplyDamageToActor(Punch_DamageVal, DamageState.AttackBludgeoningDamage, DamageTarget.WithoutMe, actor, out _);
         }
     }
@@ -292,37 +217,11 @@ public class ActorManager_Zombie_Hook : ActorManager_Monster
 
     public bool State_CheckingPunchDistance()
     {
-        if (brainManager.ForAll_GetAttackTarget(out ActorManager target))
+        if (brainManager.ForAll_GetHostileTarget(out ActorManager target))
         {
             return (target.transform.position - transform.position).sqrMagnitude <= Punch_Range * Punch_Range;
         }
         return false;
     }
     #endregion
-}
-[Serializable]
-public struct ActorConfig_ZombieHook
-{
-    [Header("ÉúÃü")]
-    public short short_Hp;
-    [Header("»¤¼×")]
-    public short short_Armor;
-    [Header("Ä§¿¹")]
-    public short short_Resistance;
-    [Header("ÒÆ¶¯ËÙ¶È")]
-    public short short_MoveSpeed;
-    [Header("ÒÆ¶¯¾àÀë"), Range(1, 10)]
-    public short short_MoveStep;
-    [Header("Ìú¹³¹¥»÷¾àÀë"), Range(1, 50)]
-    public float float_HookDistance;
-    [Header("Ìú¹³ÉËº¦")]
-    public int int_HookDamage;
-    [Header("È­»÷¹¥»÷¾àÀë"), Range(1, 50)]
-    public float float_PunchDistance;
-    [Header("È­»÷ÉËº¦")]
-    public int int_PunchDamage;
-    [Header("ÌøÔ¾¹¥»÷ÉËº¦")]
-    public int int_JumpDamage;
-    [Header("ÊÓÒ°¾àÀë"), Range(1, 99)]
-    public float float_ViewDistance;
 }

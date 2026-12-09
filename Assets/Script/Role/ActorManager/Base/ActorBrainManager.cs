@@ -39,7 +39,7 @@ public class ActorBrainManager
     /// <summary>
     /// 周围角色
     /// </summary>
-    public List<ActorManager> actorManagers_Nearby = new List<ActorManager>();
+    private List<ActorManager> actorManagers_Nearby = new List<ActorManager>();
     public void State_AddNearbyActors(ActorManager actorManager)
     {
         if (!actorManagers_Nearby.Contains(actorManager))
@@ -56,110 +56,54 @@ public class ActorBrainManager
         return actorManagers_Nearby;
     }
     #endregion
-    #region//攻击感知
+    #region//敌对目标
     /// <summary>
-    /// 攻击目标
+    /// 敌对目标
     /// </summary>
-    public ActorManager allClient_actorManager_AttackTarget;
+    public ActorManager allClient_actorManager_HostileTarget;
     /// <summary>
     /// 攻击欲望
     /// </summary>
-    public float all_AttackDesire = 0;
+    public float all_HostileDesire = 0;
     /// <summary>
-    /// 攻击目标在视野范围内
+    /// 敌对目标在视野范围内
     /// </summary>
-    public bool all_AttackTargetInView = false;
+    public bool all_HostileTargetInView = false;
     /// <summary>
     /// 攻击角色网络id
     /// </summary>
-    public Fusion.NetworkId allClient_actorManager_AttackTargetID;
+    public Fusion.NetworkId allClient_actorManager_HostileTargetID;
     /// <summary>
     /// 当前是否是攻击状态
     /// </summary>
     public bool allClient_AttackingRunning = false;
 
-    public void ForAll_SetAttackTarget(ActorManager actorManager)
+    public void ForAll_SetHostileTarget(ActorManager actorManager)
     {
-        allClient_actorManager_AttackTarget = actorManager;
-        ForAll_UpdateAttackTargetInView(false);
-        ForAll_SetAttackDesire(allClient_actorManager_AttackTarget? 5:0);
+        allClient_actorManager_HostileTarget = actorManager;
+        ForAll_UpdateHostileTargetInView(false);
+        ForAll_SetHostileDesire(allClient_actorManager_HostileTarget? 5:0);
     }
-    public bool ForAll_GetAttackTarget(out ActorManager actorManager)
+    public bool ForAll_GetHostileTarget(out ActorManager actorManager)
     {
-        actorManager = allClient_actorManager_AttackTarget;
+        actorManager = allClient_actorManager_HostileTarget;
         if(actorManager == null || actorManager.actorState == ActorState.Dead) { return false; }
         return true;
     }
-    public bool ForAll_GetAttackDesire(out float val)
+    public bool ForAll_GetHostileDesire(out float val)
     {
-        val = all_AttackDesire;
-        return all_AttackDesire > 0;
+        val = all_HostileDesire;
+        return all_HostileDesire > 0;
     }
-    public void ForAll_SetAttackDesire(float val)
+    public void ForAll_SetHostileDesire(float val)
     {
-        all_AttackDesire = val;
+        all_HostileDesire = val;
     }
-    public bool ForAll_CheckAttackTargetInView() { return all_AttackTargetInView; }
-    public void ForAll_UpdateAttackTargetInView(bool inView) { all_AttackTargetInView = inView; }
-    public void ForAll_SetAttackID(Fusion.NetworkId id)
+    public bool ForAll_CheckHostileTargetInView() { return all_HostileTargetInView; }
+    public void ForAll_UpdateHostileTargetInView(bool inView) { all_HostileTargetInView = inView; }
+    public void ForAll_SetHostileID(Fusion.NetworkId id)
     {
-        allClient_actorManager_AttackTargetID = id;
-    }
-    #endregion
-    #region//威胁感知
-    /// <summary>
-    /// 威胁角色(优先)
-    /// </summary>
-    public ActorManager allClient_actorManager_ThreatenedTarget = null;
-    /// <summary>
-    /// 威胁角色(上一个)
-    /// </summary>
-    public ActorManager allClient_actorManager_LastThreatenedTarget = null;
-    /// <summary>
-    /// 威胁欲望
-    /// </summary>
-    public float all_ThreatenedDesire = 0;
-    /// <summary>
-    /// 威胁角色在视野范围内
-    /// </summary>
-    public bool all_ThreatenedTargetInView = false;
-
-    /// <summary>
-    /// 威胁角色网络id
-    /// </summary>
-    public Fusion.NetworkId allClient_actorManager_ThreatenedTargetID;
-    public void ForAll_SetThreatenedTarget(ActorManager actorManager)
-    {
-        allClient_actorManager_LastThreatenedTarget =
-            allClient_actorManager_ThreatenedTarget ? allClient_actorManager_ThreatenedTarget : allClient_actorManager_LastThreatenedTarget;
-        allClient_actorManager_ThreatenedTarget = actorManager;
-        if (allClient_actorManager_ThreatenedTarget != null) { ForAll_SetThreatenedDesire(1); }
-    }
-    public bool ForAll_GetThreatenedTarget(out ActorManager actorManager)
-    {
-        actorManager = allClient_actorManager_ThreatenedTarget;
-        if (actorManager == null || actorManager.actorState == ActorState.Dead) { return false; }
-        return true;
-    }
-    public bool ForAll_CheckLastThreatenedTarget(ActorManager actorManager)
-    {
-        return allClient_actorManager_LastThreatenedTarget == actorManager;
-    }
-    public bool ForAll_GetThreatenedDesire(out float val)
-    {
-        val = all_ThreatenedDesire;
-        return all_ThreatenedDesire > 0;
-    }
-    public void ForAll_SetThreatenedDesire(float val)
-    {
-        all_ThreatenedDesire = val;
-    }
-    public bool ForAll_CheckThreatenedTargetInView() { return all_ThreatenedTargetInView; }
-    public void ForAll_UpdateThreatenedTargetInView(bool inView) { all_ThreatenedTargetInView = inView; }
-
-    public void ForAll_SetThreatenedID(Fusion.NetworkId id)
-    {
-        allClient_actorManager_ThreatenedTargetID = id;
+        allClient_actorManager_HostileTargetID = id;
     }
     #endregion
     #region//拾取逻辑
@@ -210,7 +154,7 @@ public class ActorBrainManager
     }
     #endregion
     #region//地点感知
-    public HomePostion state_homePostion;
+    public BoolVector3Int state_homePostion;
     /// <summary>
     /// 设置出生点
     /// </summary>
@@ -224,7 +168,7 @@ public class ActorBrainManager
     {
         state_homePostion.isValue = false;
     }
-    public SleepPostion state_sleepPostion;
+    public BoolVector3Int state_sleepPostion;
     /// <summary>
     /// 设置睡眠点
     /// </summary>
@@ -238,7 +182,7 @@ public class ActorBrainManager
     {
         state_sleepPostion.isValue = false;
     }
-    public ActivityPostion state_ActivityPostion;
+    public BoolVector3Int state_ActivityPostion;
     /// <summary>
     /// 设置活动点
     /// </summary>
@@ -251,7 +195,7 @@ public class ActorBrainManager
     {
         state_ActivityPostion.isValue= false;
     }
-    public WorkPostion state_workPostion;
+    public BoolVector3Int state_workPostion;
     /// <summary>
     /// 设置工作点
     /// </summary>
@@ -265,7 +209,7 @@ public class ActorBrainManager
         state_workPostion.isValue = false;
         state_workPostion.position = Vector3Int.zero;
     }
-    public SearchPostion state_searchPostion;
+    public BoolVector3Int state_searchPostion;
     /// <summary>
     /// 设置搜寻点
     /// </summary>
@@ -279,7 +223,7 @@ public class ActorBrainManager
     {
         state_searchPostion.isValue = false;
     }
-    public FoodPositon state_foodPositon;
+    public OptionalValuePosition state_foodPositon;
     /// <summary>
     /// 设置觅食点
     /// </summary>
@@ -287,71 +231,13 @@ public class ActorBrainManager
     /// <param name="foodCount">食物总数</param>
     public void ForState_SetFoodPos(Vector3Int pos,int foodCount = 3)
     {
-        state_foodPositon.isValue = true;
-        state_foodPositon.foodCount = foodCount;
+        state_foodPositon.isValid = true;
+        state_foodPositon.value = foodCount;
         state_foodPositon.position = pos;
     }
     public void ForState_ResetFoodPos()
     {
-        state_foodPositon.isValue = false;
+        state_foodPositon.isValid = false;
     }
     #endregion
-}
-/// <summary>
-/// 角色出生点
-/// </summary>
-public struct HomePostion
-{
-    public bool isValue;
-    public Vector3Int position;
-}
-/// <summary>
-/// 角色活动点
-/// </summary>
-public struct ActivityPostion
-{
-    public bool isValue;
-    public Vector3Int position;
-}
-/// <summary>
-/// 角色工作点
-/// </summary>
-public struct WorkPostion
-{
-    public bool isValue;
-    public Vector3Int position;
-}
-/// <summary>
-/// 角色睡眠点
-/// </summary>
-public struct SleepPostion
-{
-    public bool isValue;
-    public Vector3Int position;
-}
-/// <summary>
-/// 角色用餐点
-/// </summary>
-public struct FoodPositon
-{
-    /// <summary>
-    /// 用餐点是否赋值
-    /// </summary>
-    public bool isValue;
-    /// <summary>
-    /// 用餐点食物总数
-    /// </summary>
-    public int foodCount;
-    /// <summary>
-    /// 用餐点位置
-    /// </summary>
-    public Vector3Int position;
-}
-/// <summary>
-/// 角色搜查点
-/// </summary>
-public struct SearchPostion
-{
-    public bool isValue;
-    public Vector3Int position;
 }

@@ -10,46 +10,51 @@ using static GameEvent;
 /// </summary>
 public class ActorManager_NPC_Villager : ActorManager_NPC
 {
-    #region//行为逻辑
-    /// <summary>
-    /// 根据时间决定动作(经常触发)
-    /// </summary>
-    public override void State_ThinkByTimeUpdate(int date, int hour, GlobalTime time)
+    public override void All_BindStates()
     {
-        switch (time)
-        {
-            case GlobalTime.Morning:
-                {
-                    if (State_Think_GoForFood()) return;
-                    break;
-                }
-            case GlobalTime.Highnoon:
-                {
-                    if (State_Think_GoForFood()) return;
-                    break;
-                }
-            case GlobalTime.Evening:
-                {
-                    if (State_Think_GoToSleep()) return;
-                    break;
-                }
-        }
-        base.State_ThinkByTimeUpdate(date, hour, time);
+        All_InitializeStates
+            (
+            new ActorPerceive_Civilian(this),
+            new ActorSchedule_Wanderer(this),
+            null,
+            new ActorCombat_Flee(this),
+            new ActorIdle_Wanderer(this),
+            new ActorSocial_Wanderer(this),
+            new ActorSleep_SleepOnBed(this),
+            new ActorEat_CommonFood(this),
+            new ActorPickUp_Human(this)
+            );
     }
-    /// <summary>
-    /// 根据时间变化决定动作(关键时间触发)
-    /// </summary>
-    public override void State_ThinkByTimeChange(int date, int hour, GlobalTime globalTime)
+    #region//对话
+    public override void ForAll_InitDialog()
     {
-        if (globalTime == GlobalTime.Highnoon) { StartCoroutine(State_Think_FindFoodPos()); }
-        if (globalTime == GlobalTime.Dusk) { StartCoroutine(State_Think_FindFoodPos()); }
-        if (globalTime == GlobalTime.Evening) { StartCoroutine(State_Think_FindSleepPos()); }
+        dialogMap = new Dictionary<int, Action>();
+        dialogMap[0] = Dialog_WannrSomeGoodShit;
+        dialogMap[1] = Dialog_DrinkSmart;
+        dialogMap[2] = Dialog_WannrBeRich;
     }
-    #endregion
-    #region//交互
-    public override bool Local_IsInteractable()
+    public override void Local_StartDialog(ActorManager who)
     {
-        return false;
+        base.Local_StartDialog(who);
+        ChooseDialog(UnityEngine.Random.Range(0, dialogMap.Count));
+    }
+    public void Dialog_WannrSomeGoodShit()
+    {
+        ShowDialog("Villager_WannrSomeGoodShit", new List<DialogOption> {
+            new DialogOption("Option(OK)", Local_OverDialog),
+        });
+    }
+    public void Dialog_DrinkSmart()
+    {
+        ShowDialog("Villager_DrinkBeSmart", new List<DialogOption> {
+            new DialogOption("Option(OK)", Local_OverDialog),
+        });
+    }
+    public void Dialog_WannrBeRich()
+    {
+        ShowDialog("Villager_WannrBeRich", new List<DialogOption> {
+            new DialogOption("Option(OK)", Local_OverDialog),
+        });
     }
     #endregion
 
