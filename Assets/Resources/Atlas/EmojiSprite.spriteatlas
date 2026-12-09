@@ -64,7 +64,9 @@ SpriteAtlas:
     - e86f99f6165796c49b84b2f7f8c11351: 21300000
     - 7096853756d652e469cdae26a8eb5e65: 21300000
     - 59554d5824729fc438e49c60e08f972a: 21300000
+    - e8494a493dbe6a6488acd44c55f6acbe: 21300000
     - 4cc7fe794c47ed049b84df804c0b21e9: 21300000
+    - f6e683abe16dd4f46b488861adc19f78: 21300000
     - bf9fb7ec7a1483947bfa1e31fca35c05: 21300000
     - d82eb41d3ae32c147a1078c1af88d92e: 21300000
     - 65d5e84d1a7312043a102084fabe1f84: 21300000
@@ -89,7 +91,9 @@ SpriteAtlas:
   - {fileID: 21300000, guid: e86f99f6165796c49b84b2f7f8c11351, type: 3}
   - {fileID: 21300000, guid: 7096853756d652e469cdae26a8eb5e65, type: 3}
   - {fileID: 21300000, guid: 59554d5824729fc438e49c60e08f972a, type: 3}
+  - {fileID: 21300000, guid: e8494a493dbe6a6488acd44c55f6acbe, type: 3}
   - {fileID: 21300000, guid: 4cc7fe794c47ed049b84df804c0b21e9, type: 3}
+  - {fileID: 21300000, guid: f6e683abe16dd4f46b488861adc19f78, type: 3}
   - {fileID: 21300000, guid: bf9fb7ec7a1483947bfa1e31fca35c05, type: 3}
   - {fileID: 21300000, guid: d82eb41d3ae32c147a1078c1af88d92e, type: 3}
   - {fileID: 21300000, guid: 65d5e84d1a7312043a102084fabe1f84, type: 3}
@@ -113,7 +117,9 @@ SpriteAtlas:
   - Emoji_10_9
   - Emoji_0
   - Emoji_3
+  - Emoji_14
   - BubblePanel
+  - Emoji_12
   - Emoji_10_2
   - Emoji_5
   - Emoji_7

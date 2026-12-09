@@ -36,7 +36,7 @@ SpriteAtlas:
       m_ForceMaximumCompressionQuality_BC6H_BC7: 0
     packingSettings:
       serializedVersion: 2
-      padding: 4
+      padding: 8
       blockOffset: 1
       allowAlphaSplitting: 0
       enableRotation: 1
@@ -52,28 +52,52 @@ SpriteAtlas:
     packedSpriteRenderDataKeys:
     - 6a5d77508fee4554e8060868c52cfbde: 21300000
     - e1edff503683f3a468237c6881b85c47: 21300000
+    - 9601fdb0f49cfbb4db829756c4b6d435: 21300000
     - 76716e71f2518b4499550d263760a2f7: 21300000
+    - 4c1c39926812a8542aa913383b44aeb3: 21300000
     - f8238103783c29e44a74ad1c29f28814: 21300000
     - d4e02de56d66ac446b2adb1ff53922f3: 21300000
+    - 0ca96336d34ecc948b298637fcb8f700: 21300000
+    - 9c3555666c16b174a992b74347a43314: 21300000
+    - 963450274abb41c4192ce59a8db3adc8: 21300000
     - 9548cae7450b3c44fa0ce5122a6607fa: 21300000
+    - 3f2cca68c04c4114e92b473df763de42: 21300000
+    - f9c7162947aea434499e1f09d6362a5b: 21300000
     - e0d1634a82ec4e64e9389fb104464352: 21300000
+    - eaa5588b321f34a439df721d652b1db8: 21300000
   m_MasterAtlas: {fileID: 0}
   m_PackedSprites:
   - {fileID: 21300000, guid: 6a5d77508fee4554e8060868c52cfbde, type: 3}
   - {fileID: 21300000, guid: e1edff503683f3a468237c6881b85c47, type: 3}
+  - {fileID: 21300000, guid: 9601fdb0f49cfbb4db829756c4b6d435, type: 3}
   - {fileID: 21300000, guid: 76716e71f2518b4499550d263760a2f7, type: 3}
+  - {fileID: 21300000, guid: 4c1c39926812a8542aa913383b44aeb3, type: 3}
   - {fileID: 21300000, guid: f8238103783c29e44a74ad1c29f28814, type: 3}
   - {fileID: 21300000, guid: d4e02de56d66ac446b2adb1ff53922f3, type: 3}
+  - {fileID: 21300000, guid: 0ca96336d34ecc948b298637fcb8f700, type: 3}
+  - {fileID: 21300000, guid: 9c3555666c16b174a992b74347a43314, type: 3}
+  - {fileID: 21300000, guid: 963450274abb41c4192ce59a8db3adc8, type: 3}
   - {fileID: 21300000, guid: 9548cae7450b3c44fa0ce5122a6607fa, type: 3}
+  - {fileID: 21300000, guid: 3f2cca68c04c4114e92b473df763de42, type: 3}
+  - {fileID: 21300000, guid: f9c7162947aea434499e1f09d6362a5b, type: 3}
   - {fileID: 21300000, guid: e0d1634a82ec4e64e9389fb104464352, type: 3}
+  - {fileID: 21300000, guid: eaa5588b321f34a439df721d652b1db8, type: 3}
   m_PackedSpriteNamesToIndex:
   - ItemBG_3
   - ItemBG_4
+  - ItemQuality_3
   - ItemBG_2
+  - ItemQuality_2
   - ItemBG_0
   - ItemBG_1
+  - ItemQuality_5
+  - ItemQuality_4
+  - ItemQuality_-1
   - ItemBG_5
+  - ItemQuality_0
+  - ItemBG_Light
   - ItemBG_6
+  - ItemQuality_1
   m_RenderDataMap: {}
   m_Tag: ItemBgSprite
   m_IsVariant: 0

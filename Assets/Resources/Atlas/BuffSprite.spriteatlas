@@ -52,6 +52,7 @@ SpriteAtlas:
     packedSpriteRenderDataKeys:
     - 20de272060124804daba831d27a7bab9: 21300000
     - 3b9a99f105862914da4a2127b9ae3fda: 21300000
+    - 57622a231c49af948a8b2074ce786d6e: 21300000
     - 663f97d3b213f994b81e34a7a16ab273: 21300000
     - 1fa70ff3e59264740946c4b41ba246d3: 21300000
     - 050c2e041a6e6e24bb44f5468a2be7a0: 21300000
@@ -64,6 +65,7 @@ SpriteAtlas:
     - c7a0d7389463c6948949a6fd3ded05f9: 21300000
     - 46fad9e806318484b98e1eff6e443cce: 21300000
     - 58bb6a29ec88a3c4cac828fce5d45a3f: 21300000
+    - de761759a675eb848b8477cce0e20b5d: 21300000
     - dd3a750c48950674ba050a4480bfdeab: 21300000
     - 5622c90d68a2ed14c8e29d1e3a5a5f20: 21300000
     - 5a57a9eed3342ce47ae5b64e786c2948: 21300000
@@ -71,6 +73,7 @@ SpriteAtlas:
   m_PackedSprites:
   - {fileID: 21300000, guid: 20de272060124804daba831d27a7bab9, type: 3}
   - {fileID: 21300000, guid: 3b9a99f105862914da4a2127b9ae3fda, type: 3}
+  - {fileID: 21300000, guid: 57622a231c49af948a8b2074ce786d6e, type: 3}
   - {fileID: 21300000, guid: 663f97d3b213f994b81e34a7a16ab273, type: 3}
   - {fileID: 21300000, guid: 1fa70ff3e59264740946c4b41ba246d3, type: 3}
   - {fileID: 21300000, guid: 050c2e041a6e6e24bb44f5468a2be7a0, type: 3}
@@ -83,12 +86,14 @@ SpriteAtlas:
   - {fileID: 21300000, guid: c7a0d7389463c6948949a6fd3ded05f9, type: 3}
   - {fileID: 21300000, guid: 46fad9e806318484b98e1eff6e443cce, type: 3}
   - {fileID: 21300000, guid: 58bb6a29ec88a3c4cac828fce5d45a3f, type: 3}
+  - {fileID: 21300000, guid: de761759a675eb848b8477cce0e20b5d, type: 3}
   - {fileID: 21300000, guid: dd3a750c48950674ba050a4480bfdeab, type: 3}
   - {fileID: 21300000, guid: 5622c90d68a2ed14c8e29d1e3a5a5f20, type: 3}
   - {fileID: 21300000, guid: 5a57a9eed3342ce47ae5b64e786c2948, type: 3}
   m_PackedSpriteNamesToIndex:
   - Buff_10022
   - Buff_101_State1
+  - Buff_1002
   - Buff_10010
   - Buff_10011
   - Buff_101_State0
@@ -101,6 +106,7 @@ SpriteAtlas:
   - Buff_102_State0
   - Buff_10023
   - Buff_1001_Lv1
+  - Buff_2000
   - Buff_10000
   - Buff_10001
   - Buff_10020

@@ -50,21 +50,42 @@ SpriteAtlas:
     isAtlasV2: 0
     cachedData: {fileID: 0}
     packedSpriteRenderDataKeys:
+    - 06a7fdc483d7ec14eb37f1b35def9c3d: 21300000
     - 75c2c6855c72b9d45b654e23edff9303: 21300000
+    - 483d91a59bc25ce4f9defa9d1aeb5e71: 21300000
+    - 0d9cdb385b57e8c41b0ca4054efa36fe: 21300000
     - 9ef67a89c43e2d642b1fdafc22062ac5: 21300000
     - f25fab9a2b2420d478a59ff063cc401c: 21300000
+    - 10f714cadf8c2f24d965380f48a6ed89: 21300000
     - 0bf5f71d377d8e949ac209a099443710: 21300000
+    - d3a4cf1e28076ce40b411475451d1c2d: 21300000
+    - 5c6039de28ca07142a60589c8ed33fec: 21300000
+    - ebe2197f673401f45ac921f0a5d290a4: 21300000
   m_MasterAtlas: {fileID: 0}
   m_PackedSprites:
+  - {fileID: 21300000, guid: 06a7fdc483d7ec14eb37f1b35def9c3d, type: 3}
   - {fileID: 21300000, guid: 75c2c6855c72b9d45b654e23edff9303, type: 3}
+  - {fileID: 21300000, guid: 483d91a59bc25ce4f9defa9d1aeb5e71, type: 3}
+  - {fileID: 21300000, guid: 0d9cdb385b57e8c41b0ca4054efa36fe, type: 3}
   - {fileID: 21300000, guid: 9ef67a89c43e2d642b1fdafc22062ac5, type: 3}
   - {fileID: 21300000, guid: f25fab9a2b2420d478a59ff063cc401c, type: 3}
+  - {fileID: 21300000, guid: 10f714cadf8c2f24d965380f48a6ed89, type: 3}
   - {fileID: 21300000, guid: 0bf5f71d377d8e949ac209a099443710, type: 3}
+  - {fileID: 21300000, guid: d3a4cf1e28076ce40b411475451d1c2d, type: 3}
+  - {fileID: 21300000, guid: 5c6039de28ca07142a60589c8ed33fec, type: 3}
+  - {fileID: 21300000, guid: ebe2197f673401f45ac921f0a5d290a4, type: 3}
   m_PackedSpriteNamesToIndex:
+  - Hair_107
   - Hair_101
+  - Hair_109
+  - Hair_105
   - Hair_102
   - Hair_0
+  - Hair_108
   - Hair_100
+  - Hair_104
+  - Hair_106
+  - Hair_103
   m_RenderDataMap: {}
   m_Tag: HairSprite
   m_IsVariant: 0
