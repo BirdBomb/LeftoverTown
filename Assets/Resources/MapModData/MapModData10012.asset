@@ -18,13 +18,13 @@ MonoBehaviour:
   - key: {x: -4, y: 0}
     value: 1001
   - key: {x: -4, y: 1}
-    value: 1001
+    value: 2000
   - key: {x: -4, y: 2}
-    value: 1001
+    value: 2000
   - key: {x: -4, y: 3}
-    value: 1001
+    value: 2000
   - key: {x: -4, y: 4}
-    value: 1001
+    value: 2000
   - key: {x: -4, y: 5}
     value: 1001
   - key: {x: -3, y: -2}
@@ -34,13 +34,13 @@ MonoBehaviour:
   - key: {x: -3, y: 0}
     value: 1001
   - key: {x: -3, y: 1}
-    value: 1001
+    value: 2000
   - key: {x: -3, y: 2}
-    value: 1001
+    value: 2000
   - key: {x: -3, y: 3}
-    value: 1001
+    value: 2000
   - key: {x: -3, y: 4}
-    value: 1001
+    value: 2000
   - key: {x: -3, y: 5}
     value: 1001
   - key: {x: -3, y: 6}
@@ -292,11 +292,23 @@ MonoBehaviour:
   - key: {x: 9, y: 6}
     value: 1001
   data_mapBuilding:
+  - key: {x: -4, y: 1}
+    value: 3000
+  - key: {x: -4, y: 2}
+    value: 3000
+  - key: {x: -4, y: 3}
+    value: 3000
+  - key: {x: -4, y: 4}
+    value: 3000
+  - key: {x: -3, y: 1}
+    value: 3000
+  - key: {x: -3, y: 3}
+    value: 3107
+  - key: {x: -3, y: 4}
+    value: 3000
   - key: {x: -2, y: 0}
     value: 3000
   - key: {x: -2, y: 1}
-    value: 3000
-  - key: {x: -2, y: 2}
     value: 3000
   - key: {x: -2, y: 3}
     value: 3000
@@ -315,16 +327,16 @@ MonoBehaviour:
   - key: {x: 0, y: 0}
     value: 3001
   - key: {x: 0, y: 5}
-    value: 3006
+    value: 4100
   - key: {x: 0, y: 6}
     value: 3000
   - key: {x: 1, y: 0}
     value: 3000
+  - key: {x: 1, y: 5}
+    value: 2908
   - key: {x: 1, y: 6}
     value: 3000
   - key: {x: 2, y: 0}
-    value: 3000
-  - key: {x: 2, y: 1}
     value: 3000
   - key: {x: 2, y: 2}
     value: 3000
@@ -337,33 +349,35 @@ MonoBehaviour:
   - key: {x: 2, y: 6}
     value: 3000
   - key: {x: 3, y: 1}
-    value: 3010
+    value: 3104
   - key: {x: 3, y: 2}
     value: 3000
   - key: {x: 3, y: 6}
     value: 3000
   - key: {x: 4, y: 2}
-    value: 2102
-  - key: {x: 4, y: 5}
-    value: 10020
+    value: 2902
   - key: {x: 4, y: 6}
     value: 3000
   - key: {x: 5, y: 2}
-    value: 2102
+    value: 2902
+  - key: {x: 5, y: 4}
+    value: 3101
   - key: {x: 5, y: 5}
-    value: 3007
+    value: 10020
   - key: {x: 5, y: 6}
     value: 3000
   - key: {x: 6, y: 1}
-    value: 2009
+    value: 2203
   - key: {x: 6, y: 2}
     value: 3000
+  - key: {x: 6, y: 4}
+    value: 3101
   - key: {x: 6, y: 5}
-    value: 3007
+    value: 10020
   - key: {x: 6, y: 6}
     value: 3000
   - key: {x: 7, y: 1}
-    value: 3010
+    value: 3104
   - key: {x: 7, y: 2}
     value: 3000
   - key: {x: 7, y: 3}

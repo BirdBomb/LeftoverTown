@@ -353,36 +353,36 @@ MonoBehaviour:
     value: 2001
   data_mapBuilding:
   - key: {x: -5, y: -5}
-    value: 4004
+    value: 4000
   - key: {x: -5, y: -4}
-    value: 4004
+    value: 4000
   - key: {x: -5, y: 4}
-    value: 4004
+    value: 4000
   - key: {x: -5, y: 5}
-    value: 4004
+    value: 4000
   - key: {x: -4, y: -5}
-    value: 4004
+    value: 4000
   - key: {x: -4, y: -4}
-    value: 4004
+    value: 4000
   - key: {x: -4, y: 4}
-    value: 4004
+    value: 4000
   - key: {x: -4, y: 5}
-    value: 4004
+    value: 4000
   - key: {x: 0, y: 0}
-    value: 2004
+    value: 2500
   - key: {x: 4, y: -5}
-    value: 4004
+    value: 4000
   - key: {x: 4, y: -4}
-    value: 4004
+    value: 4000
   - key: {x: 4, y: 4}
-    value: 4004
+    value: 4000
   - key: {x: 4, y: 5}
-    value: 4004
+    value: 4000
   - key: {x: 5, y: -5}
-    value: 4004
+    value: 4000
   - key: {x: 5, y: -4}
-    value: 4004
+    value: 4000
   - key: {x: 5, y: 4}
-    value: 4004
+    value: 4000
   - key: {x: 5, y: 5}
-    value: 4004
+    value: 4000
