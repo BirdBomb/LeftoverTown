@@ -58,7 +58,7 @@ Transform:
   m_GameObject: {fileID: 2793611199156389697}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0.38268343, w: 0.92387956}
-  m_LocalPosition: {x: -0.057, y: -0.357, z: 0}
+  m_LocalPosition: {x: -0.08, y: -0.231, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -103,7 +103,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
+  m_SortingLayer: 5
   m_SortingOrder: 4
   m_Sprite: {fileID: 21300000, guid: 6233109a8bbdbe541afda385bb594f4a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -172,13 +172,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6482094622352323848}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.38268343, w: 0.92387956}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.25, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2300971356050703095}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -45}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &8111020775758603908
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -218,7 +218,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
+  m_SortingLayer: 5
   m_SortingOrder: 3
   m_Sprite: {fileID: 21300000, guid: 849cb677c08dece4fbab19e55803cf83, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -279,29 +279,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   actorManager: {fileID: 0}
   itemData:
-    Item_ID: 0
-    Item_Count: 0
-    Item_Info: 0
-    Item_Durability: 0
-    Item_SignTime: 0
-    Item_Content:
-      Item_ID: 0
-      Item_Count: 0
-      Item_Info: 0
-      Item_Durability: 0
-      Item_DurabilityPoint: 0
+    I: 0
+    C: 0
+    V: 0
+    D: 0
+    S: 0
   transform_Root: {fileID: 4973753971785892545}
   transform_Body: {fileID: 2300971356050703095}
   transform_Muzzle: {fileID: 600542134933365220}
   config_AimDistance: 1.5
-  config_AimMaxRange: 60
-  config_AimMinRange: 20
-  config_ShotAimTime: 0.5
-  config_ShotCD: 0.1
-  config_ShotRecoilTime: 0.15
   vector3_KickBack: {x: -0.1, y: 0, z: 0}
   float_KickOn: 5
-  config_NPCAddBulletCount: 20
   skillIndicators: {fileID: 6875523559874888464}
   spriteRenderer_RightHand: {fileID: 4031515281984305018}
   spriteRenderer_LeftHand: {fileID: 1677590007007826395}
@@ -331,7 +319,7 @@ Transform:
   m_GameObject: {fileID: 7410938039405920410}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: 0.567, y: -0.114, z: 0}
+  m_LocalPosition: {x: 0.535, y: 0.029, z: 0}
   m_LocalScale: {x: 1, y: -1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -376,7 +364,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
+  m_SortingLayer: 5
   m_SortingOrder: 4
   m_Sprite: {fileID: 21300000, guid: 6233109a8bbdbe541afda385bb594f4a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

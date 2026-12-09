@@ -61,7 +61,7 @@ MonoBehaviour:
     m_Bits: 1088
   spriteRenderer_Bullet: {fileID: 6301272907957791235}
   light2D_Bullet: {fileID: 3836740984328718162}
-  config_BaseAttackDamage: 10
+  config_BaseAttackDamage: 100
   config_BaseMagicDamage: 0
   config_BaseSpeed: 25
   config_DownSpeed: 0
@@ -137,7 +137,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_Sprite: {fileID: 21300000, guid: ccd60714d39da824cab2c93a2b0342c7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -202,7 +202,7 @@ MonoBehaviour:
   m_Intensity: 1
   m_LightVolumeIntensity: 1
   m_LightVolumeIntensityEnabled: 0
-  m_ApplyToSortingLayers: 00000000e9f446885b569128137543213d161020
+  m_ApplyToSortingLayers: 00000000e9f446885b569128137543213d16102015f5cf67
   m_LightCookieSprite: {fileID: 21300000, guid: 776185b846ad88f468c0b5cf6d37c097, type: 3}
   m_DeprecatedPointLightCookieSprite: {fileID: 0}
   m_LightOrder: 0

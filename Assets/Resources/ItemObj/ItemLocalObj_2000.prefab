@@ -30,8 +30,7 @@ Transform:
   m_LocalPosition: {x: 0.46875, y: 0.59375, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 6655143232833012884}
+  m_Children: []
   m_Father: {fileID: 2409003921851141429}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &8060403651022077549
@@ -220,9 +219,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4235009033293005388}
   - {fileID: 7445479429609726377}
   - {fileID: 8904342349948381920}
+  - {fileID: 4235009033293005388}
   m_Father: {fileID: 7270226799246045471}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3256747354123442933
@@ -339,6 +338,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 6655143232833012884}
   - {fileID: 2409003921851141429}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -363,6 +363,7 @@ MonoBehaviour:
     S: 0
   transform_Fire: {fileID: 4235009033293005388}
   transform_Root: {fileID: 2409003921851141429}
+  transform_Light: {fileID: 6655143232833012884}
   spriteRenderer_Hand: {fileID: 8388356096414603268}
   light2D: {fileID: 8420571933648994434}
 --- !u!1 &8791720121808458343
@@ -376,7 +377,7 @@ GameObject:
   - component: {fileID: 6655143232833012884}
   - component: {fileID: 8420571933648994434}
   m_Layer: 0
-  m_Name: LightGround
+  m_Name: Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -390,12 +391,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8791720121808458343}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.25, y: -0.55, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4235009033293005388}
+  m_Father: {fileID: 7270226799246045471}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8420571933648994434
 MonoBehaviour:

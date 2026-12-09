@@ -71,8 +71,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
-  m_SortingOrder: 4
+  m_SortingLayer: 5
+  m_SortingOrder: 3
   m_Sprite: {fileID: 21300000, guid: 6233109a8bbdbe541afda385bb594f4a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -133,29 +133,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   actorManager: {fileID: 0}
   itemData:
-    Item_ID: 0
-    Item_Count: 0
-    Item_Info: 0
-    Item_Durability: 0
-    Item_SignTime: 0
-    Item_Content:
-      Item_ID: 0
-      Item_Count: 0
-      Item_Info: 0
-      Item_Durability: 0
-      Item_DurabilityPoint: 0
+    I: 0
+    C: 0
+    V: 0
+    D: 0
+    S: 0
   animator: {fileID: 6672081616972106929}
   transform_Root: {fileID: 5616016518448572830}
   spriteRenderer_LeftHand: {fileID: 6010624025757309242}
   spriteRenderer_RightHand: {fileID: 4364093267704502517}
   skillIndicators: {fileID: 5660466484560947632}
-  config_AttackSpeed: 1
-  config_StabDamage: 5
-  config_StabDistance: 2
-  config_StabRange: 10
-  config_HackDamage: 4
-  config_HackDistance: 2
-  config_HackRange: 60
 --- !u!95 &6672081616972106929
 Animator:
   serializedVersion: 5
@@ -248,8 +235,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
-  m_SortingOrder: 4
+  m_SortingLayer: 5
+  m_SortingOrder: 3
   m_Sprite: {fileID: 21300000, guid: 6233109a8bbdbe541afda385bb594f4a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -290,9 +277,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1907929613622334613}
   - {fileID: 8987514448291383815}
   - {fileID: 1199796286840728570}
-  - {fileID: 1907929613622334613}
   m_Father: {fileID: 5616016518448572830}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6373670232382887169
@@ -366,7 +353,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
+  m_SortingLayer: 5
   m_SortingOrder: 3
   m_Sprite: {fileID: 21300000, guid: d00eab2e25542e344867a967e1aa699c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

@@ -25,13 +25,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4904109027638870061}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.38268343, w: 0.92387956}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.3, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4243301938473449991}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -45}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4738345474406952679
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -71,7 +71,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
+  m_SortingLayer: 5
   m_SortingOrder: 3
   m_Sprite: {fileID: 21300000, guid: daedbdb3db0b52d489c17b80ddeccd05, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -163,29 +163,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   actorManager: {fileID: 0}
   itemData:
-    Item_ID: 0
-    Item_Count: 0
-    Item_Info: 0
-    Item_Durability: 0
-    Item_SignTime: 0
-    Item_Content:
-      Item_ID: 0
-      Item_Count: 0
-      Item_Info: 0
-      Item_Durability: 0
-      Item_DurabilityPoint: 0
+    I: 0
+    C: 0
+    V: 0
+    D: 0
+    S: 0
   transform_Root: {fileID: 5168124294536477248}
   transform_Body: {fileID: 4243301938473449991}
   transform_Muzzle: {fileID: 8997105276499988874}
   config_AimDistance: 1
-  config_AimMaxRange: 60
-  config_AimMinRange: 20
-  config_ShotAimTime: 1
-  config_ShotCD: 0.1
-  config_ShotRecoilTime: 0.25
   vector3_KickBack: {x: -0.1, y: 0, z: 0}
   float_KickOn: 5
-  config_NPCAddBulletCount: 6
   skillIndicators: {fileID: 9208387553475868341}
   spriteRenderer_RightHand: {fileID: 3735372653623987609}
 --- !u!1 &8684581805895445499
@@ -325,7 +313,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 680613467
-  m_SortingLayer: 4
+  m_SortingLayer: 5
   m_SortingOrder: 4
   m_Sprite: {fileID: 21300000, guid: 6233109a8bbdbe541afda385bb594f4a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
