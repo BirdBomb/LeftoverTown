@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45a37e370e4ee754ea637535f1acc1a4, type: 3}
   m_Name: 1003
   m_EditorClassIdentifier: 
-  config_Sprite: {fileID: 21300000, guid: df39ef3b1799ac14da3148538f1764d7, type: 3}
-  config_InstancedGameObject: {fileID: 223198607764510710, guid: 9027c56f78bbaef449dbdaf3b1d132e5, type: 3}
+  config_Sprite: {fileID: 21300000, guid: e92db70189e9e9041a902e66bb0a733e, type: 3}
+  config_InstancedGameObject: {fileID: 223198607764510710, guid: b59d373551b1531418383ab9601e0b5d, type: 3}
   config_Pass: 0
   config_Drag: 1
   tileID: 0
