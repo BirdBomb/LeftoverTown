@@ -46,7 +46,7 @@ Material:
     m_Ints: []
     m_Floats: []
     m_Colors:
-    - _AddTexTrans: {r: 0.326, g: 0.468, b: 50, a: 50}
+    - _AddTexTrans: {r: 0.41949722, g: 0.37260473, b: 50, a: 50}
   m_BuildTextureStacks: []
 --- !u!114 &6074650360683804909
 MonoBehaviour:
