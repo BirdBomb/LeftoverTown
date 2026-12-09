@@ -15,12 +15,48 @@ MonoBehaviour:
   m_TableCollectionName: BuildingInfo_String
   m_TableCollectionNameGuidString: debc56a9710987946b0e56526843229d
   m_Entries:
+  - m_Id: 100410995480940544
+    m_Key: SunPiece_Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 100412260206202880
+    m_Key: SunPieceDistance
+    m_Metadata:
+      m_Items: []
   - m_Id: 3890142547968
     m_Key: SunPieceInfo_0
     m_Metadata:
       m_Items: []
-  - m_Id: 1223984685621248
+  - m_Id: 127883547853672448
     m_Key: SunPieceInfo_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223984685621248
+    m_Key: SunPieceInfo_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127885639183978496
+    m_Key: SunPieceInfo_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127883943682723840
+    m_Key: SunPieceInfo_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127888181603291136
+    m_Key: SunPieceInfo_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127888198338564096
+    m_Key: SunPieceInfo_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127888220853587968
+    m_Key: SunPieceInfo_7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127888234514436096
+    m_Key: SunPieceInfo_8
     m_Metadata:
       m_Items: []
   m_Metadata:

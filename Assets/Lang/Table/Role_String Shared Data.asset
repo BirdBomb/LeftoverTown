@@ -15,224 +15,228 @@ MonoBehaviour:
   m_TableCollectionName: Role_String
   m_TableCollectionNameGuidString: 9b2bfa0e5f8c90e47a921d5c56408835
   m_Entries:
+  - m_Id: 175648255029235712
+    m_Key: Villager_WannrSomeGoodShit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175648707863072768
+    m_Key: Villager_WannrBeRich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175648491906748416
+    m_Key: Villager_DrinkBeSmart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20319167662366720
+    m_Key: Vendor_Wood_NotAGoodTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20319144878907392
+    m_Key: Vendor_Wood_DoWantDeal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 177810740767313920
+    m_Key: Vendor_Mineral_NotAGoodTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19120086613073920
+    m_Key: Vendor_Mineral_DoWantDeal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19829485048537088
+    m_Key: Vendor_Bread_NotAGoodTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19829247176974336
+    m_Key: Vendor_Bread_DoYouNeedSomeStuff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20309754394288128
+    m_Key: Vendor_Beer_NotAGoodTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20309722689544192
+    m_Key: Vendor_Beer_DoYouNeedSomeStuff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128612170973794304
+    m_Key: Option(OK)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129061757341618176
+    m_Key: Option(Dictionary)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129061709430083584
+    m_Key: Option(Deal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129062934670168064
+    m_Key: Option(AskSomething)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 454335438102528
+    m_Key: Price_NoNeed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19923325034012672
+    m_Key: Mayor_WhatCanIDoForYou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 177953858875510784
+    m_Key: Mayor_NotAGoodTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 454417877147648
+    m_Key: Price_Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 597284775895040
+    m_Key: Hunter_WhatCanIDoForYou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407457916887040
+    m_Key: Hunter_NotAGoodTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 599938189074432
+    m_Key: Price_High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129062162989535232
+    m_Key: Guide_WhatDoYouWantToKnow_Option(WhoAreYou)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129062220464082944
+    m_Key: Guide_WhatDoYouWantToKnow_Option(WhatToDo)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129062082421149696
+    m_Key: Guide_WhatDoYouWantToKnow_Option(HowToGetMore)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129061974195523584
+    m_Key: Guide_WhatDoYouWantToKnow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129061100249370624
+    m_Key: Guide_TheSunlightIsBetterNow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128609217453969408
+    m_Key: Guide_SunTooWeek_Option(HowToLeave)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128603090087530496
+    m_Key: Guide_SunTooWeek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128610647573221376
+    m_Key: Guide_PoorGuyHaveSome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128610548117884928
+    m_Key: Guide_NeedSunDebris_Option(HowToGet)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128609348848930816
+    m_Key: Guide_NeedSunDebris
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129063085363122176
+    m_Key: Guide_ISealSomething
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129063295145431040
+    m_Key: Guide_IDonotCare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129062371438055424
+    m_Key: Guide_BeatSomeEnemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175629990974410752
+    m_Key: Guard_StartWithGoodOne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18051506857418752
+    m_Key: Farmer_NotAGoodTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18051010826444800
+    m_Key: Farmer_DoYouNeedSomeStuff
+    m_Metadata:
+      m_Items: []
   - m_Id: 455845618229248
     m_Key: DealDone
     m_Metadata:
       m_Items: []
-  - m_Id: 293419196416
-    m_Key: Guide_Dialog0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 20349034496
-    m_Key: Guide_Dialog0_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 454424453816320
-    m_Key: Guide_Dialog0_Option1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 405974890684416
-    m_Key: Guide_Dialog0_Option2
-    m_Metadata:
-      m_Items: []
-  - m_Id: 577620175855616
-    m_Key: Guide_Dialog1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 578086645374976
-    m_Key: Guide_Dialog1_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 578297933438976
-    m_Key: Guide_Dialog1_Option1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 591559886479360
-    m_Key: Guide_Dialog1_Option2
-    m_Metadata:
-      m_Items: []
-  - m_Id: 581935498108928
-    m_Key: Guide_Dialog2
-    m_Metadata:
-      m_Items: []
-  - m_Id: 591625724469248
-    m_Key: Guide_Dialog2_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 592068072546304
-    m_Key: Guide_Dialog3
-    m_Metadata:
-      m_Items: []
-  - m_Id: 592072367513600
-    m_Key: Guide_Dialog3_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 597284775895040
-    m_Key: Hunter_Dialog0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 407023873531904
-    m_Key: Hunter_Dialog0_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 406697724452864
-    m_Key: Hunter_Dialog0_Option1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 407457916887040
-    m_Key: Hunter_Dialog1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 407778105860096
-    m_Key: Hunter_Dialog1_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 412346055237632
-    m_Key: Hunter_Dialog2
-    m_Metadata:
-      m_Items: []
-  - m_Id: 412848142786560
-    m_Key: Hunter_Dialog2_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 412945349976064
-    m_Key: Hunter_Dialog2_Option1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 405874772647936
-    m_Key: Hunter_Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 454417877147648
-    m_Key: LowPrice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 454335438102528
-    m_Key: NoPrice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 599938189074432
-    m_Key: HighPrice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2981293081006080
-    m_Key: Guide_Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18050707473408000
-    m_Key: Farmer_Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18051010826444800
-    m_Key: Farmer_Dialog0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18051238023503872
-    m_Key: Farmer_Dialog0_Option1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 18051506857418752
-    m_Key: Farmer_Dialog0_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19120015054053376
-    m_Key: Vendor_Mineral_Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19120086613073920
-    m_Key: Vendor_Mineral_Dialog0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19120746054131712
-    m_Key: Vendor_Mineral_Dialog0_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19120860273418240
-    m_Key: Vendor_Mineral_Dialog0_Option1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19829184040116224
-    m_Key: Chef_Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19829247176974336
-    m_Key: Chef_Dialog0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19829485048537088
-    m_Key: Chef_Dialog0_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19829617655652352
-    m_Key: Chef_Dialog0_Option1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19923256180318208
-    m_Key: Mayor_Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19923325034012672
-    m_Key: Mayor_Dialog0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19923365735538688
-    m_Key: Mayor_Dialog0_Option0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19923439689506816
-    m_Key: Mayor_Dialog0_Option1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 20306693403811840
-    m_Key: Banker_Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 20306718859042816
-    m_Key: Banker_Dialog0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 20306749326467072
-    m_Key: Banker_Dialog0_Option0
+  - m_Id: 20945750844612608
+    m_Key: Price_CannotPay
     m_Metadata:
       m_Items: []
   - m_Id: 20306821569159168
-    m_Key: Banker_Dialog0_Option1
+    m_Key: Banker_WhatCanIDoForYou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20306749326467072
+    m_Key: Banker_NotAGoodTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2981293081006080
+    m_Key: 700
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20306693403811840
+    m_Key: 109
     m_Metadata:
       m_Items: []
   - m_Id: 20309677089071104
-    m_Key: Bartender_Name
+    m_Key: 108
     m_Metadata:
       m_Items: []
-  - m_Id: 20309722689544192
-    m_Key: Bartender_Dialog0
+  - m_Id: 19829184040116224
+    m_Key: 107
     m_Metadata:
       m_Items: []
-  - m_Id: 20309754394288128
-    m_Key: Bartender_Dialog0_Option0
+  - m_Id: 18050707473408000
+    m_Key: 106
     m_Metadata:
       m_Items: []
-  - m_Id: 20309822346207232
-    m_Key: Bartender_Dialog0_Option1
+  - m_Id: 175626706960207872
+    m_Key: 105
+    m_Metadata:
+      m_Items: []
+  - m_Id: 405874772647936
+    m_Key: 104
     m_Metadata:
       m_Items: []
   - m_Id: 20319094350127104
-    m_Key: Logger_Name
+    m_Key: 103
     m_Metadata:
       m_Items: []
-  - m_Id: 20319114914799616
-    m_Key: Logger_Dialog0
+  - m_Id: 19923256180318208
+    m_Key: 102
     m_Metadata:
       m_Items: []
-  - m_Id: 20319144878907392
-    m_Key: Logger_Dialog0_Option0
+  - m_Id: 19120015054053376
+    m_Key: 101
     m_Metadata:
       m_Items: []
-  - m_Id: 20319167662366720
-    m_Key: Logger_Dialog0_Option1
+  - m_Id: 175649136730656768
+    m_Key: 100
     m_Metadata:
       m_Items: []
-  - m_Id: 20945750844612608
-    m_Key: CannotPay
+  - m_Id: 187316875521531904
+    m_Key: 900
+    m_Metadata:
+      m_Items: []
+  - m_Id: 187316915983982592
+    m_Key: 901
+    m_Metadata:
+      m_Items: []
+  - m_Id: 187316935344889856
+    m_Key: 902
     m_Metadata:
       m_Items: []
   m_Metadata:

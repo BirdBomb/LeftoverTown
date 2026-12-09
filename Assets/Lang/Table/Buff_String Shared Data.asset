@@ -51,6 +51,10 @@ MonoBehaviour:
     m_Key: Buff_10012
     m_Metadata:
       m_Items: []
+  - m_Id: 82056775103107072
+    m_Key: Buff_1002
+    m_Metadata:
+      m_Items: []
   - m_Id: 35114509113708544
     m_Key: Buff_10020
     m_Metadata:
@@ -109,6 +113,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 37197042689200128
     m_Key: Buff_102_State1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76439469975097344
+    m_Key: Buff_2000
     m_Metadata:
       m_Items: []
   m_Metadata:

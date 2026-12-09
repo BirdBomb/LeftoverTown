@@ -39,6 +39,14 @@ MonoBehaviour:
     m_Key: Quest_2001
     m_Metadata:
       m_Items: []
+  - m_Id: 68691852853809152
+    m_Key: Quest_3000
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14115912857718784
+    m_Key: Quest_9999
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
