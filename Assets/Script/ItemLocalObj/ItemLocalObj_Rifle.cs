@@ -15,7 +15,7 @@ public class ItemLocalObj_Rifle : ItemLocalObj_Gun
     {
         actorManager = owner;
 
-        body.AddItemOnRightHand(gameObject, Vector3.zero, Quaternion.identity, Vector3.one);
+        body.AddItemOnBothHand(gameObject, Vector3.zero, Quaternion.identity, Vector3.one);
         spriteRenderer_RightHand.color = body.ShowRightHand(false).color;
         spriteRenderer_LeftHand.color = body.ShowLeftHand(false).color;
 

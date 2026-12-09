@@ -281,7 +281,7 @@ public class PlayerEvent
     /// </summary>
     public class PlayerEvent_Local_TrySpawnActor
     {
-        public string name;
+        public int id; 
     }
     /// <summary>
     /// 本地玩家:创造建筑

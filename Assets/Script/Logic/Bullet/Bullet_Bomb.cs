@@ -6,13 +6,6 @@ public class Bullet_Bomb : Bullet_Throwable
 {
     private int BludgeoningDamage;
     private float ExplodeRange;
-    //public override void SetOwner(ActorManager owner)
-    //{
-    //    actorManager_Owner = owner;
-    //    actorAuthority_Owner = actorManager_Owner.actorAuthority;
-    //    base.SetOwner(owner);
-    //}
-
     public void SetBomb(int bludgeoningDamage,float explodeRange)
     {
         BludgeoningDamage = bludgeoningDamage;
@@ -22,6 +15,7 @@ public class Bullet_Bomb : Bullet_Throwable
     {
         GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_Explode3X3");
         effect.transform.position = transform.position;
+        EnvironmentManager.Instance.SetRoutine(transform.position, duration: 0.5f, maxIntensity: 0.5f);
         RaycastHit2D[] raycastHit2Ds = Physics2D.CircleCastAll(transform.position, ExplodeRange, Vector2.zero);
         foreach (RaycastHit2D hit2D in raycastHit2Ds)
         {
@@ -39,8 +33,9 @@ public class Bullet_Bomb : Bullet_Throwable
     {
         if (actorManager.actorAuthority.isLocal)
         {
+            Vector2 damageDir = (transform.position - actorManager.transform.position).normalized;
             actorManager_Owner.actionManager.ApplyDamageToActor
-                    (BludgeoningDamage, DamageState.AttackBludgeoningDamage, DamageTarget.All, actorManager, out ApplyActorDamageCallBack callBack_0);
+                    (BludgeoningDamage, DamageState.AttackBludgeoningDamage, DamageTarget.All, actorManager, damageDir, out ApplyActorDamageCallBack callBack_0);
         }
     }
 }

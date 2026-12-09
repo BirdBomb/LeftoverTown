@@ -36,7 +36,7 @@ public class Buff1001 : BuffBase
             {
                 bed.Local_EndingSleep(actor.actorNetManager.Object.Id);
             }
-            actor.actorNetManager.Local_RemoveBuff(data.BuffID);
+            actor.buffManager.Local_RemoveBuff(data.BuffID);
         }
         else
         {
@@ -72,14 +72,14 @@ public class Buff1002 : BuffBase
     public override void Listen_Local_UpdateSecond(ActorManager actor)
     {
         var bodyActionType = actor.bodyController.GetBodyAction().bodyActionType;
-        if (bodyActionType != BodyActionType.SitToDown && bodyActionType != BodyActionType.SitToLeft && bodyActionType != BodyActionType.SitToRight)
+        if (bodyActionType != BodyActionType.SitToLeft && bodyActionType != BodyActionType.SitToRight)
         {
             var obj = MapManager.Instance.GetBuildingObj(data.BuffPos);
             if (obj && obj.TryGetComponent(out BuildingObj_Chair chair))
             {
                 chair.Local_EndingSit(actor.actorNetManager.Object.Id);
             }
-            actor.actorNetManager.Local_RemoveBuff(data.BuffID);
+            actor.buffManager.Local_RemoveBuff(data.BuffID);
         }
         else
         {

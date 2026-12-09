@@ -57,7 +57,7 @@ public class ShadowManager : SingleTon<ShadowManager>, ISingleTon
     private const int int_ShadowDrawDistance_Y = 10;
     #endregion
     #region “ı”∞…Ë÷√
-    private string[] sortingLayerNames = new string[] { "Default", "UnderGround", "Liquid", "Ground", "ShadowCatch" };
+    private string[] sortingLayerNames = new string[] { /*"Default", "UnderGround", "Liquid", */"Ground", "ShadowCatch" };
     private int[] shadowTargetLayer = new int[] { 0, 0, 0, 0, 0 };
 
     static FieldInfo shapeField =

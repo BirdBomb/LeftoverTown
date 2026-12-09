@@ -16,13 +16,14 @@ public class MapCreate_ConfigBuilding
     }
     public async Task CreateConfigBuilding(MapCreate mapCreater)
     {
+        bind_MapCreater = mapCreater;
         bind_MapCreater.text_Waiting.text = "正在进行一场失败的实验";
-        MapModConfig mapConfig_100 = MapModConfigData.GetMapModConfig(100);
-        CreateMapMod(new Vector2Int((int)(-bind_MapCreater.config_Map.map_Size * 0.5f), (int)(bind_MapCreater.config_Map.map_Size * 0.5f)), mapConfig_100);
+        //MapModConfig mapConfig_100 = MapModConfigData.GetMapModConfig(100);
+        //CreateMapMod(new Vector2Int((int)(-bind_MapCreater.config_Map.map_Size * 0.5f), (int)(bind_MapCreater.config_Map.map_Size * 0.5f)), mapConfig_100);
         await Task.Yield();
         bind_MapCreater.text_Waiting.text = "正在进行另一场失败的实验";
-        MapModConfig mapConfig_101 = MapModConfigData.GetMapModConfig(101);
-        CreateMapMod(new Vector2Int(0, 50), mapConfig_101);
+        //MapModConfig mapConfig_101 = MapModConfigData.GetMapModConfig(101);
+        //CreateMapMod(new Vector2Int(0, 50), mapConfig_101);
         await Task.Yield();
         bind_MapCreater.text_Waiting.text = "正在定居";
         MapModConfig mapConfig_200 = MapModConfigData.GetMapModConfig(200);

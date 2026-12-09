@@ -67,7 +67,7 @@ public class Buff101 : BuffBase
     }
     private void OnVeryHungry(ActorManager actor)
     {
-        actor.actionManager.TakeDamage(5, DamageState.RealDamage, null);
+        actor.actionManager.TakeDamage(5, DamageState.RealDamage, Vector2.zero, null);
     }
     private void OnLittleHungry(ActorManager actor)
     {

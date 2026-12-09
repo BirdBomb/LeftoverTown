@@ -71,39 +71,48 @@ public partial class MapCreate
         await mapCreate_Land_SubBiome.CreateSubBiome(this);
         #endregion
 
-        if (config.map_Type != MapType.Plane)
+
+        switch (config.map_Type)
         {
-            #region 矿区 
-            await mapCreate_Mine.CreateMining_Rock(this);
-            await mapCreate_Mine.CreateMining_ColorRock(this);
-            #endregion
+            case MapType.Default:
+                #region 矿区 
+                await mapCreate_Mine.CreateMining_Rock(this);
+                await mapCreate_Mine.CreateMining_ColorRock(this);
+                #endregion
 
-            #region 水域
-            await mapCreate_River.CreateRiver(this);
-            await mapCreate_Lakes.CreateLake(this);
-            #endregion
+                #region 水域
+                await mapCreate_River.CreateRiver(this);
+                await mapCreate_Lakes.CreateLake(this);
+                #endregion
 
-            #region 森林
-            await mapCreate_Forest.CreateForests(this);
-            await mapCreate_SinglePlant.CreateSinglePlant(this);
-            await mapCreate_GroupPlant.CreateGroupPlant(this);
-            #endregion
+                #region 森林
+                await mapCreate_Forest.CreateForests(this);
+                await mapCreate_SinglePlant.CreateSinglePlant(this);
+                await mapCreate_GroupPlant.CreateGroupPlant(this);
+                #endregion
+                #region 染色
+                await mapCreate_Noise.CreateNoise(this);
+                #endregion
+                #region 生物
+                await mapCreate_Animal.CreateAnimal(this);
+                await mapCreate_Monster.CreateMonster(this);
+                #endregion
 
-            #region 生物
-            await mapCreate_Animal.CreateAnimal(this);
-            await mapCreate_Monster.CreateMonster(this);
-            #endregion
+                #region 人造
+                await mapCreate_Road.CreateRoad(this);
+                await mapCreate_Supply.CreateSupply(this);
+                await mapCreate_RandomBuilding.CreateRandomRuins(this);
+                await mapCreate_RandomBuilding.CreateRandomBuilding(this);
+                await mapCreate_ConfigBuilding.CreateConfigBuilding(this);
 
-            #region 人造
-            await mapCreate_Road.CreateRoad(this);
-            await mapCreate_Supply.CreateSupply(this);
-            await mapCreate_RandomBuilding.CreateRandomRuins(this);
-            await mapCreate_RandomBuilding.CreateRandomBuilding(this);
-            await mapCreate_ConfigBuilding.CreateConfigBuilding(this);
-            #endregion
+                await mapCreate_ConfigBuilding.CreateSunBuilding(this);
+                #endregion
+
+                break;
+            case MapType.Plane:
+                await mapCreate_ConfigBuilding.CreateSunBuilding(this);
+                break;
         }
-        await mapCreate_ConfigBuilding.CreateSunBuilding(this);
-        await mapCreate_Noise.CreateNoise(this);
 
         callBack_ReturnData.Invoke(data_mapGroundData, data_mapBuildingData);
     }

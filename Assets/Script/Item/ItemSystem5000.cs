@@ -491,12 +491,6 @@ public class Item_5201 : ItemBase_Hat
     }
     #endregion
     #region//穿戴
-    public override void OnHead_Start(ActorManager owner, BodyController_Human body)
-    {
-        this.owner = owner;
-        GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_{itemData.I}");
-        body.AddItemOnHead(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
-    }
     public override int OnHead_CalculateArmor(int armor)
     {
         return armor + Armor_Base + Armor_Add;
@@ -506,14 +500,8 @@ public class Item_5201 : ItemBase_Hat
 /// <summary>
 /// 歹徒面罩
 /// </summary>
-public class Item_5202 : ItemBase_Hat
+public class Item_5202 : ItemBase_Mask
 {
-    public override void OnHead_Start(ActorManager owner, BodyController_Human body)
-    {
-        this.owner = owner;
-        GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_{itemData.I}");
-        body.AddItemOnHead(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
-    }
 }
 /// <summary>
 /// 治安官帽子
@@ -523,193 +511,22 @@ public class Item_5203 : ItemBase_Hat
 
 }
 /// <summary>
-/// 廉价耳机
-/// </summary>
-public class Item_5204 : ItemBase_Hat
-{
-    #region//基础数值
-    private const float SanUp_Base = 0.1f;
-    private float SanUp_Add;
-    #endregion
-    #region//修改描述
-    public override string GridCell_UpdateDesc(string desc)
-    {
-        desc = desc.Replace("/SanUp/", (SanUp_Base + SanUp_Add).ToString());
-        return base.GridCell_UpdateDesc(desc);
-    }
-    #endregion
-    #region//修改品质
-    public override void CalculateQuality()
-    {
-        base.CalculateQuality();
-        switch (itemQuality)
-        {
-            case ItemQuality.Gray:
-                {
-                    SanUp_Add = 0;
-                    break;
-                }
-            case ItemQuality.Green:
-                {
-                    SanUp_Add = 0.02f;
-                    break;
-                }
-            case ItemQuality.Blue:
-                {
-                    SanUp_Add = 0.04f;
-                    break;
-                }
-            case ItemQuality.Purple:
-                {
-                    SanUp_Add = 0.06f;
-                    break;
-                }
-            case ItemQuality.Gold:
-                {
-                    SanUp_Add = 0.08f;
-                    break;
-                }
-            case ItemQuality.Red:
-                {
-                    SanUp_Add = 0.1f;
-                    break;
-                }
-            case ItemQuality.Rainbow:
-                {
-                    SanUp_Add = 0.2f;
-                    break;
-                }
-        }
-    }
-    #endregion
-    #region//恢复精神
-    private float temp;
-    public override void OnHead_UpdateTime(int second)
-    {
-        temp += (SanUp_Base + SanUp_Add) * second;
-        if (temp > 0) { temp -= 1; owner.sanManager.AddSan(1); }
-        base.OnHead_UpdateTime(second);
-    }
-    #endregion
-    #region//穿戴
-    public override void OnHead_Start(ActorManager owner, BodyController_Human body)
-    {
-        this.owner = owner;
-        GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_{itemData.I}");
-        body.AddItemOnHead(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
-    }
-    #endregion
-}
-/// <summary>
-/// 精品耳机
-/// </summary>
-public class Item_5205 : ItemBase_Hat
-{
-    #region//基础数值
-    private const float SanUp_Base = 0.2f;
-    private float SanUp_Add;
-    #endregion
-    #region//修改描述
-    public override string GridCell_UpdateDesc(string desc)
-    {
-        desc = desc.Replace("/SanUp/", (SanUp_Base + SanUp_Add).ToString());
-        return base.GridCell_UpdateDesc(desc);
-    }
-    #endregion
-    #region//修改品质
-    public override void CalculateQuality()
-    {
-        base.CalculateQuality();
-        switch (itemQuality)
-        {
-            case ItemQuality.Gray:
-                {
-                    SanUp_Add = 0;
-                    break;
-                }
-            case ItemQuality.Green:
-                {
-                    SanUp_Add = 0.02f;
-                    break;
-                }
-            case ItemQuality.Blue:
-                {
-                    SanUp_Add = 0.04f;
-                    break;
-                }
-            case ItemQuality.Purple:
-                {
-                    SanUp_Add = 0.06f;
-                    break;
-                }
-            case ItemQuality.Gold:
-                {
-                    SanUp_Add = 0.08f;
-                    break;
-                }
-            case ItemQuality.Red:
-                {
-                    SanUp_Add = 0.1f;
-                    break;
-                }
-            case ItemQuality.Rainbow:
-                {
-                    SanUp_Add = 0.2f;
-                    break;
-                }
-        }
-
-    }
-    #endregion
-    #region//恢复精神
-    private float temp;
-    public override void OnHead_UpdateTime(int second)
-    {
-        temp += (SanUp_Base + SanUp_Add) * second;
-        if(temp > 0) { temp -= 1; owner.sanManager.AddSan(1); }
-        base.OnHead_UpdateTime(second);
-    }
-    #endregion
-    #region//穿戴
-    public override void OnHead_Start(ActorManager owner, BodyController_Human body)
-    {
-        this.owner = owner;
-        GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_{itemData.I}");
-        body.AddItemOnHead(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
-    }
-    #endregion
-}
-/// <summary>
 /// 厨师帽
 /// </summary>
 public class Item_5206 : ItemBase_Hat
 {
-    #region//穿戴
-    public override void OnHead_Start(ActorManager owner, BodyController_Human body)
-    {
-        this.owner = owner;
-        GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_{itemData.I}");
-        body.AddItemOnHead(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
-    }
-    #endregion
 }
 /// <summary>
 /// 皮革帽
 /// </summary>
-public class Item_5207 : ItemBase_Hat { }
+public class Item_5207 : ItemBase_Hat 
+{
+}
 /// <summary>
 /// 潜水面罩
 /// </summary>
 public class Item_5208 : ItemBase_Hat 
 {
-    #region//穿戴
-    public override void OnHead_Start(ActorManager owner, BodyController_Human body)
-    {
-        this.owner = owner;
-        GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_{itemData.I}");
-        body.AddItemOnHead(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
-    }
-    #endregion
 }
 #endregion
 #region//衣服
@@ -1089,4 +906,146 @@ public class Item_5707 : ItemBase_Clothes { }
 public class Item_5708 : ItemBase_Clothes { }
 #endregion
 #region//饰品
+/// <summary>
+/// 廉价耳机
+/// </summary>
+public class Item_5800 : ItemBase_Mask
+{
+    #region//基础数值
+    private const float SanUp_Base = 0.1f;
+    private float SanUp_Add;
+    #endregion
+    #region//修改描述
+    public override string GridCell_UpdateDesc(string desc)
+    {
+        desc = desc.Replace("/SanUp/", (SanUp_Base + SanUp_Add).ToString());
+        return base.GridCell_UpdateDesc(desc);
+    }
+    #endregion
+    #region//修改品质
+    public override void CalculateQuality()
+    {
+        base.CalculateQuality();
+        switch (itemQuality)
+        {
+            case ItemQuality.Gray:
+                {
+                    SanUp_Add = 0;
+                    break;
+                }
+            case ItemQuality.Green:
+                {
+                    SanUp_Add = 0.02f;
+                    break;
+                }
+            case ItemQuality.Blue:
+                {
+                    SanUp_Add = 0.04f;
+                    break;
+                }
+            case ItemQuality.Purple:
+                {
+                    SanUp_Add = 0.06f;
+                    break;
+                }
+            case ItemQuality.Gold:
+                {
+                    SanUp_Add = 0.08f;
+                    break;
+                }
+            case ItemQuality.Red:
+                {
+                    SanUp_Add = 0.1f;
+                    break;
+                }
+            case ItemQuality.Rainbow:
+                {
+                    SanUp_Add = 0.2f;
+                    break;
+                }
+        }
+    }
+    #endregion
+    #region//恢复精神
+    private float temp;
+    public override void OnHead_UpdateTime(int second)
+    {
+        temp += (SanUp_Base + SanUp_Add) * second;
+        if (temp > 0) { temp -= 1; owner.sanManager.AddSan(1); }
+        base.OnHead_UpdateTime(second);
+    }
+    #endregion
+}
+/// <summary>
+/// 精品耳机
+/// </summary>
+public class Item_5801 : ItemBase_Mask
+{
+    #region//基础数值
+    private const float SanUp_Base = 0.2f;
+    private float SanUp_Add;
+    #endregion
+    #region//修改描述
+    public override string GridCell_UpdateDesc(string desc)
+    {
+        desc = desc.Replace("/SanUp/", (SanUp_Base + SanUp_Add).ToString());
+        return base.GridCell_UpdateDesc(desc);
+    }
+    #endregion
+    #region//修改品质
+    public override void CalculateQuality()
+    {
+        base.CalculateQuality();
+        switch (itemQuality)
+        {
+            case ItemQuality.Gray:
+                {
+                    SanUp_Add = 0;
+                    break;
+                }
+            case ItemQuality.Green:
+                {
+                    SanUp_Add = 0.02f;
+                    break;
+                }
+            case ItemQuality.Blue:
+                {
+                    SanUp_Add = 0.04f;
+                    break;
+                }
+            case ItemQuality.Purple:
+                {
+                    SanUp_Add = 0.06f;
+                    break;
+                }
+            case ItemQuality.Gold:
+                {
+                    SanUp_Add = 0.08f;
+                    break;
+                }
+            case ItemQuality.Red:
+                {
+                    SanUp_Add = 0.1f;
+                    break;
+                }
+            case ItemQuality.Rainbow:
+                {
+                    SanUp_Add = 0.2f;
+                    break;
+                }
+        }
+
+    }
+    #endregion
+    #region//恢复精神
+    private float temp;
+    public override void OnHead_UpdateTime(int second)
+    {
+        temp += (SanUp_Base + SanUp_Add) * second;
+        if (temp > 0) { temp -= 1; owner.sanManager.AddSan(1); }
+        base.OnHead_UpdateTime(second);
+    }
+    #endregion
+}
+
 #endregion

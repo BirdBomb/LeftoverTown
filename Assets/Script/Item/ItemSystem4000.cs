@@ -25,7 +25,10 @@ public class Item_4001 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
-
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -48,6 +51,10 @@ public class Item_4002 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -70,6 +77,10 @@ public class Item_4003 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -201,6 +212,10 @@ public class Item_4100 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Scoop, 0);
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -212,7 +227,7 @@ public class Item_4100 : ItemBase_Food
 /// </summary>
 public class Item_4101 : ItemBase_Food
 {
-    private int config_Food = 20;
+    private int config_Food = -20;
     private int config_San = 4;
     private int config_Hp = 50;
     #region//ÐÞ¸ÄÃèÊö
@@ -224,6 +239,10 @@ public class Item_4101 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Scoop, 0);
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -249,6 +268,10 @@ public class Item_4102 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Scoop, 0);
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -274,6 +297,10 @@ public class Item_4103 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Scoop, 0);
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -299,6 +326,10 @@ public class Item_4104 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Scoop, 0);
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -316,6 +347,10 @@ public class Item_4105 : ItemBase_Food
     private int config_San = 15;
     private int config_Hp = 30;
     #region//ÐÞ¸ÄÃèÊö
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Scoop, 0);
+    }
     public override string GridCell_UpdateDesc(string desc)
     {
         desc = desc.Replace("/AddFood/", $"+{config_Food}");
@@ -332,7 +367,25 @@ public class Item_4105 : ItemBase_Food
         base.OnHand_EatAction(actor);
     }
 }
-
+/// <summary>
+/// ´óÃæ°ü
+/// </summary>
+public class Item_4106 : ItemBase_Food
+{
+    private int config_Food = 20;
+    #region//ÐÞ¸ÄÃèÊö
+    public override string GridCell_UpdateDesc(string desc)
+    {
+        desc = desc.Replace("/AddFood/", $"+{config_Food}");
+        return base.GridCell_UpdateDesc(desc);
+    }
+    #endregion
+    public override void OnHand_EatAction(ActorManager actor)
+    {
+        actor.hungryManager.AddFood(config_Food);
+        base.OnHand_EatAction(actor);
+    }
+}
 #endregion
 #region//Ò©¼Á
 /// <summary>

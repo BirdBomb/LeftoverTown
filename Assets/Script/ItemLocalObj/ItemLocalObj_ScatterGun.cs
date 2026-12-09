@@ -88,8 +88,8 @@ public class ItemLocalObj_ScatterGun : ItemLocalObj_Gun
     {
         GameObject muzzleFire101 = PoolManager.Instance.GetEffectObj("Effect/Effect_MuzzleFire");
         muzzleFire101.transform.SetParent(transform_Muzzle);
-        muzzleFire101.transform.localScale = new Vector3(1, 1 - (2 * new System.Random().Next(0, 2)), 1);
-        muzzleFire101.transform.localPosition = new Vector3(new System.Random().Next(-1, 1) * 0.1f, new System.Random().Next(-1, 1) * 0.1f, 1);
+        muzzleFire101.transform.localScale = new Vector3(1, 1 - (2 * UnityEngine.Random.Range(0, 2)), 1);
+        muzzleFire101.transform.localPosition = new Vector3(UnityEngine.Random.Range(-0.1f, 0.1f), UnityEngine.Random.Range(-0.1f, 0.1f), 1);
         muzzleFire101.transform.localRotation = Quaternion.identity;
 
         GameObject muzzleSmoke = PoolManager.Instance.GetEffectObj("Effect/Effect_MuzzleSmoke");

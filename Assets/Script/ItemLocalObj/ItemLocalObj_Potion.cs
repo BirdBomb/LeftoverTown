@@ -9,10 +9,13 @@ using UnityEngine.U2D;
 public class ItemLocalObj_Potion : ItemLocalObj
 {
     public SpriteRenderer spriteRenderer_Potion;
+    public SpriteRenderer spriteRenderer_RightHand;
     public SpriteAtlas spriteAtlas_Item;
     public ParticleSystem bitsParticle;
     public Action<ActorManager> action_Bind;
     private InputData inputData = new InputData();
+    private PotionDrinkingWay potionDrinkingWay_MyWay;
+    private int int_OpenAudioIndex;
     private float float_NextDrinkTiming = 0;
     private const float float_DrinkCd = 1.2f;
 
@@ -28,26 +31,26 @@ public class ItemLocalObj_Potion : ItemLocalObj
     {
         actorManager = owner;
 
-        body.AddItemOnRightHand(gameObject, Vector3.zero, Quaternion.identity, Vector3.one);
-        spriteRenderer_Potion.sprite = spriteAtlas_Item.GetSprite("Item_" + itemData.I.ToString());
-
+        body.AddItemOnBothHand(gameObject, Vector3.zero, Quaternion.identity, Vector3.one);
+        spriteRenderer_RightHand.color = body.ShowRightHand(false).color;
+        DrawPotion(spriteAtlas_Item.GetSprite("Item_" + itemData.I.ToString()));
         base.HoldingStart(owner, body);
     }
     public void BindPotionAction(Action<ActorManager> action)
     {
         action_Bind = action;
     }
-
+    public void InitPotionSetting(PotionDrinkingWay drinkWay, int openAudio)
+    {
+        potionDrinkingWay_MyWay = drinkWay;
+        int_OpenAudioIndex = openAudio;
+    }
     public override bool PressLeftMouse(float time, ActorAuthority actorAuthority)
     {
         if (inputData.leftPressTimer >= float_NextDrinkTiming)
         {
             float_NextDrinkTiming += float_DrinkCd;
-            PlayDrinkStart();
-            actorManager.bodyController.SetAnimatorTrigger(BodyPart.Hand, "Drink");
-            actorManager.bodyController.SetAnimatorTrigger(BodyPart.Head, "Drink");
-            actorManager.bodyController.SetAnimatorFunc(BodyPart.Head, TryToDrink);
-
+            TryToDrink();
         }
         inputData.leftPressTimer = time;
         return base.PressLeftMouse(time, actorAuthority);
@@ -61,49 +64,33 @@ public class ItemLocalObj_Potion : ItemLocalObj
         }
         base.ReleaseLeftMouse();
     }
-    public bool TryToDrink(string str)
+    public void DrawPotion(Sprite sprite)
     {
-        if (str.Equals("Drink"))
-        {
-            PlayDrinkEnd();
-            if (action_Bind != null && actorManager.actorAuthority.isLocal) action_Bind(actorManager);
-            return true;
-        }
-        else
-        {
-            return false;
-        }
+        if (sprite == null) return;
+        spriteRenderer_Potion.sprite = sprite;
     }
 
-    public virtual void PlayDrinkStart()
+    public void TryToDrink()
     {
-        PlayParticle();
-        if (spriteRenderer_Potion)
+        switch (potionDrinkingWay_MyWay)
         {
-            spriteRenderer_Potion.transform.DOKill();
-            spriteRenderer_Potion.transform.localScale = Vector3.one;
-            spriteRenderer_Potion.transform.localPosition = Vector3.zero;
-            spriteRenderer_Potion.transform.DOScale(new Vector3(0.5f, 0.5f, 1), 2f);
+            case PotionDrinkingWay.Common:
+                break;
         }
+    }
+    public void OwnerSwallow(int biteCount)
+    {
         AudioManager.Instance.Play3DEffect(2005, transform.position);
+        actorManager.bodyController.SetAnimatorTrigger(BodyPart.Head, "TakeBite");
     }
-    public virtual void PlayDrinkEnd()
+    public void DrinkingComplete()
     {
-        StopParticle();
-        if (spriteRenderer_Potion)
-        {
-            spriteRenderer_Potion.transform.DOKill();
-            spriteRenderer_Potion.transform.localScale = Vector3.one;
-            spriteRenderer_Potion.transform.localPosition = Vector3.zero;
-        }
         AudioManager.Instance.Play3DEffect(2005, transform.position);
+        if (action_Bind != null && actorManager.actorAuthority.isLocal) action_Bind(actorManager);
     }
-    public void PlayParticle()
-    {
-        if (bitsParticle != null) bitsParticle?.Play();
-    }
-    public void StopParticle()
-    {
-        if (bitsParticle != null) bitsParticle?.Stop();
-    }
+
+}
+public enum PotionDrinkingWay
+{
+    Common
 }

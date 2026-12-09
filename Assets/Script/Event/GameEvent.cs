@@ -75,7 +75,7 @@ public class GameEvent
     /// </summary>
     public class GameEvent_Local_SpawnActor
     {
-        public string name;
+        public int id;
         public Vector3 pos;
     }
     /// <summary>
@@ -83,7 +83,7 @@ public class GameEvent
     /// </summary>
     public class GameEvent_State_SpawnActor
     {
-        public string name;
+        public int id;
         public Vector3 pos;
         public System.Action<ActorManager> callBack;
     }
@@ -159,6 +159,7 @@ public class GameEvent
     {
         public ActorManager actor;
         public Emoji emoji;
+        public Vector2 center;
         public float distance;
     }
     /// <summary>

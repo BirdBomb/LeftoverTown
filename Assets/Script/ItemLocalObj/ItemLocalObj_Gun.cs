@@ -221,9 +221,8 @@ public class ItemLocalObj_Gun : ItemLocalObj
     /// <returns></returns>
     public virtual Vector3 GetRandomDir(float offset)
     {
-        UnityEngine.Random.InitState(itemData.D);
         //获得随机偏转角
-        float randomAngle = Mathf.Lerp(-offset * 0.5f, offset * 0.5f, UnityEngine.Random.Range(0f, 1f));
+        float randomAngle = Mathf.Lerp(-offset * 0.5f, offset * 0.5f, RandomManager.Range(itemData.D + itemData.V, 0, 1000) * 0.001f);
         // 将角度转换为Quaternion
         Quaternion randomRotation = Quaternion.Euler(0f, 0f, randomAngle);
         // 将旋转应用到原始向量上
@@ -326,8 +325,8 @@ public class ItemLocalObj_Gun : ItemLocalObj
     {
         GameObject muzzleFire101 = PoolManager.Instance.GetEffectObj("Effect/Effect_MuzzleFire");
         muzzleFire101.transform.SetParent(transform_Muzzle);
-        muzzleFire101.transform.localScale = new Vector3(1, 1 - (2 * new System.Random().Next(0, 2)), 1);
-        muzzleFire101.transform.localPosition = new Vector3(new System.Random().Next(-1, 1) * 0.1f, new System.Random().Next(-1, 1) * 0.1f, 1);
+        muzzleFire101.transform.localScale = new Vector3(1, 1 - (2 * UnityEngine.Random.Range(0, 2)), 1);
+        muzzleFire101.transform.localPosition = new Vector3(UnityEngine.Random.Range(-0.1f, 0.1f), UnityEngine.Random.Range(-0.1f, 0.1f), 0);
         muzzleFire101.transform.localRotation = Quaternion.identity;
 
         GameObject muzzleSmoke = PoolManager.Instance.GetEffectObj("Effect/Effect_MuzzleSmoke");

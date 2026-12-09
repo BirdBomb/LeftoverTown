@@ -129,7 +129,7 @@ public class Bullet_AcidBubble : BulletBase
     private void Boom(Vector2 pos)
     {
         GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_AcidBubbleBoom");
-        effect.transform.localScale = new Vector3(1 - (2 * new System.Random().Next(0, 2)), 1, 1);
+        effect.transform.localScale = new Vector3(1 - (2 * UnityEngine.Random.Range(0, 2)), 1, 1);
         effect.transform.position = pos;
         float_BulletSpeed = 0;
     }

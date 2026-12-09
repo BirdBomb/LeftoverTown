@@ -34,9 +34,7 @@ public class ItemConfigData
         /*铜矿*/new ItemConfig(){ Item_ID = 1013,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Mat,Item_Value = 12,Item_Rarity = ItemRarity.Green },
         /*铁矿*/new ItemConfig(){ Item_ID = 1014,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Mat,Item_Value = 152,Item_Rarity = ItemRarity.Green },
         /*金矿*/new ItemConfig(){ Item_ID = 1015,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Mat,Item_Value = 154,Item_Rarity = ItemRarity.Gold },
-        
-        /*太阳碎片*/new ItemConfig(){ Item_ID = 1016,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Mat,Item_Value = 154,Item_Rarity = ItemRarity.Gold },
-        
+                
         /*骨头*/new ItemConfig(){ Item_ID = 1021,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Mat,Item_Value = 5,Item_Rarity = ItemRarity.Gray },
         /*毛皮*/new ItemConfig(){ Item_ID = 1022,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Mat,Item_Value = 5,Item_Rarity = ItemRarity.Gray },
         /*粪便*/new ItemConfig(){ Item_ID = 1023,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Mat,Item_Value = 2,Item_Rarity = ItemRarity.Gray },
@@ -121,7 +119,6 @@ public class ItemConfigData
         /*面粉*/new ItemConfig(){ Item_ID = 3200,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Food,Item_Value = 8,Item_Rarity = ItemRarity.Gray },
         /*糖粉*/new ItemConfig(){ Item_ID = 3201,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Food,Item_Value = 4,Item_Rarity = ItemRarity.Gray },
         #endregion
-        /*腐烂食物*/new ItemConfig(){ Item_ID = 3999,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Food,Item_Value = 2,Item_Rarity = ItemRarity.Gray },
         #endregion
         #region//4000-4999食物
         #region//烤制
@@ -141,6 +138,7 @@ public class ItemConfigData
         /*抓肉*/new ItemConfig(){ Item_ID = 4103,Item_Size = ItemSize.Gro,Item_Max = 9,Item_Type = ItemType.Dishes,Item_Value = 38,Item_Rarity = ItemRarity.Blue },
         /*果渍肉*/new ItemConfig(){ Item_ID = 4104,Item_Size = ItemSize.Gro,Item_Max = 9,Item_Type = ItemType.Dishes,Item_Value = 42,Item_Rarity = ItemRarity.Blue },
         /*鲜辣鲫鱼汤*/new ItemConfig(){ Item_ID = 4105,Item_Size = ItemSize.Gro,Item_Max = 9,Item_Type = ItemType.Dishes,Item_Value = 36,Item_Rarity = ItemRarity.Blue },
+        /*面包*/new ItemConfig(){ Item_ID = 4106,Item_Size = ItemSize.Gro,Item_Max = 9,Item_Type = ItemType.Dishes,Item_Value = 36,Item_Rarity = ItemRarity.Green },
         #endregion
         #region//药剂
         /*干净水*/new ItemConfig(){ Item_ID = 4200,Item_Size = ItemSize.Gro,Item_Max = 9,Item_Type = ItemType.Food,Item_Value = 16,Item_Rarity = ItemRarity.Gray },
@@ -184,8 +182,6 @@ public class ItemConfigData
         /*矿灯头盔*/new ItemConfig(){ Item_ID = 5201,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Green },
         /*歹徒面罩*/new ItemConfig(){ Item_ID = 5202,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Gray },
         /*治安官帽*/new ItemConfig(){ Item_ID = 5203,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Green },
-        /*廉价耳机*/new ItemConfig(){ Item_ID = 5204,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Blue },
-        /*精品耳机*/new ItemConfig(){ Item_ID = 5205,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Purple },
         /*厨师帽*/new ItemConfig(){ Item_ID = 5206,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Green },
         /*皮革帽*/new ItemConfig(){ Item_ID = 5207,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Green },
         /*潜水面罩*/new ItemConfig(){ Item_ID = 5208,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Green },
@@ -214,14 +210,16 @@ public class ItemConfigData
         /*格背带衫*/new ItemConfig(){ Item_ID = 5708,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Clothes,Item_Value = 4,Item_Rarity = ItemRarity.Blue },
         #endregion
         #region//5800-5999饰品
+        ///*廉价耳机*/new ItemConfig(){ Item_ID = 5800,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Blue },
+        ///*精品耳机*/new ItemConfig(){ Item_ID = 5801,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Hat,Item_Value = 4,Item_Rarity = ItemRarity.Purple },
         #endregion
 
         #endregion
         #region//6000-6999消耗品
         /*生命水晶*/new ItemConfig(){ Item_ID = 6000,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Food,Item_Value = 500,Item_Rarity = ItemRarity.Gray },
-        /*薯果种子*/new ItemConfig(){ Item_ID = 6100,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Food,Item_Value = 2,Item_Rarity = ItemRarity.Gray },
-        /*辣椒种子*/new ItemConfig(){ Item_ID = 6101,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Food,Item_Value = 2,Item_Rarity = ItemRarity.Gray },
-        /*小麦种子*/new ItemConfig(){ Item_ID = 6102,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Food,Item_Value = 2,Item_Rarity = ItemRarity.Gray },
+        /*薯果种子*/new ItemConfig(){ Item_ID = 6100,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Seed,Item_Value = 2,Item_Rarity = ItemRarity.Gray },
+        /*辣椒种子*/new ItemConfig(){ Item_ID = 6101,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Seed,Item_Value = 2,Item_Rarity = ItemRarity.Gray },
+        /*小麦种子*/new ItemConfig(){ Item_ID = 6102,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Seed,Item_Value = 2,Item_Rarity = ItemRarity.Gray },
         /*土质手雷*/new ItemConfig(){ Item_ID = 6200,Item_Size = ItemSize.Gro,Item_Max = 99,Item_Type = ItemType.Bullet,Item_Value = 20,Item_Rarity = ItemRarity.Gray },
         #endregion
         #region//9000-9999其他
@@ -234,8 +232,15 @@ public class ItemConfigData
         /*铁制弹丸*/new ItemConfig(){ Item_ID = 9010,Item_Size = ItemSize.Gro,Item_Max = 999,Item_Type = ItemType.Bullet,Item_Value = 10,Item_Rarity = ItemRarity.Gray },
         /*穿墙弹丸*/new ItemConfig(){ Item_ID = 9011,Item_Size = ItemSize.Gro,Item_Max = 999,Item_Type = ItemType.Bullet,Item_Value = 10,Item_Rarity = ItemRarity.Purple },
         #endregion
+        #region//9100-9199杂物
+        /*劣质陶器*/new ItemConfig(){ Item_ID = 9100,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Container,Item_Value = 10,Item_Rarity = ItemRarity.Gray },
+        /*劣质木桶*/new ItemConfig(){ Item_ID = 9101,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Container,Item_Value = 10,Item_Rarity = ItemRarity.Gray },
+        /*菜篮子*/new ItemConfig(){ Item_ID = 9102,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Container,Item_Value = 10,Item_Rarity = ItemRarity.Gray },
+        /*拖把*/new ItemConfig(){ Item_ID = 9103,Item_Size = ItemSize.Sin,Item_Max = 1,Item_Type = ItemType.Other,Item_Value = 10,Item_Rarity = ItemRarity.Gray },
+        #endregion
         #region//9700-9799书籍
-        /*空白书本*/new ItemConfig(){ Item_ID = 9700,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Book,Item_Value = 10,Item_Rarity = ItemRarity.Blue },
+        /*空白书本*/
+        new ItemConfig(){ Item_ID = 9700,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Book,Item_Value = 10,Item_Rarity = ItemRarity.Blue },
         /*冒险故事集一*/new ItemConfig(){ Item_ID = 9701,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Book,Item_Value = 10,Item_Rarity = ItemRarity.Blue },
         /*冒险故事集二*/new ItemConfig(){ Item_ID = 9702,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Book,Item_Value = 10,Item_Rarity = ItemRarity.Blue },
         /*冒险故事集三*/new ItemConfig(){ Item_ID = 9703,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Book,Item_Value = 10,Item_Rarity = ItemRarity.Blue },
@@ -260,9 +265,9 @@ public class ItemConfigData
         /*货币(正常)*/new ItemConfig(){ Item_ID = 9900,Item_Size = ItemSize.Gro,Item_Max = 999,Item_Type = ItemType.Def,Item_Value = 10,Item_Rarity = ItemRarity.Purple },
         /*货币(肮脏)*/new ItemConfig(){ Item_ID = 9901,Item_Size = ItemSize.Gro,Item_Max = 999,Item_Type = ItemType.Def,Item_Value = 7,Item_Rarity = ItemRarity.Purple },
         /*货币(标记)*/new ItemConfig(){ Item_ID = 9902,Item_Size = ItemSize.Gro,Item_Max = 999,Item_Type = ItemType.Def,Item_Value = 0,Item_Rarity = ItemRarity.Purple },
-        /*回购合同*/new ItemConfig(){ Item_ID = 9910,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Def,Item_Value = 1000,Item_Rarity = ItemRarity.Gold },
+        /*回购合同*/new ItemConfig(){ Item_ID = 9910,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Def,Item_Value = 1000,Item_Rarity = ItemRarity.Red },
         /*天意彩票*/new ItemConfig(){ Item_ID = 9911,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Def,Item_Value = 20,Item_Rarity = ItemRarity.Gray },
-        /*雇佣合同*/new ItemConfig(){ Item_ID = 9912,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Def,Item_Value = 2000,Item_Rarity = ItemRarity.Gold },
+        /*雇佣合同*/new ItemConfig(){ Item_ID = 9912,Item_Size = ItemSize.Gro,Item_Max = 1,Item_Type = ItemType.Def,Item_Value = 2000,Item_Rarity = ItemRarity.Rainbow },
         #endregion
         #endregion
     };
@@ -350,6 +355,25 @@ public class ItemConfigData
         }
         return str;
     }
+    public static string ColourFreshness(float freshness, bool froezen, out Color color)
+    {
+        freshness = Mathf.Clamp01(freshness);
+        color = froezen ? new Color(0f, 0.5f, 1f, 1) : new Color(1 - freshness, freshness, 0, 1);
+        string hex = ColorUtility.ToHtmlStringRGB(color); // 转成 "RRGGBB"
+
+        string freshnesskey;
+        if (freshness <= 0) freshnesskey = "Freshness_Rotten";
+        else if (freshness < 0.3f) freshnesskey = "Freshness_Aging";
+        else if (freshness < 0.6f) freshnesskey = "Freshness_Good";
+        else freshnesskey = "Freshness_Fresh";
+        string freshnessLabel = LocalizationManager.Instance.GetLocalization("Item_String", freshnesskey);
+
+        string froezenkey;
+        if (froezen) froezenkey = "Froezen_On";
+        else froezenkey = "Froezen_Off";
+        string froezenLabel = LocalizationManager.Instance.GetLocalization("Item_String", froezenkey);
+        return $"<color=#{hex}>{freshnessLabel}-{froezenLabel}</color>";
+    }
 }
 [Serializable]
 public struct ItemConfig 
@@ -425,6 +449,14 @@ public enum ItemType
     /// 书籍
     /// </summary>
     Book,
+    /// <summary>
+    /// 种子
+    /// </summary>
+    Seed,
+    /// <summary>
+    /// 杂物
+    /// </summary>
+    Other,
 }
 public enum ItemSize
 {

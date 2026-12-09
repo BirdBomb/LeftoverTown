@@ -18,14 +18,14 @@ public class PlayerCoreNet : NetworkBehaviour
             if (Object.InputAuthority == _.playerRef)
             {
                 Debug.Log("玩家死亡,正在复活玩家" + _.playerRef.RawEncoded);
-                State_ReviveActor(_.reviveTime);
+                StartCoroutine(State_ReviveActorRoutine(2f, _.reviveTime));
             }
         }).AddTo(this);
         MessageBroker.Default.Receive<GameEvent.GameEvent_State_KillPlayer>().Subscribe(_ =>
         {
             if (Object.InputAuthority == _.playerRef)
             {
-                State_KillActor();
+                State_DestroyActor();
             }
         }).AddTo(this);
 
@@ -40,7 +40,7 @@ public class PlayerCoreNet : NetworkBehaviour
     }
     public override void Despawned(NetworkRunner runner, bool hasState)
     {
-        if (Object.HasStateAuthority) { State_DestroyActor(); }
+        if (Object.HasStateAuthority) { State_DespawnActor(); }
         base.Despawned(runner, hasState);
     }
 
@@ -48,21 +48,10 @@ public class PlayerCoreNet : NetworkBehaviour
     {
         yield return new WaitForSeconds(1);
         OnBindActorChange_Public();
-        if (Object.HasStateAuthority) { State_CreateActor(); }
+        if (Object.HasStateAuthority) { State_CreateActor(new Vector3(0.5f, 0.5f, 0)); }
     }
     #endregion
-    #region//角色创建与销毁
-    [SerializeField, Header("玩家预制体_网络公用")]
-    private NetworkPrefabRef networkPrefabRef_Public;
-    private void State_CreateActor()
-    {
-        Net_BindActorID_Public = Runner.Spawn(networkPrefabRef_Public, new Vector3(0.5f, 0.5f, 0), Quaternion.identity).Id;
-    }
-    private void State_DestroyActor()
-    {
-        playerCoreLocal.actorManager_Bind_Net?.actionManager.Despawn(); 
-    }
-
+    #region//角色绑定
     [Networked, HideInInspector, OnChangedRender(nameof(OnBindActorChange_Public))]
     public NetworkId Net_BindActorID_Public { get; set; } = new NetworkId();
     private void OnBindActorChange_Public()
@@ -72,11 +61,6 @@ public class PlayerCoreNet : NetworkBehaviour
             NetworkObject networkObject = Runner.FindObject(Net_BindActorID_Public);
             if (networkObject != null)
             {
-                if (playerCoreLocal.bool_Local)
-                {
-                    MessageBroker.Default.Publish(new UIEvent.UIEvent_CloseReviveCountdown() { });
-                    WorldLightManager.Instance.ChangeSaturability(0);
-                }
                 playerCoreLocal.AllClinet_BindActor_Net(networkObject.GetComponent<ActorManager>());
             }
             else
@@ -91,69 +75,85 @@ public class PlayerCoreNet : NetworkBehaviour
     }
 
     #endregion
-    #region//角色销毁
-    public void State_KillActor()
+    #region//角色创建
+    [SerializeField, Header("玩家预制体_网络公用")]
+    private NetworkPrefabRef networkPrefabRef_Public;
+    /// <summary>
+    /// 创建角色
+    /// </summary>
+    /// <param name="pos"></param>
+    private void State_CreateActor(Vector3 pos)
     {
-        RPC_State_KillActor();
-        State_ReviveActor(10);
-        if (playerCoreLocal.actorManager_Bind)
+        RPC_All_PlayCreateActorEffect(pos);
+        StartCoroutine(State_CreateActorRoutine(pos, 1f));
+    }
+    /// <summary>
+    /// 创建角色协程
+    /// </summary>
+    /// <param name="pos"></param>
+    /// <param name="wait"></param>
+    /// <returns></returns>
+    public IEnumerator State_CreateActorRoutine(Vector3 pos, float wait)
+    {
+        yield return new WaitForSeconds(wait);
+        Net_BindActorID_Public = Runner.Spawn(networkPrefabRef_Public, pos, Quaternion.identity).Id;
+    }
+    /// <summary>
+    /// 创建角色特效
+    /// </summary>
+    /// <param name="pos"></param>
+    [Rpc(sources: RpcSources.StateAuthority, targets: RpcTargets.All)]
+    public void RPC_All_PlayCreateActorEffect(Vector3 pos)
+    {
+        PoolManager.Instance.GetEffectObj("Effect/Effect_LightPillar").transform.position = pos + new Vector3(0, -0.2f, 0);
+        if (playerCoreLocal.bool_Local)
         {
-            playerCoreLocal.actorManager_Bind.actionManager.Despawn();
+            CameraManager.Instance.SetFocus(pos, 1f);
+            WorldLightManager.Instance.ChangeSaturability(0, 0.2f);
         }
     }
+    #endregion
+    #region//角色销毁
+    private void State_DespawnActor()
+    {
+        playerCoreLocal.actorManager_Bind?.actionManager.Despawn();
+    }
+    public void State_DestroyActor()
+    {
+        RPC_All_DestroyActor();
+        StartCoroutine(State_ReviveActorRoutine(2f, 10f));
+        State_DespawnActor();
+    }
+
     [Rpc(sources: RpcSources.StateAuthority, targets: RpcTargets.All)]
-    public void RPC_State_KillActor()
+    public void RPC_All_DestroyActor()
     {
         if (playerCoreLocal.bool_Local)
         {
             playerCoreLocal.Local_ResetActorData();
+            CameraManager.Instance.ZoomCamera(0.5f, 0.2f);
+            WorldLightManager.Instance.ChangeSaturability(-100, 1);
         }
     }
-
     #endregion
     #region//角色复活
-    public void State_ReviveActor(float time)
+    private IEnumerator State_ReviveActorRoutine(float delay, float time)
     {
-        RPC_State_PlayReviveCountdown(time);
-        StartCoroutine(State_ReviveActorLater(time));
-    }
-    private IEnumerator State_ReviveActorLater(float time)
-    {
+        yield return new WaitForSeconds(delay);
+        RPC_All_ReviveActor(time);
         yield return new WaitForSeconds(time);
-        State_CreateActor();
+        State_CreateActor(new Vector3(0.5f, 0.5f, 0));
     }
     /// <summary>
     /// 通知本地播放复活动画
     /// </summary>
     /// <param name="time"></param>
     [Rpc(sources: RpcSources.StateAuthority, targets: RpcTargets.All)]
-    public void RPC_State_PlayReviveCountdown(float time)
+    public void RPC_All_ReviveActor(float time)
     {
-        if (Object.HasInputAuthority)
+        if (playerCoreLocal.bool_Local)
         {
-            StartCoroutine(Local_PlayReviveCountdown(time));
-        }
-    }
-    /// <summary>
-    /// 本地播放复活动画
-    /// </summary>
-    /// <param name="time"></param>
-    /// <returns></returns>
-    private IEnumerator Local_PlayReviveCountdown(float time)
-    {
-        MessageBroker.Default.Publish(new UIEvent.UIEvent_OpenReviveCountdown() { time = time });
-        WorldLightManager.Instance.ChangeSaturability(-100);
-        yield return new WaitForSeconds(0.5f);
-        if (WorldActorManager.Instance.FindPlayer(out ActorManager player))
-        {
-            CameraManager.Instance.FollowTarget(player.transform);
-        }
-        else
-        {
-            if (WorldActorManager.Instance.FindActor(out ActorManager actor))
-            {
-                CameraManager.Instance.FollowTarget(actor.transform);
-            }
+            MessageBroker.Default.Publish(new UIEvent.UIEvent_OpenReviveCountdown() { time = time });
         }
     }
     #endregion
@@ -165,20 +165,21 @@ public class PlayerCoreNet : NetworkBehaviour
     [Networked, HideInInspector]
     public Vector2 Net_MouseLocation { get; set; }
     private Vector2 vector2_InputMoveDir;
+    private bool bool_InputShift;
 
     public override void FixedUpdateNetwork()
     {
         if (playerCoreLocal.actorManager_Bind && playerCoreLocal.actorManager_Bind.actorNetManager.Object)
         {
-            AllClient_PlayerInput(Runner.DeltaTime);
+            AllClient_PlayerInput(Runner.DeltaTime); 
         }
         base.FixedUpdateNetwork();
     }
     private void FixedUpdate()
     {
-        if(playerCoreLocal.actorManager_Bind && playerCoreLocal.actorManager_Bind.actorNetManager.Object)
+        if (playerCoreLocal.actorManager_Bind && playerCoreLocal.actorManager_Bind.actorNetManager.Object)
         {
-            JustLocal_PlayerInput(Time.fixedDeltaTime * 0.5f);
+            JustLocal_PlayerInput(Time.fixedDeltaTime);
         }
     }
     public override void Render()
@@ -199,20 +200,28 @@ public class PlayerCoreNet : NetworkBehaviour
         if (GetInput(out NetworkInputData netPlayerData))
         {
             vector2_InputMoveDir = Vector2.zero;
+            bool_InputShift = netPlayerData.PressShift;
             if (netPlayerData.PressD) vector2_InputMoveDir += new Vector2(1, 0);
             if (netPlayerData.PressA) vector2_InputMoveDir += new Vector2(-1, 0);
             if (netPlayerData.PressW) vector2_InputMoveDir += new Vector2(0, 1);
             if (netPlayerData.PressS) vector2_InputMoveDir += new Vector2(0, -1);
 
-            playerCoreLocal.actorManager_Bind.inputManager.State_InputMove(dt, vector2_InputMoveDir);
             Net_MouseRightPressTimer = netPlayerData.MouseRightPressTimer;
             Net_MouseLeftPressTimer = netPlayerData.MouseLeftPressTimer;
             Net_MouseLocation = netPlayerData.MouseLocation;
+            if (playerCoreLocal.actorManager_Bind.actorAuthority.isState)
+            {
+                playerCoreLocal.actorManager_Bind.inputManager.State_InputMove(dt, vector2_InputMoveDir, bool_InputShift);
+            }
+        }
+        else
+        {
+            
         }
     }
     private void JustLocal_PlayerInput(float dt)
     {
-        playerCoreLocal.actorManager_Bind.inputManager.Local_InputMove(dt, vector2_InputMoveDir);
+        playerCoreLocal.actorManager_Bind.inputManager.Local_InputMove(dt, vector2_InputMoveDir, bool_InputShift);
     }
     /// <summary>
     /// 玩家同步

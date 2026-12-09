@@ -53,7 +53,7 @@ public class ItemLocalObj_Punch : ItemLocalObj
         if (inputData.leftPressTimer >=  float_NextPunchTiming)
         {
             float_NextPunchTiming += config_AttackCD + 0.1f;
-            if (new System.Random().Next(0, 2) == 0)
+            if (UnityEngine.Random.Range(0, 2) == 0)
             {
                 actorManager.bodyController.SetAnimatorTrigger(BodyPart.Hand,"PunchRight");
                 actorManager.bodyController.SetAnimatorFloat(BodyPart.Hand, "PunchSpeed", config_AttackSpeed);

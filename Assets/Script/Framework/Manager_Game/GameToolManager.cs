@@ -80,7 +80,7 @@ public class GameToolManager : SingleTon<GameToolManager>, ISingleTon
     {
         for (int i = 0; i < itemDatas_List.Count; i++)
         {
-            if (itemDatas_List[i].Equals(itemData_Sub))
+            if (itemDatas_List[i].EqualsType(itemData_Sub))
             {
                 ItemData itemData = itemDatas_List[i];
                 short temp = itemData.C;

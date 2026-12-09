@@ -29,7 +29,7 @@ public class Buff2000 : BuffBase
     public override void Listen_Local_UpdateSecond(ActorManager actor)
     {
         temp += 10;
-        actor.actionManager.TakeDamage(temp, DamageState.RealDamage, null);
+        actor.actionManager.TakeDamage(temp, DamageState.RealDamage, Vector2.zero, null);
         base.Listen_Local_UpdateSecond(actor);
     }
 }

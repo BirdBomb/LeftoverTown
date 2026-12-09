@@ -98,6 +98,61 @@ public class Item_9011 : ItemBase_Consumables
     }
     #endregion
 }
+/// <summary>
+/// Ä¾ÖÆÏä×Ó
+/// </summary>
+public class Item_9100 : ItemBase_Materials
+{
+    private ItemLocalObj_Heavy itemLocalObj_Heavy;
+    public override void OnHand_Start(ActorManager owner, BodyController_Human body)
+    {
+        this.owner = owner;
+        itemLocalObj_Heavy = PoolManager.Instance.GetObject("ItemObj/ItemLocalObj_9100").GetComponent<ItemLocalObj_Heavy>();
+        itemLocalObj_Heavy.InitData(itemData);
+        itemLocalObj_Heavy.HoldingStart(owner, body);
+    }
+
+}
+/// <summary>
+/// Ä¾ÖÆ¼ç¿¸Í°
+/// </summary>
+public class Item_9101 : ItemBase_Materials
+{
+    private ItemLocalObj_Heavy itemLocalObj_Heavy;
+    public override void OnHand_Start(ActorManager owner, BodyController_Human body)
+    {
+        this.owner = owner;
+        itemLocalObj_Heavy = PoolManager.Instance.GetObject("ItemObj/ItemLocalObj_9101").GetComponent<ItemLocalObj_Heavy>();
+        itemLocalObj_Heavy.InitData(itemData);
+        itemLocalObj_Heavy.HoldingStart(owner, body);
+    }
+
+}
+public class Item_9102 : ItemBase_Materials
+{
+    private ItemLocalObj_Heavy itemLocalObj_Heavy;
+    public override void OnHand_Start(ActorManager owner, BodyController_Human body)
+    {
+        this.owner = owner;
+        itemLocalObj_Heavy = PoolManager.Instance.GetObject("ItemObj/ItemLocalObj_9102").GetComponent<ItemLocalObj_Heavy>();
+        itemLocalObj_Heavy.InitData(itemData);
+        itemLocalObj_Heavy.HoldingStart(owner, body);
+    }
+
+}
+public class Item_9103 : ItemBase_Materials
+{
+    private ItemLocalObj_Heavy itemLocalObj_Heavy;
+    public override void OnHand_Start(ActorManager owner, BodyController_Human body)
+    {
+        this.owner = owner;
+        itemLocalObj_Heavy = PoolManager.Instance.GetObject("ItemObj/ItemLocalObj_9103").GetComponent<ItemLocalObj_Heavy>();
+        itemLocalObj_Heavy.InitData(itemData);
+        itemLocalObj_Heavy.HoldingStart(owner, body);
+    }
+
+}
+
 public class Item_9900 : ItemBase_Materials
 {
 }
@@ -115,7 +170,7 @@ public class Item_9911 : ItemBase_Materials
     public override void StaticAction_InitData(short id, out ItemData data)
     {
         base.StaticAction_InitData(id, out data);
-        data.V = (short)new System.Random().Next(0, short.MaxValue);
+        data.V = (short)UnityEngine.Random.Range(0, short.MaxValue);
     }
     public override string GridCell_UpdateDesc(string desc)
     {

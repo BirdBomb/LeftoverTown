@@ -11,7 +11,7 @@ public class Effect_Blood : EffectBase
     public override void SetEffect(Vector3 dir)
     {
         transform.up = dir;
-        spriteRenderer_BloodLake.sprite = sprites_BloodLake[new System.Random().Next(0, sprites_BloodLake.Length)];
+        spriteRenderer_BloodLake.sprite = sprites_BloodLake[UnityEngine.Random.Range(0, sprites_BloodLake.Length)];
         spriteRenderer_BloodLake.color = new Color(1, 1, 1, 1);
         spriteRenderer_BloodLake.DOFade(0, life).SetEase(Ease.InQuint);
         base.SetEffect(dir);

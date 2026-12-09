@@ -7,7 +7,6 @@ using UnityEngine;
 
 public class WorldActorManager : SingleTon<WorldActorManager>, ISingleTon
 {
-    private System.Random random = new System.Random();
     public void Init()
     {
         MessageBroker.Default.Receive<GameEvent.GameEvent_Local_BindLocalPlayer>().Subscribe(_ =>
@@ -59,7 +58,7 @@ public class WorldActorManager : SingleTon<WorldActorManager>, ISingleTon
     {
         if (list_ActorManagers.Count > 0)
         {
-            actor = list_ActorManagers[random.Next(0, list_ActorManagers.Count)];
+            actor = list_ActorManagers[UnityEngine.Random.Range(0, list_ActorManagers.Count)];
             return true;
         }
         else
@@ -78,12 +77,12 @@ public class WorldActorManager : SingleTon<WorldActorManager>, ISingleTon
 }
 public class ActorSpawnQuest
 {
-    public string path;
+    public int id;
     public Vector3 pos;
     public Action<ActorManager> callBack;
 
-    public ActorSpawnQuest(string str,Vector3 v3,Action<ActorManager> action)
+    public ActorSpawnQuest(int id,Vector3 v3,Action<ActorManager> action)
     {
-        path = str; pos = v3; callBack = action;
+        this.id = id; pos = v3; callBack = action;
     }
 }

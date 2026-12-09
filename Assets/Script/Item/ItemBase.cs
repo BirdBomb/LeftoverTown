@@ -69,8 +69,7 @@ public class ItemBase
     /// <returns></returns>
     public virtual void CalculateQuality()
     {
-        UnityEngine.Random.InitState(itemData.V);
-        int seed = UnityEngine.Random.Range(0, 10000);
+        int seed = RandomManager.Range(itemData.V, 0, 10000);
         itemQuality = seed switch
         {
             < 7000 => ItemQuality.Gray,
@@ -95,7 +94,7 @@ public class ItemBase
 
         stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
         string stringInfo = $"{stringName}\n{stringDesc}";
-        gridCell.DrawCell($"Item_{itemData.I}", $"ItemBG_{(int)itemConfig.Item_Rarity}", itemData.C.ToString());
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, info: itemData.C.ToString());
         gridCell.SetCell(stringInfo);
     }
     /// <summary>
@@ -490,30 +489,17 @@ public class ItemBase_Food : ItemBase
         string stringName = parts.Length > 0 ? parts[0] : "Error";
         string stringDesc = GridCell_UpdateDesc(parts.Length > 1 ? parts[1] : "Error");
 
-        string stringInfo;
         stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
-        if (itemData.D <= 0)
-        {
-            string stringRotten = LocalizationManager.Instance.GetLocalization("Item_String", "Rotten");
-            stringInfo = $"{stringName}({stringRotten})\n{stringDesc}";
-        }
-        else
-        {
-            stringInfo = $"{stringName}\n{stringDesc}";
-        }
-        gridCell.DrawCell($"Item_{itemData.I}", $"ItemBG_{(int)itemConfig.Item_Rarity}", itemData.C.ToString());
-        gridCell.SetCell(stringInfo);
-        gridCell.SetSliderVal(itemData.D / 100f);
-        bool isFrozen = itemData.V == 0;
-        gridCell.FreezeCell(isFrozen);
-        if (isFrozen) gridCell.SetSliderColor(new Color(0.5f, 1, 0, 1));
-        else
-        {
-            float t = itemData.D / 100f;
-            gridCell.SetSliderColor(new Color(1 - t, t, 0, 1));
-        }
-    }
 
+        // 按新鲜度数值映射词条
+        float freshness = itemData.D / 100f;
+        bool isFrozen = itemData.V == 0;
+        string stringInfo = $"{stringName}({ItemConfigData.ColourFreshness(freshness, isFrozen, out Color color)})\n{stringDesc}";
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, info: itemData.C.ToString());
+        gridCell.SetCell(stringInfo);
+        gridCell.FreezeCell(isFrozen);
+        gridCell.SetFreshnessColor(color, freshness);
+    }
     #endregion
     #region//持有
     protected ItemLocalObj_Food itemLocalObj_Food;
@@ -524,6 +510,11 @@ public class ItemBase_Food : ItemBase
         itemLocalObj_Food.InitData(itemData);
         itemLocalObj_Food.HoldingStart(owner, body);
         itemLocalObj_Food.BindFoodAction(OnHand_EatAction);
+        InitFoodSetting(itemLocalObj_Food);
+    }
+    public virtual void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        
     }
     public override bool OnHand_UpdateLeftPress(float pressTimer, bool state, bool input, bool player)
     {
@@ -624,8 +615,8 @@ public class ItemBase_Weapon : ItemBase
     public override void StaticAction_InitData(short id,out ItemData initData)
     {
         initData = new ItemData(id);
-        initData.V = (short)new System.Random().Next(0, short.MaxValue);
-        initData.D = (sbyte)new System.Random().Next(80, 101);
+        initData.V = (short)UnityEngine.Random.Range(0, short.MaxValue);
+        initData.D = (sbyte)UnityEngine.Random.Range(80, 101);
     }
     public override void GridCell_Draw(UI_GridCell gridCell)
     {
@@ -635,7 +626,7 @@ public class ItemBase_Weapon : ItemBase
         string stringQuality = LocalizationManager.Instance.GetLocalization("Item_String", "_ItemQuality_" + (int)itemQuality);
         stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
         stringQuality = ItemConfigData.Colour(stringQuality, itemQuality);
-        gridCell.DrawCell($"Item_{itemData.I}", $"ItemBG_{(int)itemConfig.Item_Rarity}", $"{itemData.D}%");
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, qualityLevel: (int)itemQuality, info: $"{itemData.D}%");
         gridCell.SetCell($"{stringName}({stringQuality})\n{stringDesc}");
     }
     public override void OnHand_Start(ActorManager owner, BodyController_Human body)
@@ -661,8 +652,8 @@ public class ItemBase_Tool : ItemBase
     public override void StaticAction_InitData(short id, out ItemData initData)
     {
         initData = new ItemData(id);
-        initData.V = (short)new System.Random().Next(0, short.MaxValue);
-        initData.D = (sbyte)new System.Random().Next(80, 101);
+        initData.V = (short)UnityEngine.Random.Range(0, short.MaxValue);
+        initData.D = (sbyte)UnityEngine.Random.Range(80, 101);
     }
     public override void GridCell_Draw(UI_GridCell gridCell)
     {
@@ -672,7 +663,8 @@ public class ItemBase_Tool : ItemBase
         string stringQuality = LocalizationManager.Instance.GetLocalization("Item_String", "_ItemQuality_" + (int)itemQuality);
         stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
         stringQuality = ItemConfigData.Colour(stringQuality, itemQuality);
-        gridCell.DrawCell($"Item_{itemData.I}", $"ItemBG_{(int)itemConfig.Item_Rarity}", $"{itemData.D}%");
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, qualityLevel: (int)itemQuality, info: $"{itemData.D}%");
+
         gridCell.SetCell($"{stringName}({stringQuality})\n{stringDesc}");
     }
     public override void OnHand_Start(ActorManager owner, BodyController_Human body)
@@ -698,8 +690,8 @@ public class ItemBase_Gun : ItemBase
     public override void StaticAction_InitData(short id, out ItemData initData)
     {
         initData = new ItemData(id);
-        initData.V = (short)new System.Random().Next(short.MinValue, short.MaxValue);
-        initData.D = (sbyte)new System.Random().Next(sbyte.MinValue, sbyte.MaxValue);
+        initData.V = (short)UnityEngine.Random.Range(short.MinValue, short.MaxValue);
+        initData.D = (sbyte)UnityEngine.Random.Range(sbyte.MinValue, sbyte.MaxValue);
     }
     public override void GridCell_Draw(UI_GridCell gridCell)
     {
@@ -710,7 +702,7 @@ public class ItemBase_Gun : ItemBase
         stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
         stringQuality = ItemConfigData.Colour(stringQuality, itemQuality);
 
-        gridCell.DrawCell($"Item_{itemData.I}", $"ItemBG_{(int)itemConfig.Item_Rarity}", "");
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, qualityLevel: (int)itemQuality);
         gridCell.SetCell($"{stringName}({stringQuality})\n{stringDesc}");
     }
     public override void OnHand_Start(ActorManager owner, BodyController_Human body)
@@ -756,7 +748,7 @@ public class ItemBase_Clothes : ItemBase
     public override void StaticAction_InitData(short id, out ItemData initData)
     {
         initData = new ItemData(id);
-        initData.V = (short)new System.Random().Next(0, short.MaxValue);
+        initData.V = (short)UnityEngine.Random.Range(0, short.MaxValue);
     }
     public override void GridCell_Draw(UI_GridCell gridCell)
     {
@@ -766,7 +758,7 @@ public class ItemBase_Clothes : ItemBase
         string stringQuality = LocalizationManager.Instance.GetLocalization("Item_String", "_ItemQuality_" + (int)itemQuality);
         stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
         stringQuality = ItemConfigData.Colour(stringQuality, itemQuality);
-        gridCell.DrawCell($"Item_{itemData.I}", $"ItemBG_{(int)itemConfig.Item_Rarity}", itemData.C.ToString());
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, qualityLevel: (int)itemQuality);
         gridCell.SetCell($"{stringName}({stringQuality})\n{stringDesc}");
     }
     public override void InBag_Use()
@@ -780,8 +772,12 @@ public class ItemBase_Clothes : ItemBase
     {
         this.owner = owner;
         GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_Clothes");
-        body.AddItemOnBody(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);  
-        if (itemLocalObj.TryGetComponent(out ItemLocalObj localObj)) localObj.InitData(itemData);
+        body.AddItemOnBody(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
+        if (itemLocalObj.TryGetComponent(out ItemLocalObj localObj))
+        {
+            localObj.InitData(itemData);
+            localObj.WornAsClothes(owner, body);
+        }
     }
 }
 /// <summary>
@@ -792,7 +788,7 @@ public class ItemBase_Hat : ItemBase
     public override void StaticAction_InitData(short id, out ItemData initData)
     {
         initData = new ItemData(id);
-        initData.V = (short)new System.Random().Next(0, short.MaxValue);
+        initData.V = (short)UnityEngine.Random.Range(0, short.MaxValue);
     }
     public override void GridCell_Draw(UI_GridCell gridCell)
     {
@@ -802,7 +798,8 @@ public class ItemBase_Hat : ItemBase
         string stringQuality = LocalizationManager.Instance.GetLocalization("Item_String", "_ItemQuality_" + (int)itemQuality);
         stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
         stringQuality = ItemConfigData.Colour(stringQuality, itemQuality);
-        gridCell.DrawCell($"Item_{itemData.I}", $"ItemBG_{(int)itemConfig.Item_Rarity}", itemData.C.ToString());
+        //gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, info: itemData.C.ToString());
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, qualityLevel: (int)itemQuality);
         gridCell.SetCell($"{stringName}({stringQuality})\n{stringDesc}");
     }
     public override void InBag_Use()
@@ -817,7 +814,51 @@ public class ItemBase_Hat : ItemBase
         this.owner = owner;
         GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_Hat");
         body.AddItemOnHead(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
-        if (itemLocalObj.TryGetComponent(out ItemLocalObj localObj)) localObj.InitData(itemData);
+        if (itemLocalObj.TryGetComponent(out ItemLocalObj localObj))
+        {
+            localObj.InitData(itemData);
+            localObj.WornAsHat(owner, body);
+        }
+    }
+}
+/// <summary>
+/// 基本面具
+/// </summary>
+public class ItemBase_Mask : ItemBase
+{
+    public override void StaticAction_InitData(short id, out ItemData initData)
+    {
+        initData = new ItemData(id);
+        initData.V = (short)UnityEngine.Random.Range(0, short.MaxValue);
+    }
+    public override void GridCell_Draw(UI_GridCell gridCell)
+    {
+        string[] parts = LocalizationManager.Instance.GetLocalization("Item_String", $"Item_{itemConfig.Item_ID}").Split('_');
+        string stringName = parts.Length > 0 ? parts[0] : "Error";
+        string stringDesc = GridCell_UpdateDesc(parts.Length > 1 ? parts[1] : "Error");
+        string stringQuality = LocalizationManager.Instance.GetLocalization("Item_String", "_ItemQuality_" + (int)itemQuality);
+        stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
+        stringQuality = ItemConfigData.Colour(stringQuality, itemQuality);
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity, info: itemData.C.ToString());
+        gridCell.SetCell($"{stringName}({stringQuality})\n{stringDesc}");
+    }
+    public override void InBag_Use()
+    {
+        MessageBroker.Default.Publish(new PlayerEvent.PlayerEvent_Local_ItemHead_Switch()
+        {
+            index = itemPath.itemIndex
+        });
+    }
+    public override void OnHead_Start(ActorManager owner, BodyController_Human body)
+    {
+        this.owner = owner;
+        GameObject itemLocalObj = PoolManager.Instance.GetObject($"ItemObj/ItemLocalObj_Mask");
+        body.AddItemOnHead(itemLocalObj, Vector3.zero, Quaternion.identity, Vector3.one);
+        if (itemLocalObj.TryGetComponent(out ItemLocalObj localObj))
+        {
+            localObj.InitData(itemData);
+            localObj.WornAsMask(owner, body);
+        }
     }
 }
 /// <summary>
@@ -869,6 +910,18 @@ public struct ItemData : INetworkStruct, IEquatable<ItemData>
     /// signTime
     /// </summary>
     public short S;
+    public bool EqualsType(ItemData other)
+    {
+        if (I == other.I &&
+            V == other.V)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
     public bool Equals(ItemData other)
     {
         if (I == other.I && 
@@ -882,7 +935,7 @@ public struct ItemData : INetworkStruct, IEquatable<ItemData>
             return false;
         }
     }
-    public bool FullyEqual(ItemData other)
+    public bool EqualsFully(ItemData other)
     {
         if (I == other.I && V == other.V && C == other.C && D == other.D && S == other.S)
         {

@@ -751,7 +751,7 @@ public class Item_2030 : ItemBase
     public override void StaticAction_InitData(short id, out ItemData data)
     {
         base.StaticAction_InitData(id, out data);
-        data.V = (short)new System.Random().Next(short.MinValue, short.MaxValue);
+        data.V = (short)UnityEngine.Random.Range(short.MinValue, short.MaxValue);
     }
     #endregion
     #region//»ù´¡ÊýÖµ
@@ -819,7 +819,7 @@ public class Item_2030 : ItemBase
         string stringQuality = LocalizationManager.Instance.GetLocalization("Item_String", "_ItemQuality_" + (int)itemQuality);
         stringName = ItemConfigData.Colour(stringName, itemConfig.Item_Rarity);
         stringQuality = ItemConfigData.Colour(stringQuality, itemQuality);
-        gridCell.DrawCell($"Item_{itemData.I}", $"ItemBG_{(int)itemConfig.Item_Rarity}", itemData.C.ToString());
+        gridCell.DrawCell(id: itemData.I, rarityLevel: (int)itemConfig.Item_Rarity,qualityLevel: (int)itemQuality, info: itemData.C.ToString());
         gridCell.SetCell($"{stringName}({stringQuality})\n{stringDesc}");
     }
     #endregion
@@ -3797,10 +3797,19 @@ public class Item_2900 : ItemBase_Tool
         itemLocalObj_Lasso?.ReleaseLeftMouse();
         base.OnHand_ReleaseLeftPress(state, input, player);
     }
-    public override void OnHand_UpdateTime(int second)
+    public override bool OnHand_UpdateRightPress(float pressTimer, bool state, bool input, bool player)
     {
-        itemLocalObj_Lasso?.UpdateTime(second);
-        base.OnHand_UpdateTime(second);
+        return itemLocalObj_Lasso.PressRightMouse(pressTimer, owner.actorAuthority);
+    }
+    public override void OnHand_ReleaseRightPress(bool state, bool input, bool player)
+    {
+        itemLocalObj_Lasso?.ReleaseRightMouse();
+        base.OnHand_ReleaseRightPress(state, input, player);
+    }
+    public override void OnHand_UpdateMousePos(Vector3 mouse)
+    {
+        itemLocalObj_Lasso?.UpdateMousePos(mouse);
+        base.OnHand_UpdateMousePos(mouse);
     }
     public override void UpdateDataFromLocal(ItemData data)
     {

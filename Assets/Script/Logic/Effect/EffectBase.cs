@@ -18,7 +18,7 @@ public class EffectBase : MonoBehaviour
     }
     public virtual void OnEnable()
     {
-        Invoke("Hide", life);
+        if (life > 0) Invoke("Hide", life);
     }
     public virtual void OnDisable()
     {

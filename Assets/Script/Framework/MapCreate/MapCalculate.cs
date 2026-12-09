@@ -16,10 +16,8 @@ public partial class MapCreate
     /// <returns></returns>
     public Vector2 GetRandomOffset()
     {
-        UnityEngine.Random.InitState(seed_Offset + GetAccIndex());
-        float x = UnityEngine.Random.Range(0f, 0.5f);
-        UnityEngine.Random.InitState(seed_Offset + GetAccIndex());
-        float y = UnityEngine.Random.Range(0f, 0.5f);
+        float x = RandomManager.Range(seed_Offset + GetAccIndex(), 0, 500) * 0.001f;
+        float y = RandomManager.Range(seed_Offset + GetAccIndex(), 0, 500) * 0.001f;
         return new Vector2(x, y);
     }
     public int GetAccIndex()
@@ -29,16 +27,13 @@ public partial class MapCreate
     }
     public Vector2 GetRandomOffset(int offset)
     {
-        UnityEngine.Random.InitState(seed_Offset + offset * offset);
-        float x = UnityEngine.Random.Range(0f, 0.5f);
-        UnityEngine.Random.InitState(seed_Offset - offset * offset);
-        float y = UnityEngine.Random.Range(0f, 0.5f);
+        float x = RandomManager.Range(seed_Offset + offset * offset, 0, 500) * 0.001f;
+        float y = RandomManager.Range(seed_Offset - offset * offset, 0, 500) * 0.001f;
         return new Vector2(x, y);
     }
     public float GetRandomRange(int offset)
     {
-        UnityEngine.Random.InitState(seed_Offset + offset * offset);
-        return UnityEngine.Random.Range(0, 1);
+        return RandomManager.Range(seed_Offset + offset * offset, 0, 1000) * 0.001f;
     }
     /// <summary>
     /// 计算最优的批次大小

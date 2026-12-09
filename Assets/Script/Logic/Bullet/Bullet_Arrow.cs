@@ -128,7 +128,6 @@ public class Bullet_Arrow : BulletBase
     private void Boom(Vector2 pos)
     {
         GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_WoodBoom");
-        effect.transform.localScale = new Vector3(1 - (2 * new System.Random().Next(0, 2)), 1, 1);
         effect.transform.position = pos;
         if (float_BulletSpeed > 0)
         {
@@ -147,7 +146,7 @@ public class Bullet_Arrow : BulletBase
     {
         if (actorAuthority_Owner.isState)
         {
-            if (new System.Random().Next(0, 1001) <= int_ArrowRecoveryProbability)
+            if (UnityEngine.Random.Range(0, 1001) <= int_ArrowRecoveryProbability)
             {
                 Type type = Type.GetType("Item_" + int_ArrowID.ToString());
                 ((ItemBase)Activator.CreateInstance(type)).StaticAction_InitData(int_ArrowID, out ItemData initData);

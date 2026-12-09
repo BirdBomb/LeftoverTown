@@ -202,44 +202,6 @@ public class ConsoleInputSystem : IConsoleInputSystem
     }
     public void ExecuteInput()
     {
-        //string input = this.GetModel<IConsoleDataModle>().InputStr;
-        //string[] strs = input.Split('.');
-        //if (strs.Length >= 2)
-        //{
-        //    if (strs[0] == "giveitem")
-        //    {
-        //        int id = 1;
-        //        int val = 0;
-        //        int count = 1;
-        //        int seed = System.DateTime.Now.Second;
-        //        UnityEngine.Random.InitState(seed);
-        //        string[] itemStrs = strs[1].Split('_');
-        //        if (itemStrs.Length >= 3)
-        //        {
-        //            id = int.Parse(itemStrs[0]);
-        //            val = int.Parse(itemStrs[1]);
-        //            count = int.Parse(itemStrs[2]);
-        //        }
-        //        else
-        //        {
-        //            id = int.Parse(itemStrs[0]);
-        //        }
-        //        Type type = Type.GetType("Item_" + id.ToString());
-        //        ItemData itemData = ((ItemBase)Activator.CreateInstance(type)).GetRandomInitData(id, count, val, MapManager.Instance.mapSeed + (int)(System.DateTime.Now.Ticks * 1000));
-        //        MessageBroker.Default.Publish(new PlayerEvent.PlayerEvent_Local_TryDropItem()
-        //        {
-        //            item = itemData
-        //        });
-        //    }
-        //    else if (strs[0] == "spawn")
-        //    {
-        //        MessageBroker.Default.Publish(new PlayerEvent.PlayerEvent_Local_TrySpawnActor()
-        //        {
-        //            name = "Actor/" + strs[1]
-        //        }); ;
-        //    }
-        //}
-        //Debug.Log(" ‰»ÎøÚΩ· ¯±‡º≠£∫" + input);
     }
 }
 public interface IConsoleInputSystem:ISystem
@@ -465,11 +427,11 @@ public class ConsoleFloorListSystem : IConsoleFloorListSystem
                 {
                     if (groundTargetConfigs.Count > i)
                     {
-                        iconList[i].sprite = Resources.Load<SpriteAtlas>("Atlas/GroundIcon").GetSprite(groundTargetConfigs[i].Ground_ID.ToString());
+                        iconList[i - startIndex].sprite = Resources.Load<SpriteAtlas>("Atlas/GroundIcon").GetSprite(groundTargetConfigs[i].Ground_ID.ToString());
                     }
                     else
                     {
-                        iconList[i].sprite = null;
+                        iconList[i - startIndex].sprite = null;
                     }
                 }
             }
@@ -479,6 +441,8 @@ public class ConsoleFloorListSystem : IConsoleFloorListSystem
                 Debug.Log("πÈ¡„");
             }
         }
+
+
 
     }
 }

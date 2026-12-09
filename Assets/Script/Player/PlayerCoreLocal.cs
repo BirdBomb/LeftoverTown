@@ -306,7 +306,7 @@ public class PlayerCoreLocal : MonoBehaviour
             {
                 MessageBroker.Default.Publish(new GameEvent.GameEvent_Local_SpawnActor()
                 {
-                    name = _.name,
+                    id = _.id,
                     pos = actorManager_Bind.transform.position
                 });
             }
@@ -315,7 +315,7 @@ public class PlayerCoreLocal : MonoBehaviour
         {
             if (bool_Local)
             {
-                actorManager_Bind.actionManager.AllClient_SendEmoji((short)_.emoji, 1, false, 10);
+                actorManager_Bind.actionManager.AllClient_SendEmoji((short)_.emoji, 1, false, actorManager_Bind.transform.position, 10);
             }
         }).AddTo(this);
         MessageBroker.Default.Receive<PlayerEvent.PlayerEvent_Local_SendText>().Subscribe(_ =>
@@ -384,8 +384,7 @@ public class PlayerCoreLocal : MonoBehaviour
     }
     public void Local_BindActor()
     {
-
-        CameraManager.Instance.FollowTarget(actorManager_Bind.transform);
+        CameraManager.Instance.SetFocus(actorManager_Bind.transform);
         MessageBroker.Default.Publish(new GameEvent.GameEvent_Local_BindLocalPlayer()
         {
             playerCore = this
@@ -499,7 +498,7 @@ public class PlayerCoreLocal : MonoBehaviour
             {
                 skillPoint -= SkillConfigData.GetStatusConfig(playerSkillList[i]).Skill_Cost;
             }
-            actorManager_Bind.actorNetManager.Local_AddBuff(skill, 0, Vector3Int.zero);
+            actorManager_Bind.buffManager.Local_AddBuff(new BuffData(skill, 0, Vector3Int.zero));
             MessageBroker.Default.Publish(new UIEvent.UIEvent_UpdateSkill()
             {
                 Skills = new List<short>(playerSkillList),
@@ -608,7 +607,7 @@ public class PlayerCoreLocal : MonoBehaviour
         }
         if (success)
         {
-            QuestConfig quest = random[new System.Random().Next(0, random.Count)];
+            QuestConfig quest = random[UnityEngine.Random.Range(0, random.Count)];
             MessageBroker.Default.Publish(new UIEvent.UIEvent_UpdateQuest()
             {
                 Quest = quest
@@ -647,7 +646,7 @@ public class PlayerCoreLocal : MonoBehaviour
             Local_UpdateQuestList(playerData_Local.Quest_List);
             Local_UpdateQuestLevel(playerData_Local.Quest_Level);
             Local_SetSkillList(playerData_Local.Skills_List);
-            actorManager_Bind.actorNetManager.Local_SetBuffList(playerData_Local.Buff_List);
+            actorManager_Bind.buffManager.Local_InitBuffs(playerData_Local.Buff_List);
             //Debug.Log("--初始化玩家手部");
             actorManager_Bind.actorNetManager.Local_ItemHand_Add(playerData_Local.HandItem);
             //Debug.Log("--初始化玩家头部");
@@ -660,8 +659,8 @@ public class PlayerCoreLocal : MonoBehaviour
             actorManager_Bind.actorNetManager.Local_ItemConsumables_Add(playerData_Local.ItemConsumables);
             //Debug.Log("--初始化玩家数据");
             actorManager_Bind.actorNetManager.RPC_LocalInput_InitPlayerCommonData(Local_CreatePlayerNetData(playerData_Local), playerData_Local.Name);
-            Debug.Log("--初始化玩家位置");
-            actorManager_Bind.actorNetManager.RPC_Local_SetNetworkTransform(Vector3Int.zero);
+            //Debug.Log("--初始化玩家位置");
+            //actorManager_Bind.actorNetManager.RPC_Local_SetNetworkTransform(Vector3Int.zero);
             Local_UpdateMapInView(Vector3Int.zero);
         }
         else
@@ -701,7 +700,7 @@ public class PlayerCoreLocal : MonoBehaviour
         playerData_Local.Hair_ID = actorManager_Bind.actorNetManager.Local_HairID;
         playerData_Local.Hair_Color = actorManager_Bind.actorNetManager.Local_HairColor;
         playerData_Local.Eye_ID = actorManager_Bind.actorNetManager.Local_EyeID;
-        playerData_Local.Buff_List = actorManager_Bind.actorNetManager.Local_GetBuffList();
+        actorManager_Bind.buffManager.Local_GetBuffList(out playerData_Local.Buff_List);
         GameDataManager.Instance.SavePlayer(playerData_Local);
     }
     /// <summary>

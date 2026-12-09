@@ -39,12 +39,13 @@ public class ItemLocalObj_Hoe : ItemLocalObj
     {
         
     }
-    private void OnDisable()
+    public override void OnDisable()
     {
         if (actorManager.actorAuthority.isPlayer && actorManager.actorAuthority.isLocal)
         {
             MapPreviewManager.Instance.Local_HideSingal();
         }
+        base.OnDisable();
     }
     private void FixedUpdate()
     {

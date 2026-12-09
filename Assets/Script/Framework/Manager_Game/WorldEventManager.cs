@@ -6,7 +6,6 @@ using UnityEngine;
 
 public class WorldEventManager : SingleTon<WorldEventManager>, ISingleTon
 {
-    private System.Random random = new System.Random();
     private List<Vector3Int> cachedPositions = new List<Vector3Int>();
     public void Init()
     {
@@ -54,7 +53,7 @@ public class WorldEventManager : SingleTon<WorldEventManager>, ISingleTon
     }
     public void StartEvening() 
     {
-        Event_ZombieComing();
+        //Event_ZombieComing();
     }
     public void InEvening()
     {
@@ -74,15 +73,15 @@ public class WorldEventManager : SingleTon<WorldEventManager>, ISingleTon
             // 尝试在玩家周围找位置生成僵尸
             if (FindSpawnPositionAround(actor.pathManager.vector3Int_CurPos, 13, 15, out Vector3Int spawnPos))
             {
-                SpawnActor("Actor/Zombie_Runner", spawnPos, actor.pathManager.vector3Int_CurPos);
+                SpawnActor(400, spawnPos, actor.pathManager.vector3Int_CurPos);
             }
         }
     }
-    private void SpawnActor(string ActorName,Vector3Int spawnPos, Vector3Int targetPos)
+    private void SpawnActor(int id,Vector3Int spawnPos, Vector3Int targetPos)
     {
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = ActorName,
+            id = id,
             pos = spawnPos,
             callBack = (actor) =>
             {
@@ -217,7 +216,7 @@ public class WorldEventManager : SingleTon<WorldEventManager>, ISingleTon
         while (n > 1)
         {
             n--;
-            int k = random.Next(n + 1);
+            int k = UnityEngine.Random.Range(0, n + 1);
             (list[k], list[n]) = (list[n], list[k]);
         }
     }

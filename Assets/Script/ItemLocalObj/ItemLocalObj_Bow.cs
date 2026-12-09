@@ -289,9 +289,8 @@ public class ItemLocalObj_Bow : ItemLocalObj
     }
     private Vector3 GetRandomDir(float offset)
     {
-        UnityEngine.Random.InitState(itemData.V);
         //获得随机偏转角
-        float randomAngle = Mathf.Lerp(-offset * 0.5f, offset * 0.5f, UnityEngine.Random.Range(0f, 1f));
+        float randomAngle = Mathf.Lerp(-offset * 0.5f, offset * 0.5f, RandomManager.Range((short)(itemData.V + itemData.D), 0, 100) * 0.01f);
         // 将角度转换为Quaternion
         Quaternion randomRotation = Quaternion.Euler(0f, 0f, randomAngle);
         // 将旋转应用到原始向量上

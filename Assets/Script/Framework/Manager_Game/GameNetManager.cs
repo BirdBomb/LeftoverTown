@@ -15,7 +15,7 @@ public class GameNetManager : NetworkBehaviour
     {
         MessageBroker.Default.Receive<GameEvent.GameEvent_Local_SpawnActor>().Subscribe(_ =>
         {
-            RPC_Local_SpawnActor(_.name, _.pos);
+            RPC_Local_SpawnActor(_.id, _.pos);
         }).AddTo(this);
         MessageBroker.Default.Receive<GameEvent.GameEvent_Local_SpawnItem>().Subscribe(_ =>
         {
@@ -23,7 +23,7 @@ public class GameNetManager : NetworkBehaviour
         }).AddTo(this);
         MessageBroker.Default.Receive<GameEvent.GameEvent_State_SpawnActor>().Subscribe(_ =>
         {
-            ForState_AddActorSpawnQuest(_.name, _.pos, _.callBack);
+            ForState_AddActorSpawnQuest(_.id, _.pos, _.callBack);
         }).AddTo(this);
         MessageBroker.Default.Receive<GameEvent.GameEvent_State_SpawnItem>().Subscribe(_ =>
         {
@@ -101,13 +101,19 @@ public class GameNetManager : NetworkBehaviour
     /// <param name="name"></param>
     /// <param name="postion"></param>
     [Rpc(sources: RpcSources.All, targets: RpcTargets.StateAuthority)]
-    public void RPC_Local_SpawnActor(string name, Vector3 postion)
+    public void RPC_Local_SpawnActor(int id, Vector3 postion)
     {
-        ForState_AddActorSpawnQuest(name, postion, null);
+        Vector3Int pos = MapManager.Instance.grid_Ground.LocalToCell(postion);
+        ForState_AddActorSpawnQuest(id, postion, (actor) =>
+        {
+            actor.brainManager.ForState_SetHomePos(pos);
+            actor.brainManager.ForState_SetWorkPos(pos);
+            actor.brainManager.ForState_SetActivityPos(pos);
+        });
     }
     private Queue<ActorSpawnQuest> queue_ActorSpawnQuests = new Queue<ActorSpawnQuest>();
-    private Dictionary<string, GameObject> prefabCache = new Dictionary<string, GameObject>();
-    private Dictionary<string, bool> prefabLoading = new Dictionary<string, bool>(); // 防止重复加载
+    private Dictionary<int, GameObject> prefabCache = new Dictionary<int, GameObject>();
+    private Dictionary<int, bool> prefabLoading = new Dictionary<int, bool>(); // 防止重复加载
     private const float FLOAT_SPAWN_INTERVAL = 0.2f;
     private float float_SpawnTimer;
     private int int_SpawnsPerBatch = 1; 
@@ -125,13 +131,13 @@ public class GameNetManager : NetworkBehaviour
                 var quest = queue_ActorSpawnQuests.Dequeue();
 
                 // 检查预制体是否已缓存
-                if (prefabCache.ContainsKey(quest.path))
+                if (prefabCache.ContainsKey(quest.id))
                 {
                     // 已缓存，直接生成
-                    ForState_SpawnFromCache(quest, prefabCache[quest.path]);
+                    ForState_SpawnFromCache(quest, prefabCache[quest.id]);
                     processedCount++;
                 }
-                else if (!prefabLoading.ContainsKey(quest.path))
+                else if (!prefabLoading.ContainsKey(quest.id))
                 {
                     // 未缓存且未在加载中，开始异步加载
                     StartCoroutine(ForState_LoadAndCachePrefab(quest));
@@ -152,19 +158,20 @@ public class GameNetManager : NetworkBehaviour
             float_SpawnTimer += dt;
         }
     }
-    private void ForState_AddActorSpawnQuest(string name, Vector3 postion, System.Action<ActorManager> action)
+    private void ForState_AddActorSpawnQuest(int id, Vector3 postion, System.Action<ActorManager> action)
     {
-        queue_ActorSpawnQuests.Enqueue(new ActorSpawnQuest(name, postion, action));
+        queue_ActorSpawnQuests.Enqueue(new ActorSpawnQuest(id, postion, action));
     }
     /// <summary>
     /// 异步加载并缓存预制体
     /// </summary>
     private IEnumerator ForState_LoadAndCachePrefab(ActorSpawnQuest quest)
     {
-        string path = quest.path;
+        int id = quest.id;
+        string path = $"Actor/{id}";
 
         // 标记正在加载
-        prefabLoading[path] = true;
+        prefabLoading[id] = true;
 
         // 异步加载
         ResourceRequest request = Resources.LoadAsync<GameObject>(path);
@@ -174,7 +181,7 @@ public class GameNetManager : NetworkBehaviour
         if (prefab != null)
         {
             // 缓存预制体
-            prefabCache[path] = prefab;
+            prefabCache[id] = prefab;
             //Debug.Log($"Cached prefab: {path}");
         }
         else
@@ -183,7 +190,7 @@ public class GameNetManager : NetworkBehaviour
         }
 
         // 移除加载标记
-        prefabLoading.Remove(path);
+        prefabLoading.Remove(id);
 
         // 重新尝试生成该角色（如果需要）
         if (prefab != null && Object.HasStateAuthority)
@@ -195,7 +202,7 @@ public class GameNetManager : NetworkBehaviour
     {
         if (prefab == null)
         {
-            Debug.LogError($"Prefab is null for: {quest.path}");
+            Debug.LogError($"Prefab is null for: {quest.id}");
             return;
         }
         if (!Object.HasStateAuthority)
@@ -208,7 +215,7 @@ public class GameNetManager : NetworkBehaviour
         NetworkObject networkObject = Runner.Spawn(prefab, quest.pos, Quaternion.identity);
         if (networkObject == null)
         {
-            Debug.LogError($"Failed to spawn actor: {quest.path}");
+            Debug.LogError($"Failed to spawn actor: {quest.id}");
             return;
         }
 
@@ -219,7 +226,7 @@ public class GameNetManager : NetworkBehaviour
     {
         if (prefab == null)
         {
-            Debug.LogError($"Prefab is null for: {quest.path}");
+            Debug.LogError($"Prefab is null for: {quest.id}");
             return;
         }
         if (!Object.HasStateAuthority)

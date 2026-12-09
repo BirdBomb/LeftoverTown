@@ -14,249 +14,184 @@ public static class ActorConfigData
         new ActorConfig(0),
         #region//市民
         /*村民*/
-        new ActorConfig(100,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{new LootRandomInfo(0,1,1,500)},
-            new LootRandomInfo[]{new LootRandomInfo(0,1,1,500)},
-            null,
-            null,0,
-            null,
-            new LootRandomInfo[]{new LootRandomInfo(9901, 20,100,500)},1
-            ),
+        new ActorConfig(id:100,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(0,1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(0,1,1,500) },
+            bagList:new LootFixedInfo[]{new LootFixedInfo(9100,1,1), new LootFixedInfo(9101, 1, 1), new LootFixedInfo(9102, 1, 1), new LootFixedInfo(9103, 1, 1), new LootFixedInfo(9700,1,1) },
+            lootRandomList:new LootRandomInfo[]{new LootRandomInfo(9901, 20,100,500)},
+            lootRandomCount:1),
         /*矿石商人*/
-        new ActorConfig(101,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{ new LootRandomInfo(0,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(0,1,1,500)},
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(1011,5,5,800), new LootRandomInfo(1012,5,5,800),new LootRandomInfo(1013,5,5,800),new LootRandomInfo(1014,5,5,800) },4,
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9901,20,100,500)},1
+        new ActorConfig(id:101,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            bagList:new LootFixedInfo[]{new LootFixedInfo(9100,1,1), new LootFixedInfo(9101, 1, 1), new LootFixedInfo(9102, 1, 1), new LootFixedInfo(9103, 1, 1), new LootFixedInfo(9700,1,1) },
+            goodList:new LootRandomInfo[]{ new LootRandomInfo(1011,5,5,800), new LootRandomInfo(1012,5,5,800),new LootRandomInfo(1013,5,5,800),new LootRandomInfo(1014,5,5,800) },
+            goodCount:4,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100)}
             ),
-
         /*镇长*/
-        new ActorConfig(102,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{ new LootRandomInfo(0,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(5701,1,1,500)},
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9912,1,1,1000)},1,
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9901,20,100,500)},1
+        new ActorConfig(id:102,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(0,1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(5701, 1,1,500) },
+            bagList:new LootFixedInfo[]{ new LootFixedInfo(4300,1,1),new LootFixedInfo(9700,1,1) },
+            goodList:new LootRandomInfo[]{ new LootRandomInfo(9912,1,1,1000) },
+            goodCount:4,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100)}
             ),
-        /*伐木工*/
-        new ActorConfig(103,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{ new LootRandomInfo(0,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(5708,1,1,500)},
-            new LootFixedInfo[]{ new LootFixedInfo(2012,1,1) },
-            new LootRandomInfo[]{ new LootRandomInfo(1000,5,5,800),new LootRandomInfo(1001,5,5,800),new LootRandomInfo(1100,5,5,800) },1,
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9901,20,100,500)},1
+        /*木材商人*/
+        new ActorConfig(id:103,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(0,1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(5708,1,1,500) },
+            bagList:new LootFixedInfo[]{new LootFixedInfo(9100,1,1), new LootFixedInfo(9101, 1, 1), new LootFixedInfo(9102, 1, 1), new LootFixedInfo(9103, 1, 1), new LootFixedInfo(9700,1,1) },
+            goodList:new LootRandomInfo[]{ new LootRandomInfo(1000, 5,5,800), new LootRandomInfo(1001, 5,5,800),new LootRandomInfo(1100, 5,5,800) },
+            goodCount:4,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100)}
             ),
         /*猎人*/
-        new ActorConfig(104,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{ new LootRandomInfo(5207,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(0,1,1,500)},
-            new LootFixedInfo[]{ new LootFixedInfo(2201, 1,1) },
-            new LootRandomInfo[]{ new LootRandomInfo(9000,5,5,800),new LootRandomInfo(9001,5,5,800),new LootRandomInfo(1022,5,5,800) },1,
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9901,20,100,500)},1
+        new ActorConfig(id:104,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(5207,1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(0,1,1,500) },
+            bagList:new LootFixedInfo[]{new LootFixedInfo(2201, 1,1) },
+            goodList:new LootRandomInfo[]{ new LootRandomInfo(9000, 5,5,800), new LootRandomInfo(9001, 5,5,800),new LootRandomInfo(1022, 5,5,800) },
+            goodCount:4,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100)}
             ),
         /*护卫*/
-        new ActorConfig(105,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{ new LootRandomInfo(5002,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(5402,1,1,500)},
-            new LootFixedInfo[]{ new LootFixedInfo(2303, 1,1) },
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(9010,5,20) },
-            null,0
-            ),
-        /*农夫*/
-        new ActorConfig(106,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{ new LootRandomInfo(5200,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(5700,1,1,500)},
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(6100,5,5,800),new LootRandomInfo(6101,5,5,800),new LootRandomInfo(6102,5,5,800) },4,
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(6100,5,5,800),new LootRandomInfo(6101,5,5,800),new LootRandomInfo(6102,5,5,800) },1
+        new ActorConfig(id:105,hp:500,speed:10,status:StatusType.Human_Lawman,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(5002,1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(5402,1,1,500) },
+            bagList:new LootFixedInfo[]{new LootFixedInfo(2201,1,1) },
+            lootFixed:new LootFixedInfo[]{new LootFixedInfo(9001,5,20)}
             ),
 
-        /*厨师*/
-        new ActorConfig(107,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{ new LootRandomInfo(5206,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(5707,1,1,500)},
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(4001,1,1,800), new LootRandomInfo(4002,1,1,800), new LootRandomInfo(4008,1,1,800) },4,
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9901,20,100,500) },1
+        /*农夫*/
+        new ActorConfig(id:106,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(5200, 1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(5700, 1,1,500) },
+            bagList:new LootFixedInfo[]{new LootFixedInfo(9100,1,1), new LootFixedInfo(9101, 1, 1), new LootFixedInfo(9102, 1, 1), new LootFixedInfo(9103, 1, 1), new LootFixedInfo(9700,1,1) },
+            goodList:new LootRandomInfo[]{ new LootRandomInfo(6100,5,5,800),new LootRandomInfo(6101,5,5,800),new LootRandomInfo(6102,5,5,800) },
+            goodCount:4,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100)}
             ),
-        /*酒保*/
-        new ActorConfig(108,500,30,0,0,StatusType.Human_Common,200,
-            new LootRandomInfo[]{ new LootRandomInfo(0,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(5706,1,1,500)},
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(4300,1,1,800), new LootRandomInfo(4300,1,1,800), new LootRandomInfo(4300,1,1,800) },4,
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9901,20,100,500) },1
+        /*面包商人*/
+        new ActorConfig(id:107,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(5206, 1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(5707, 1,1,500) },
+            bagList:new LootFixedInfo[]{new LootFixedInfo(9100,1,1), new LootFixedInfo(9101, 1, 1), new LootFixedInfo(9102, 1, 1), new LootFixedInfo(9103, 1, 1), new LootFixedInfo(9700,1,1) },
+            goodList:new LootRandomInfo[]{new LootRandomInfo(4106,1,1,800) },
+            goodCount:4,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100)}
+            ),
+        /*啤酒商贩*/
+         new ActorConfig(id:108,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(0, 1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(5706, 1,1,500) },
+            bagList:new LootFixedInfo[]{new LootFixedInfo(9100,1,1), new LootFixedInfo(9101, 1, 1), new LootFixedInfo(9102, 1, 1), new LootFixedInfo(9103, 1, 1), new LootFixedInfo(9700,1,1) },
+            goodList:new LootRandomInfo[]{new LootRandomInfo(4300,1,1,800)},
+            goodCount:4,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100)}
             ),
         /*银行家*/
-        new ActorConfig(109,500,30,0,0,StatusType.Human_Common,1000,
-            new LootRandomInfo[]{ new LootRandomInfo(0,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(5701,1,1,500)},
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9910,1,1,1000),new LootRandomInfo(9911,1,1, 1000) },3,
-            null,
-            new LootRandomInfo[]{ new LootRandomInfo(9901,20,100,500) },1
+        new ActorConfig(id:109,hp:500,speed:10,status:StatusType.Human_Common,coin:200,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(0,1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(5701, 1,1,500) },
+            bagList:new LootFixedInfo[]{ new LootFixedInfo(4300,1,1),new LootFixedInfo(9700,1,1) },
+            goodList:new LootRandomInfo[]{ new LootRandomInfo(9910,1,1,1000),new LootRandomInfo(9911,1,1, 1000) },
+            goodCount:3,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100)}
             ),
+
         /*土匪*/
-        new ActorConfig(110,500,30,0,0,StatusType.Human_Common,1000,
-            new LootRandomInfo[]{ new LootRandomInfo(5202,1,1,500)},
-            new LootRandomInfo[]{ new LootRandomInfo(5402,1,1,500)},
-            new LootFixedInfo[]{ new LootFixedInfo(2304,1,1) },
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(9010,5,20) },
-            new LootRandomInfo[]{ new LootRandomInfo(9901,20,100,500) },1
+        new ActorConfig(id:110,hp:500,speed:10,status:StatusType.Human_Common,coin:1000,
+            hatList:new LootRandomInfo[]{new LootRandomInfo(5202, 1,1,500) },
+            clothesList:new LootRandomInfo[]{new LootRandomInfo(5402, 1,1,500) },
+            bagList:new LootFixedInfo[]{ new LootFixedInfo(2304, 1,1) },
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(9901,20,100),new LootFixedInfo(9010, 5, 20) }
             ),
         #endregion
         #region//动物
         /*野兔*/
-        new ActorConfig(200,500,40,0,0,StatusType.Animal_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3101,1,1) },
-            null,0
-            ),
+        new ActorConfig(id:200,hp:500,speed:30,status:StatusType.Animal_Common,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(3101, 1,1) }),
         /*野鸡*/
-        new ActorConfig(201,500,40,0,0,StatusType.Animal_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3102,1,1) },
-            null,0
-            ),
-        /*牛*/
-        new ActorConfig(202,500,20,0,0,StatusType.Animal_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3100,1,1) },
-            null,0
-            ),
-        /*马*/
-        new ActorConfig(203,500,50,0,0,StatusType.Animal_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3100,1,1) },
-            null,0
-            ),
+        new ActorConfig(id:201,hp:500,speed:10,status:StatusType.Animal_Common,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(3102, 1,1) }),
+        /*野牛*/
+        new ActorConfig(id:202,hp:2000,speed:10,status:StatusType.Animal_Common,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(3100, 1,1) }),
+        /*野马*/
+        new ActorConfig(id:203,hp:2000,speed:50,status:StatusType.Animal_Common,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(3100, 1,1) }),
         /*狼*/
-        new ActorConfig(204,500,40,0,0,StatusType.Monster_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3100,1,1) },
-            null,0
-            ),
+        new ActorConfig(id:204,hp:2000,speed:20,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(3100, 1,1) }),
         #endregion
         #region//怪物
-        /*史莱姆*/
-        new ActorConfig(){ID = 300,
-            Bag_List = new LootFixedInfo[]{},
-            Goods_List = new LootRandomInfo[]{},
-            LootFixed_List = new LootFixedInfo[]{ new LootFixedInfo(3101,1,1) },
-            LootRandom_List = new LootRandomInfo[]{},
-        },
+        /*野马*/
+        new ActorConfig(id:300,hp:2000,speed:10,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(3100, 1,1) }),
         #endregion
         #region//僵尸
         /*普通僵尸*/
-        new ActorConfig(400,1000,35,0,0,StatusType.Monster_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3104,1,1) },
-            null,0
+        new ActorConfig(id:400,hp:1000,speed:10,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{new LootFixedInfo(3104,1,1)}
             ),
         /*奔跑僵尸*/
-        new ActorConfig(401,1500,45,0,0,StatusType.Monster_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3104,2,2) },
-            null,0
+        new ActorConfig(id:401,hp:1500,speed:30,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{new LootFixedInfo(3104,2,2)}
             ),
         /*喷射僵尸*/
-        new ActorConfig(402,2000,40,0,0,StatusType.Monster_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3104,2,2) },
-            null,0
+        new ActorConfig(id:402,hp:1500,speed:10,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{new LootFixedInfo(3104,2,2)}
+            ),
+        /*木乃伊*/
+        new ActorConfig(id:403,hp:1500,speed:10,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{new LootFixedInfo(3104,2,2)}
+            ),
+        /*焦尸*/
+        new ActorConfig(id:404,hp:1500,speed:30,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{new LootFixedInfo(3104,2,2)}
             ),
         #endregion
         #region//机械
         /*投掷机器人*/
-        new ActorConfig(500,5000,35,0,0,StatusType.Monster_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(1113,2,4),new LootFixedInfo(1114,4,6),new LootFixedInfo(1200,1,4) },
-            null,0
+        new ActorConfig(id:500,hp:5000,speed:20,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(1113,2,4),new LootFixedInfo(1114,4,6),new LootFixedInfo(1200,1,4) }
             ),
         /*喷火机器人*/
-        new ActorConfig(501,5000,35,0,0,StatusType.Monster_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(1113,2,4),new LootFixedInfo(1114,4,6),new LootFixedInfo(1200,1,4) },
-            null,0
+        new ActorConfig(id:501,hp:5000,speed:20,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{ new LootFixedInfo(1113,2,4),new LootFixedInfo(1114,4,6),new LootFixedInfo(1200,1,4) }
             ),
         #endregion
         #region//载具
         /*木筏*/
-        new ActorConfig(600,500,20,0,0,StatusType.Animal_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3100,1,1) },
-            null,0
-            ),
+        new ActorConfig(id:600,hp:1000,speed:20,armor:99,resistance:99,status:StatusType.Default,coin:0),
+        /*小型自走车*/
+        new ActorConfig(id:610,hp:1000,speed:40,armor:99,resistance:99,status:StatusType.Default,coin:0),
+        /*大型自走车*/
+        new ActorConfig(id:611,hp:1000,speed:50,armor:99,resistance:99,status:StatusType.Default,coin:0),
         #endregion
         #region//特殊人物
         /*背大包的商人*/
-        new ActorConfig(700,1000,0,99,99,StatusType.Default,200,
-            null,
-            null,
-            null,
-            new LootRandomInfo[]
-            {   
-                new LootRandomInfo(1000,5,5,800), 
-                new LootRandomInfo(1010,5,5,800),
-                new LootRandomInfo(6000,1,1,1000),
-            }
-            ,6,
-            null,
-            null,0
+        new ActorConfig(id:700,hp:1000,speed:0,armor:99,resistance:99,status:StatusType.Human_Common,coin:200,
+            goodList:new LootRandomInfo[]{ new LootRandomInfo(1000, 5,5, 800),new LootRandomInfo(1010,5,5, 800),new LootRandomInfo(6000,1,1, 1000) },
+            goodCount:6
             ),
         #endregion
         #region//Boss
         /*铁钩僵尸*/
-        new ActorConfig(900,10000,30,0,0,StatusType.Monster_Common,0,
-            null,
-            null,
-            null,
-            null,0,
-            new LootFixedInfo[]{ new LootFixedInfo(3104,8,12) },
-            null,0
+        new ActorConfig(id:900,hp:10000,speed:20,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{}
+            ),
+        /*米达斯之头*/
+        new ActorConfig(id:901,hp:10000,speed:0,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{}
+            ),
+        /*米达斯之手*/
+        new ActorConfig(id:902,hp:10000,speed:50,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{}
+            ),
+        /*米达斯之手*/
+        new ActorConfig(id:903,hp:10000,speed:50,status:StatusType.Monster_Common,
+            lootFixed:new LootFixedInfo[]{}
             ),
         #endregion
     };
@@ -264,6 +199,7 @@ public static class ActorConfigData
 public struct ActorConfig 
 {
     public int ID;
+    public string Name;
     public short Hp;
     public short Speed;
     public short Armor;
@@ -321,11 +257,12 @@ public struct ActorConfig
     /// <param name="lootFixed"></param>
     /// <param name="lootRandomList"></param>
     /// <param name="lootRandomCount"></param>
-    public ActorConfig(int id, short hp = 1000, short speed = 0, short armor = 0, short resistance = 0, StatusType status = StatusType.Default,int coin = 0,
+    public ActorConfig(int id, string name = "", short hp = 1000, short speed = 0, short armor = 0, short resistance = 0, StatusType status = StatusType.Default, int coin = 0,
         LootRandomInfo[] hatList = null, LootRandomInfo[] clothesList = null, LootFixedInfo[] bagList = null,
         LootRandomInfo[] goodList = null, int goodCount = 0, LootFixedInfo[] lootFixed = null, LootRandomInfo[] lootRandomList = null, int lootRandomCount = 0)
     {
         ID = id;
+        Name = name;
         Hp = hp;
         Speed = speed;
         Armor = armor;

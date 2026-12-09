@@ -130,7 +130,6 @@ public class Bullet_Hook : BulletBase
     {
         if (actorAuthority_Owner.isLocal)
         {
-            actor.actionManager.Client_TakeForce(-vectoe3_MoveDir, (short)float_BulletForce);
             if (float_BulletAttackDemage > 0)
             {
                 actorManager_Owner.actionManager.ApplyDamageToActor
@@ -154,7 +153,7 @@ public class Bullet_Hook : BulletBase
     private void Boom(Vector2 pos)
     {
         GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_BulletBoom");
-        effect.transform.localScale = new Vector3(1 - (2 * new System.Random().Next(0, 2)), 1, 1);
+        effect.transform.localScale = new Vector3(1 - (2 * UnityEngine.Random.Range(0, 2)), 1, 1);
         effect.transform.position = pos;
     }
     private void Effect(Vector2 pos)

@@ -130,7 +130,7 @@ public class FileManager :SingleTon<FileManager>,ISingleTon
     {
         CheckPath();
         string dataPath = Path.Combine(Application.dataPath, "SaveData", $"{name}.json");
-        Debug.Log(dataPath);
+        //Debug.Log(dataPath);
         string json = JsonConvert.SerializeObject(data);
         await File.WriteAllTextAsync(dataPath, json);
     }

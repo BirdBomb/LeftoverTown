@@ -334,7 +334,8 @@ public class MapManager : SingleTon<MapManager>,ISingleTon
     }
     private void CatchErrorGround(NetPos pos, Exception ex)
     {
-        Debug.Log($"{pos.X}{pos.Y}{ex.Message}");
+        dic_GroundPending.TryGetValue(pos, out short id);
+        Debug.Log($"({pos.X}/{pos.Y})(ID:{id}){ex.Message}");
     }
     /// <summary>
     /// 生成地面
@@ -483,7 +484,6 @@ public class MapManager : SingleTon<MapManager>,ISingleTon
                 while (queue_BuildingPending.Count > 0 && processedCount < const_BuildingBatchSize * 2)
                 {
                     pos = queue_BuildingPending.Dequeue();
-
                     try { ProcessSingleBuilding(pos); }
                     catch (Exception ex) { CatchErrorBuilding(pos, ex); }
 
@@ -518,7 +518,8 @@ public class MapManager : SingleTon<MapManager>,ISingleTon
     }
     private void CatchErrorBuilding(NetPos pos, Exception ex)
     {
-        Debug.Log($"{pos.X}{pos.Y}{ex.Message}");
+        dic_BuildingPending.TryGetValue(pos, out short id);
+        Debug.Log($"({pos.X}/{pos.Y})(ID:{id}){ex.Message}");
     }
     /// <summary>
     /// 生成建筑
@@ -541,7 +542,7 @@ public class MapManager : SingleTon<MapManager>,ISingleTon
 
         dic_BuildingCache[tilePos] = buildingTile;
 
-        UpdateGroundDrag(tilePos, buildingTile.config_Pass, buildingTile.config_Drag);
+        UpdateGroundDrag(tilePos, true, buildingTile.config_Pass, buildingTile.config_Drag);
 
         if (isCreate) buildingObj.All_OnCreate();
         if (dic_BuildingPendingInfos.TryGetValue(tilePos, out byte[] data)) buildingObj.All_ReceiveData(data); 
@@ -557,23 +558,31 @@ public class MapManager : SingleTon<MapManager>,ISingleTon
         DeleteBuildingPlaceHolding(tilePos, BuildingConfigData.GetBuildingConfig(buildingTile.tileID).Building_Size);
         dic_BuildingPendingInfos.Remove(tilePos);
         stack_BuildingPool.Push(buildingTile);
-        UpdateGroundDrag(tilePos, true, 0);
+        UpdateGroundDrag(tilePos, false, true, 0);
         tilemap_Building.SetTile(tilePos, null);
         dic_BuildingCache.Remove(tilePos);
     }
-
     /// <summary>
     /// 更新地面阻力
     /// </summary>
-    /// <param name="pos"></param>
-    /// <param name="pass"></param>
-    /// <param name="drag"></param>
-    private void UpdateGroundDrag(NetPos pos,bool pass,int drag)
+    /// <param name="pos">位置</param>
+    /// <param name="buildingOn">是否有建筑覆盖</param>
+    /// <param name="buildingPass">建筑通行</param>
+    /// <param name="buildingDrag">建筑阻力</param>
+    private void UpdateGroundDrag(NetPos pos, bool buildingOn, bool buildingPass, int buildingDrag)
     {
         if (GetGround(pos, out GroundTile groundTile))
         {
-            groundTile.offset_Pass = pass && groundTile.config_Pass;
-            groundTile.offset_Drag = drag + groundTile.config_Drag;  
+            if (buildingOn)
+            {
+                groundTile.offset_Passable = buildingPass;
+                groundTile.offset_Drag = buildingDrag + groundTile.config_Drag;
+            }
+            else
+            {
+                groundTile.offset_Passable = groundTile.config_Passable;
+                groundTile.offset_Drag = groundTile.config_Drag;
+            }
         }
     }
     /// <summary>
@@ -656,6 +665,21 @@ public class MapManager : SingleTon<MapManager>,ISingleTon
 
         return around;
     }
+    public Around CheckAround_Building(NetPos pos, Func<BuildingTile, bool> condition, DirectionType directionType)
+    {
+        Around around = new Around();
+        var directions = directionType == DirectionType.Eight ? EightDirections : FourDirections;
+
+        for (int i = 0; i < directions.Length; i++)
+        {
+            if (GetBuilding(pos + directions[i], out BuildingTile building) && condition(building))
+            {
+                around.Set(i, true);
+            }
+        }
+
+        return around;
+    }
     private const int ground_LimitID = 9000;
     /// <summary>
     /// 检查是否有建筑地基
@@ -677,6 +701,7 @@ public class MapManager : SingleTon<MapManager>,ISingleTon
         }
         return true;
     }
+
     /// <summary>
     /// 检查是否有建筑空位
     /// </summary>
@@ -713,6 +738,93 @@ public class MapManager : SingleTon<MapManager>,ISingleTon
         }
 
         return buildingTiles_Temp;
+    }
+    #endregion
+    #region//外用方法
+    Vector3Int[] directions = new Vector3Int[]
+    {
+        new Vector3Int(1, 0, 0),
+        new Vector3Int(0, 1, 0),
+        new Vector3Int(-1, 0, 0),
+        new Vector3Int(0, -1, 0)
+    };
+    public bool SearchBuildings(Vector3Int searchCenter, int rangeMin, int rangeMax, bool closestFirst, Func<BuildingTile, bool> func, Action<BuildingTile> callBack)
+    {
+        List<Vector3Int> searchOrder = new List<Vector3Int>();
+        // 生成螺旋搜索顺序（从近到远）
+        for (int radius = rangeMin; radius <= rangeMax; radius++)
+        {
+            for (int i = -radius; i <= radius; i++)
+            {
+                for (int j = -radius; j <= radius; j++)
+                {
+                    if (Mathf.Abs(i) == radius || Mathf.Abs(j) == radius)
+                    {
+                        searchOrder.Add(new Vector3Int(i, j, 0));
+                    }
+                }
+            }
+        }
+        if (!closestFirst)
+        {
+            for (int k = searchOrder.Count - 1; k > 0; k--)
+            {
+                int r = UnityEngine.Random.Range(0, k + 1);
+                (searchOrder[k], searchOrder[r]) = (searchOrder[r], searchOrder[k]);
+            }
+        }
+        foreach (Vector3Int offset in searchOrder)
+        {
+            Vector3Int checkPos = searchCenter + offset;
+
+            if (MapManager.Instance.GetBuilding(checkPos, out BuildingTile buildingTile) && func(buildingTile))
+            {
+                callBack.Invoke(buildingTile);
+                return true;
+            }
+        }
+        return false;
+    }
+    public bool SearchGround(Vector3Int searchCenter,int rangeMin, int rangeMax, bool closestFirst, Func<GroundTile, bool> func, Action<GroundTile> callBack)
+    {
+        List<Vector3Int> searchOrder = new List<Vector3Int>();
+        // 生成螺旋搜索顺序（从近到远）
+        for (int radius = rangeMin; radius <= rangeMax; radius++)
+        {
+            for (int i = -radius; i <= radius; i++)
+            {
+                for (int j = -radius; j <= radius; j++)
+                {
+                    if (Mathf.Abs(i) == radius || Mathf.Abs(j) == radius)
+                    {
+                        searchOrder.Add(new Vector3Int(i, j, 0));
+                    }
+                }
+            }
+        }
+        if (!closestFirst)
+        {
+            for (int k = searchOrder.Count - 1; k > 0; k--)
+            {
+                int r = UnityEngine.Random.Range(0, k + 1);
+                (searchOrder[k], searchOrder[r]) = (searchOrder[r], searchOrder[k]);
+            }
+        }
+        foreach (Vector3Int offset in searchOrder)
+        {
+            Vector3Int checkPos = searchCenter + offset;
+
+            if (MapManager.Instance.GetGround(checkPos, out GroundTile groundTile) && func(groundTile))
+            {
+                callBack.Invoke(groundTile);
+                return true;
+            }
+        }
+        return false;
+    }
+    public IEnumerator FindBuildings()
+    {
+        yield return null;
     }
     #endregion
 }
@@ -1062,6 +1174,7 @@ public static class BuildingSizeHelper
         [AreaSize._1X2] = new[] { new NetPos(0, 0), new NetPos(0, 1) },
         [AreaSize._2X1] = new[] { new NetPos(0, 0), new NetPos(1, 0) },
         [AreaSize._2X2] = new[] { new NetPos(0, 0), new NetPos(0, 1), new NetPos(1, 0), new NetPos(1, 1) },
+        [AreaSize._3X2] = new[] { new NetPos(0, 0), new NetPos(0, -1), new NetPos(1, 0), new NetPos(1, -1), new NetPos(-1, 0), new NetPos(-1, -1) },
         [AreaSize._3X3] = Generate3x3Offset()
     };
     private static NetPos[] Generate3x3Offset()

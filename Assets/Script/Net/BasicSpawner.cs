@@ -72,9 +72,9 @@ public class BasicSpawner : MonoBehaviour,INetworkRunnerCallbacks
     {
         var data = new NetworkInputData();
         #region// Û±Í ‰»Î
-        if (Camera.main != null)
+        if (CameraManager.Instance.tran_Focus != null)
         {
-            data.MouseLocation = Camera.main.ScreenToWorldPoint(Input.mousePosition) - Camera.main.transform.position - local_MouseOffset;
+            data.MouseLocation = Camera.main.ScreenToWorldPoint(Input.mousePosition) - CameraManager.Instance.tran_Focus.position - local_MouseOffset;
         }
         data.MouseLeftPressTimer = local_leftPressTimer;
         data.MouseRightPressTimer = local_rightPressTimer;
@@ -84,6 +84,7 @@ public class BasicSpawner : MonoBehaviour,INetworkRunnerCallbacks
         data.PressD = Input.GetKey(KeyCode.D);
         data.PressW = Input.GetKey(KeyCode.W);
         data.PressS = Input.GetKey(KeyCode.S);
+        data.PressShift = Input.GetKey(KeyCode.LeftShift);
         #endregion
         input.Set(data);
     }
@@ -196,4 +197,8 @@ public struct NetworkInputData:INetworkInput
     /// D
     /// </summary>
     public bool PressD;
+    /// <summary>
+    /// Shift
+    /// </summary>
+    public bool PressShift;
 }

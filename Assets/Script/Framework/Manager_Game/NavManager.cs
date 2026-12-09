@@ -62,7 +62,7 @@ public class NavManager : SingleTon<NavManager>, ISingleTon
     public List<Vector3Int> FindPath(Vector3Int toPos, Vector3Int fromPos, int maxStep)
     {
         // 快速检查
-        if (!QuickValidate(toPos, fromPos, maxStep))
+        if (!QuickValidate(toPos, fromPos, 200))
         {
             return new List<Vector3Int>();
         }
@@ -139,16 +139,27 @@ public class NavManager : SingleTon<NavManager>, ISingleTon
                 }
             }
         }
+        if (step >= maxStep)
+        {
+            // 尝试复用已扩展的部分路径
+            int bestIndex = FindBestPartialNode(toPos);
+            if (bestIndex != INVALID_INDEX)
+            {
+                var partial = new List<Vector3Int>();
+                ReconstructPath(bestIndex, maxStep, partial);
+
+                // 可选：标记这是部分路径，供调用方判断
+                // 例如返回后调用方检查 partial.Count 或用一个 out 参数
+                return partial;
+            }
+            Debug.Log("MaxStep, no partial path");
+        }
         return GetEmptyPath();
     }
     private bool QuickValidate(Vector3Int toPos, Vector3Int fromPos, int maxStep)
     {
-        if (!MapManager.Instance.GetGround(toPos, out GroundTile to) || !to.offset_Pass)
+        if (!CheckPassable(toPos))
             return false;
-
-        if (!MapManager.Instance.GetGround(fromPos, out GroundTile from) /*|| !from.offset_Pass*/)
-            return false;
-
         if (toPos == fromPos)
             return false;
 
@@ -162,7 +173,7 @@ public class NavManager : SingleTon<NavManager>, ISingleTon
     private bool IsNeighborValid(Vector3Int current, Vector3Int neighbor, int direction)
     {
         // 获取邻居格子
-        if (!MapManager.Instance.GetGround(neighbor, out GroundTile tile) || !tile.offset_Pass)
+        if (!MapManager.Instance.GetGround(neighbor, out GroundTile tile) || !tile.offset_Passable)
             return false;
 
         // 对角线移动需要检查相邻格子
@@ -171,9 +182,9 @@ public class NavManager : SingleTon<NavManager>, ISingleTon
             Vector3Int horizontal = new Vector3Int(neighborOffsets[direction].x, 0, 0);
             Vector3Int vertical = new Vector3Int(0, neighborOffsets[direction].y, 0);
 
-            if (!MapManager.Instance.GetGround(current + horizontal, out GroundTile hTile) || !hTile.offset_Pass)
+            if (!MapManager.Instance.GetGround(current + horizontal, out GroundTile hTile) || !hTile.offset_Passable)
                 return false;
-            if (!MapManager.Instance.GetGround(current + vertical, out GroundTile vTile) || !vTile.offset_Pass)
+            if (!MapManager.Instance.GetGround(current + vertical, out GroundTile vTile) || !vTile.offset_Passable)
                 return false;
         }
 
@@ -183,11 +194,10 @@ public class NavManager : SingleTon<NavManager>, ISingleTon
     {
         // 基础移动成本
         float baseCost = direction >= 4 ? 1.414f : 1f; // 对角线≈√2
-
         // 获取地形拖拽成本
         if (MapManager.Instance.GetGround(from, out GroundTile tile))
         {
-            baseCost += tile.offset_Drag;
+            baseCost += tile.offset_Drag * 0.1f;
         }
 
         return baseCost;
@@ -201,6 +211,17 @@ public class NavManager : SingleTon<NavManager>, ISingleTon
         // 对角线距离 = 直线距离 + (√2 - 1) * 对角线步数
         return Mathf.Max(dx, dy) + 0.414f * Mathf.Min(dx, dy);
     }
+    #region//检查
+    /// <summary>
+    /// 目标点是陆地
+    /// </summary>
+    /// <param name="toPos"></param>
+    /// <returns></returns>
+    public bool CheckPassable(Vector3Int toPos)
+    {
+        return MapManager.Instance.GetGround(toPos, out GroundTile to) && to.offset_Passable;
+    }
+    #endregion
 
     #region 节点池管理
     private ref PathNode GetNode(Vector3Int pos, out int index)
@@ -339,6 +360,29 @@ public class NavManager : SingleTon<NavManager>, ISingleTon
         }
         result.Reverse();
     }
+    /// <summary>
+    /// 在已扩展（InClose）节点中找 H 最小（离目标最近）的节点索引。
+    /// 用于 maxStep 截断时复用部分路径。
+    /// </summary>
+    private int FindBestPartialNode(Vector3Int toPos)
+    {
+        int bestIndex = INVALID_INDEX;
+        float bestH = float.MaxValue;
+
+        for (int i = 0; i < nodePoolSize; i++)
+        {
+            ref PathNode node = ref nodePool[i];
+            if (!node.InClose) continue;   // 只信已扩展节点
+            if (node.Pos == toPos) { bestIndex = i; break; } // 理论上不会走到这（到达会提前 return）
+
+            if (node.H < bestH)
+            {
+                bestH = node.H;
+                bestIndex = i;
+            }
+        }
+        return bestIndex;
+    }
     private List<Vector3Int> GetEmptyPath()
     {
         if (listPool.Count > 0)
@@ -414,5 +458,58 @@ public struct PathNode
         InOpen = false;
         InClose = false;
         IsValid = false;
+    }
+}
+public struct BoolVector3Int
+{
+    public bool isValue;
+    public Vector3Int position;
+
+    public BoolVector3Int(bool isValue, Vector3Int value)
+    {
+        this.isValue = isValue;
+        this.position = value;
+    }
+
+    public static implicit operator BoolVector3Int(Vector3Int v)
+    {
+        return new BoolVector3Int(true, v);
+    }
+
+    public static explicit operator Vector3Int(BoolVector3Int b)
+    {
+        return b.isValue ? b.position : Vector3Int.zero;
+    }
+
+    public override string ToString()
+    {
+        return isValue ? position.ToString() : "null";
+    }
+}
+public struct OptionalValuePosition
+{
+    public bool isValid;
+    public int value;
+    public Vector3Int position;
+
+    public OptionalValuePosition(bool isValid, int value, Vector3Int position)
+    {
+        this.isValid = isValid;
+        this.value = value;
+        this.position = position;
+    }
+
+    public OptionalValuePosition(int value, Vector3Int position)
+    {
+        this.isValid = true;
+        this.value = value;
+        this.position = position;
+    }
+
+    public static OptionalValuePosition Invalid => new OptionalValuePosition { isValid = false };
+
+    public override string ToString()
+    {
+        return isValid ? $"{position} (Count: {value})" : "Invalid";
     }
 }

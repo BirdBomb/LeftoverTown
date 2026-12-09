@@ -85,7 +85,6 @@ public class Bullet_Jet_Fire : BulletBase
     {
         if (actorAuthority_Owner.isLocal)
         {
-            actor.actionManager.Client_TakeForce(vectoe3_MoveDir, (short)float_BulletForce);
             if (float_BulletMagicDemage > 0)
             {
                 actorManager_Owner.actionManager.ApplyDamageToActor

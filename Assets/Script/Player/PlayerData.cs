@@ -20,7 +20,7 @@ public class PlayerData
         San_Max = 100;
         Happy_Cur = 5;
         Coin_Cur = 100;
-        Speed_Common = 60;
+        Speed_Common = 30;
     }
     /// <summary>
     /// Ãû×Ö

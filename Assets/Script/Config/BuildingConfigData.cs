@@ -48,9 +48,19 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 1004,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
             Building_Raw = new List<ItemRaw>(){},
         },
-        new BuildingConfig()//水生树
+        new BuildingConfig()//石皮树
         {
             Building_ID = 1005,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//酸液珊瑚树
+        {
+            Building_ID = 1006,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//椰树
+        {
+            Building_ID = 1007,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
             Building_Raw = new List<ItemRaw>(){},
         },
         #endregion
@@ -95,6 +105,41 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 1121,Building_Hp = 200,Building_Armor = 20,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
             Building_Raw = new List<ItemRaw>(){},
         },
+        /*雪山*/new BuildingConfig()
+        {
+            Building_ID = 1122,Building_Hp = 200,Building_Armor = 20,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        /*砂岩*/new BuildingConfig()
+        {
+            Building_ID = 1123,Building_Hp = 200,Building_Armor = 20,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        /*火山岩*/new BuildingConfig()
+        {
+            Building_ID = 1124,Building_Hp = 200,Building_Armor = 20,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        /*冰山*/new BuildingConfig()
+        {
+            Building_ID = 1125,Building_Hp = 200,Building_Armor = 20,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        /*酸蚀矿*/new BuildingConfig()
+        {
+            Building_ID = 1126,Building_Hp = 200,Building_Armor = 20,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        /*礁石*/new BuildingConfig()
+        {
+            Building_ID = 1127,Building_Hp = 200,Building_Armor = 20,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        /*肉尸石*/new BuildingConfig()
+        {
+            Building_ID = 1128,Building_Hp = 200,Building_Armor = 20,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
 
         #endregion
         #region//自然植物1200
@@ -133,6 +178,26 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 1206,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
             Building_Raw = new List<ItemRaw>(){},
         },
+        new BuildingConfig()//沙漠灌木
+        {
+            Building_ID = 1207,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//火山焦皮草
+        {
+            Building_ID = 1208,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//寒叶蕨菜
+        {
+            Building_ID = 1209,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//酸液大王花
+        {
+            Building_ID = 1210,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
         #endregion
         #region//自然作物1300
         /*小麦*/new BuildingConfig()
@@ -150,12 +215,22 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 1302,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
             Building_Raw = new List<ItemRaw>(){},
         },
+        /*可可*/new BuildingConfig()
+        {
+            Building_ID = 1303,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
         #endregion
         #region//非自然建筑2000
         #region//重要地点生成
         new BuildingConfig()//太阳祭坛
         {
             Building_ID = 2000,Building_Hp = int.MaxValue,Building_Armor = int.MaxValue,Building_Size = AreaSize._3X3,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//太阳召唤阵
+        {
+            Building_ID = 2001,Building_Hp = int.MaxValue,Building_Armor = int.MaxValue,Building_Size = AreaSize._3X3,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         #endregion
@@ -189,52 +264,52 @@ public class BuildingConfigData : MonoBehaviour
         },
         new BuildingConfig()//猎人生成
         {
-            Building_ID = 2201,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2201,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//农民生成
         {
-            Building_ID = 2202,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2202,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//矿物商人生成
         {
-            Building_ID = 2203,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2203,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//伐木工生成
         {
-            Building_ID = 2204,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._2X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2204,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//警卫生成
         {
-            Building_ID = 2205,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._2X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2205,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X3,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//厨师生成
         {
-            Building_ID = 2206,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2206,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//镇长生成
         {
-            Building_ID = 2207,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2207,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//酒保生成
         {
-            Building_ID = 2208,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2208,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//富豪生成
         {
-            Building_ID = 2209,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_ID = 2209,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         new BuildingConfig()//村民生成
         {
-            Building_ID = 2210,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_ID = 2210,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X3,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
             Building_Raw = new List<ItemRaw>(){},
         },
 
@@ -262,6 +337,11 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 2402,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._2X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
             Building_Raw = new List<ItemRaw>(){},
         },
+        new BuildingConfig()//沙漠方尖碑
+        {
+            Building_ID = 2403,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._2X2,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
         #endregion
 
         #region//Boss出生点生成
@@ -273,6 +353,11 @@ public class BuildingConfigData : MonoBehaviour
         new BuildingConfig()//废弃检查站
         {
             Building_ID = 2501,Building_Hp = int.MaxValue,Building_Armor = int.MaxValue,Building_Size = AreaSize._3X3,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//血肉之花
+        {
+            Building_ID = 2502,Building_Hp = int.MaxValue,Building_Armor = int.MaxValue,Building_Size = AreaSize._3X3,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
         #endregion
@@ -308,6 +393,43 @@ public class BuildingConfigData : MonoBehaviour
             Building_Raw = new List<ItemRaw>(){},
         },
 
+        #endregion
+        #region//装饰
+        new BuildingConfig()//翅膀蓝色旗帜
+        {
+            Building_ID = 2700,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//翅膀灰色旗帜
+        {
+            Building_ID = 2701,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//人形石头雕像
+        {
+            Building_ID = 2702,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//小型金字塔
+        {
+            Building_ID = 2703,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._3X3,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//装饰管道
+        {
+            Building_ID = 2704,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//人骨灯
+        {
+            Building_ID = 2705,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//邪神石头雕像
+        {
+            Building_ID = 2706,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
         #endregion
         #region//其他建筑
         new BuildingConfig()//石头灯柱
@@ -355,6 +477,16 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 2908,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
             Building_Raw = new List<ItemRaw>(){},
         },
+        new BuildingConfig()//陷阱地刺
+        {
+            Building_ID = 2909,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
+        new BuildingConfig()//稻草人
+        {
+            Building_ID = 2910,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.Nature,
+            Building_Raw = new List<ItemRaw>(){},
+        },
 
         #endregion
 
@@ -375,6 +507,11 @@ public class BuildingConfigData : MonoBehaviour
         new BuildingConfig()//木栅栏
         {
             Building_ID = 3002,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Wood,
+            Building_Raw = new List<ItemRaw>(){ new ItemRaw(1100,2) },
+        },
+        new BuildingConfig()//木桥
+        {
+            Building_ID = 3003,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Wood,
             Building_Raw = new List<ItemRaw>(){ new ItemRaw(1100,2) },
         },
         #endregion
@@ -421,6 +558,16 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 3107,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Furniture,Building_Age = AgeGroup.Wood,
             Building_Raw = new List<ItemRaw>(){ new ItemRaw(1100,4) },
         },
+        new BuildingConfig()//立地火炬
+        {
+            Building_ID = 3108,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Furniture,Building_Age = AgeGroup.Wood,
+            Building_Raw = new List<ItemRaw>(){ new ItemRaw(1100,4) },
+        },
+        new BuildingConfig()//木桶
+        {
+            Building_ID = 3109,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Furniture,Building_Age = AgeGroup.Wood,
+            Building_Raw = new List<ItemRaw>(){ new ItemRaw(1100,4) },
+        },
 
         #endregion
         #region//设施
@@ -437,6 +584,16 @@ public class BuildingConfigData : MonoBehaviour
         new BuildingConfig()//砖墙
         {
             Building_ID = 4000,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Stone,
+            Building_Raw = new List<ItemRaw>(){ new ItemRaw(1010,4) },
+        },
+        new BuildingConfig()//砂岩墙
+        {
+            Building_ID = 4001,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Stone,
+            Building_Raw = new List<ItemRaw>(){ new ItemRaw(1010,4) },
+        },
+        new BuildingConfig()//青岩墙
+        {
+            Building_ID = 4002,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Stone,
             Building_Raw = new List<ItemRaw>(){ new ItemRaw(1010,4) },
         },
         #endregion
@@ -484,6 +641,11 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 5002,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Iron,
             Building_Raw = new List<ItemRaw>(){ new ItemRaw(1114,2) },
         },
+        new BuildingConfig()//铁轨
+        {
+            Building_ID = 5003,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Iron,
+            Building_Raw = new List<ItemRaw>(){ new ItemRaw(1114,2) },
+        },
         #endregion
         #region//家具
         new BuildingConfig()//冰箱
@@ -521,12 +683,12 @@ public class BuildingConfigData : MonoBehaviour
         },
         new BuildingConfig()//饮料机
         {
-            Building_ID = 5203,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Iron,
+            Building_ID = 5203,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type = BuildingType.Machine,Building_Age = AgeGroup.Iron,
             Building_Raw = new List<ItemRaw>(){ new ItemRaw(1114, 4), new ItemRaw(1200, 2) },
         },
         new BuildingConfig()//钻井
         {
-            Building_ID = 5204,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._2X2,Building_Type = BuildingType.Structure,Building_Age = AgeGroup.Iron,
+            Building_ID = 5204,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._2X2,Building_Type = BuildingType.Machine,Building_Age = AgeGroup.Iron,
             Building_Raw = new List<ItemRaw>(){ new ItemRaw(1113, 20), new ItemRaw(1114, 20), new ItemRaw(1200, 5) },
         },
         #endregion
@@ -572,7 +734,6 @@ public class BuildingConfigData : MonoBehaviour
             Building_ID = 10023,Building_Hp = 200,Building_Armor = 0,Building_Size = AreaSize._1X1,Building_Type =BuildingType.Other,Building_Age = AgeGroup.UnNature,
             Building_Raw = new List<ItemRaw>(){},
         },
-
         #endregion
     };
 }
@@ -605,6 +766,7 @@ public enum AreaSize
     _1X2,
     _2X1,
     _2X2,
+    _3X2,
     _3X3,
 }
 /// <summary>

@@ -98,7 +98,7 @@ public class MapPreviewManager : SingleTon<MapPreviewManager>, ISingleTon
     private bool bool_InPreview = false;
     private int int_GroupIndex = 0;
     private float float_PressTimer = 0;
-    private float float_PressTime = 0.5f;
+    private float float_PressTime = 0.1f;
 
     private Dictionary<int, int> itemRaw_Cache = new Dictionary<int, int>();
     public void Update() 

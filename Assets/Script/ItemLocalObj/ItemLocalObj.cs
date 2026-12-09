@@ -21,11 +21,23 @@ public class ItemLocalObj : MonoBehaviour
     {
         itemData = data;
     }
+    public virtual void OnDisable()
+    {
+        
+    }
     public virtual void HoldingStart(ActorManager owner, BodyController_Human body)
     {
 
     }
-    public virtual void HoldingOver()
+    public virtual void WornAsHat(ActorManager owner, BodyController_Human body)
+    {
+
+    }
+    public virtual void WornAsMask(ActorManager owner, BodyController_Human body)
+    {
+
+    }
+    public virtual void WornAsClothes(ActorManager owner, BodyController_Human body)
     {
 
     }

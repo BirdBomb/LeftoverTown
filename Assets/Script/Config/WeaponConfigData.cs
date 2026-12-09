@@ -24,6 +24,7 @@ public class WeaponConfigData
         new WeaponConfig(){ID = 2304,Distance = 10},
         new WeaponConfig(){ID = 2305,Distance = 10},
         new WeaponConfig(){ID = 2306,Distance = 10},
+        new WeaponConfig(){ID = 2900,Distance = 10},
     };
 } 
 public struct WeaponConfig

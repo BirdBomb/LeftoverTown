@@ -15,7 +15,7 @@ public class LiquidManager : SingleTon<LiquidManager>, ISingleTon
     [Header("扰动混合材质")]
     public Material material_Blend;
     [Header("扰动输出目标材质")]
-    public Material material_Target;
+    public List<Material> material_Targets = new List<Material>();
 
 
     [Header("======扰动参数配置=======")]
@@ -55,7 +55,10 @@ public class LiquidManager : SingleTon<LiquidManager>, ISingleTon
         Hp = CreateRenderTexture(texSize.x, texSize.y);
         Temp = CreateRenderTexture(texSize.x, texSize.y);
 
-        material_Target.SetTexture("_DistortTex", Hc);
+        foreach(var material in material_Targets)
+        {
+            material.SetTexture("_DistortTex", Hc);
+        }
         //调试水波用
         spRenderer = GetComponent<SpriteRenderer>();
         material_Editor = spRenderer.sharedMaterial;
@@ -63,7 +66,11 @@ public class LiquidManager : SingleTon<LiquidManager>, ISingleTon
     }
     public void OnDestroy()
     {
-        material_Target.SetTexture("_DistortTex", null);
+        foreach (var material in material_Targets)
+        {
+            material.SetTexture("_DistortTex", null);
+        }
+
         material_Editor.SetTexture("_BlendTex", null);
 
         ReleaseRenderTexture(ref Hc);
@@ -138,13 +145,19 @@ public class LiquidManager : SingleTon<LiquidManager>, ISingleTon
         HcTrans = HoTrans;
 
         // 设置水波渲染纹理
-        material_Target.SetTexture("_DistortTex", Hc);
+        foreach (var material in material_Targets)
+        {
+            material.SetTexture("_DistortTex", Hc);
+        }
         Vector4 waveTrans = new Vector4(
             wPos.x,
             wPos.y,
             1 / size.x,
             1 / size.y);
-        material_Target.SetVector("_DistortTran", waveTrans);
+        foreach (var material in material_Targets)
+        {
+            material.SetVector("_DistortTran", waveTrans);
+        }
     }
     #endregion
     #region 调试用

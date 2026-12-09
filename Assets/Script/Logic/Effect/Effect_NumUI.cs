@@ -10,7 +10,6 @@ public class Effect_NumUI : EffectBase
     public Transform transform_Root;
     public Text text_Num;
     public Text text_BackGround;
-    private System.Random random = new System.Random();
     public void Init(string val, Color32 color32, NumPlayType playType)
     {
         Clean();
@@ -29,8 +28,8 @@ public class Effect_NumUI : EffectBase
     }
     public IEnumerator Life(NumPlayType playType)
     {
-        Vector3 posOffset = 0.01f * new Vector2(random.Next(-40, 40), random.Next(-20, 20));
-        float scaleOffset = 0.01f * random.Next(75, 125);
+        Vector3 posOffset = new Vector2(Random.Range(-0.4f, 0.4f), Random.Range(-0.2f, 0.2f));
+        float scaleOffset = Random.Range(0.75f, 1.25f);
 
         switch (playType)
         {

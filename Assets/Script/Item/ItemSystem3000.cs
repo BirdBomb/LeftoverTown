@@ -16,7 +16,7 @@ public class ItemSystem3000
 /// </summary>
 public class Item_3000 : ItemBase_Food
 {
-    private int config_Food = 5;
+    private int config_Food = 0;
     #region//ÐÞ¸ÄÃèÊö
     public override string GridCell_UpdateDesc(string desc)
     {
@@ -24,7 +24,10 @@ public class Item_3000 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
-
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Bite, 2004);
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -44,6 +47,10 @@ public class Item_3001 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Bite, 2004);
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -85,6 +92,10 @@ public class Item_3003 : ItemBase_Food
         return base.GridCell_UpdateDesc(desc);
     }
     #endregion
+    public override void InitFoodSetting(ItemLocalObj_Food foodItem)
+    {
+        foodItem.InitFoodSetting(FoodEatingWay.Bite, 2004);
+    }
     public override void OnHand_EatAction(ActorManager actor)
     {
         actor.hungryManager.AddFood(config_Food);
@@ -261,7 +272,7 @@ public class Item_3104 : ItemBase_Food
     {
         actor.hungryManager.AddFood(config_Food);
         actor.sanManager.SubSan(config_San);
-        actor.actionManager.TakeDamage(config_Hp, DamageState.RealDamage, null);
+        actor.actionManager.TakeDamage(config_Hp, DamageState.RealDamage, Vector2.zero, null);
         base.OnHand_EatAction(actor);
     }
 }
