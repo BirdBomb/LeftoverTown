@@ -58,31 +58,50 @@ Shader "Unlit/SpriteSliceAnim"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+            TEXTURE2D(_MaskTex);
+            SAMPLER(sampler_MaskTex);
             half4 _MainTex_ST;
             float4 _Color;
             half4 _RendererColor;
             float _Rows;
             float _Cols;
             float _Speed;
+            float4 _MainTex_TexelSize;
 
             Varyings CombinedShapeLightVertex(Attributes v)
             {
+                //Varyings o = (Varyings)0;
+                //UNITY_SETUP_INSTANCE_ID(v);
+                //UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+
+                //o.positionCS = TransformObjectToHClip(v.positionOS);
+                
+                //#if defined(DEBUG_DISPLAY)
+                //o.positionWS = TransformObjectToWorld(v.positionOS);
+                //#endif
+                
+                //o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+                //o.color = v.color * _Color * _RendererColor;
+                //return o;
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
+                // 不要缩放顶点位置，保持原始大小
                 o.positionCS = TransformObjectToHClip(v.positionOS);
-                
+    
                 #if defined(DEBUG_DISPLAY)
                 o.positionWS = TransformObjectToWorld(v.positionOS);
                 #endif
-                
+    
+                // 只变换 UV，不处理顶点
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
                 o.color = v.color * _Color * _RendererColor;
                 return o;
-            }
 
-            half4 CombinedShapeLightFragment(Varyings i) : SV_Target
+            }
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl" 
+            void GetSliceUV(float2 uv, out float2 outUV)
             {
                 float totalFrames = _Rows * _Cols;
                 float frame = floor(_Time.y * _Speed);
@@ -91,13 +110,40 @@ Shader "Unlit/SpriteSliceAnim"
                 float row = floor(frame / _Cols);
                 float col = fmod(frame, _Cols);
 
-                float2 cellSize = float2(1.0 / _Cols, 1.0 / _Rows);
+                // 翻转行
+                row = _Rows - 1 - row;
+
+                float2 cellSize   = float2(1.0 / _Cols, 1.0 / _Rows);
                 float2 cellOffset = float2(col, row) * cellSize;
 
-                float2 uv = i.uv;
-                uv = uv * cellSize + cellOffset;
+                // 关键：把 uv 从 [0,1] 映射到 [halfTexel, 1-halfTexel]
+                // 这样采样点永远不会碰到格子边界
+                float2 halfTexel = _MainTex_TexelSize.xy * 0.5;
+                float2 uvMin = cellOffset + halfTexel;
+                float2 uvMax = cellOffset + cellSize - halfTexel;
+                outUV = lerp(uvMin, uvMax, uv); 
+            }            
 
-                return i.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
+            half4 CombinedShapeLightFragment(Varyings i) : SV_Target
+            {
+                float2 uv;
+                GetSliceUV(i.uv, uv);
+
+
+                const half4 main = i.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
+                const half4 mask = SAMPLE_TEXTURE2D(_MaskTex, sampler_MaskTex, uv);
+
+                SurfaceData2D surfaceData;
+                InputData2D inputData;
+                InitializeSurfaceData(main.rgb, main.a, mask, surfaceData);
+
+                half4 finalColor = CombinedShapeLightShared(surfaceData, inputData);
+
+                finalColor.rgb = min(finalColor.rgb, 1.0);
+                return finalColor;
+
+
+                //return i.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
             }
             ENDHLSL
         }

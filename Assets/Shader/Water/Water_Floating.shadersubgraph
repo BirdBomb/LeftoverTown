@@ -1284,9 +1284,6 @@
             "m_Id": "cfb2fc2bf3bd4d298b3e4f9ea72d35de"
         },
         {
-            "m_Id": "734839e1736e43468ffa0a93ca6d7fef"
-        },
-        {
             "m_Id": "519f2dba115440bd86e614041ac73bcc"
         }
     ],
@@ -1552,10 +1549,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -705.83349609375,
-            "y": -221.66650390625,
-            "width": 209.33340454101563,
-            "height": 305.3333740234375
+            "x": -764.0,
+            "y": -227.33334350585938,
+            "width": 209.33331298828126,
+            "height": 305.3333435058594
         }
     },
     "m_Slots": [
@@ -1684,21 +1681,6 @@
         "e32": 0.0,
         "e33": 1.0
     }
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
-    "m_ObjectId": "734839e1736e43468ffa0a93ca6d7fef",
-    "m_Id": 1624868032,
-    "m_DisplayName": "Strenght",
-    "m_SlotType": 0,
-    "m_Hidden": false,
-    "m_ShaderOutputName": "_Strenght",
-    "m_StageCapability": 3,
-    "m_Value": 2.0,
-    "m_DefaultValue": 0.0,
-    "m_Labels": []
 }
 
 {

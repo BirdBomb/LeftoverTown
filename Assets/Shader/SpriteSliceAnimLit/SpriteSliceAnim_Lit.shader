@@ -77,7 +77,7 @@ Shader "Custom/SpriteSliceAnim_Lit"
             float _Speed;
             float4 _EmissionColor;
             float _EmissionStrength;
-
+            float4 _MainTex_TexelSize;
             #if USE_SHAPE_LIGHT_TYPE_0
             SHAPE_LIGHT(0)
             #endif
@@ -116,49 +116,55 @@ Shader "Custom/SpriteSliceAnim_Lit"
             }
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl"
-
-            half4 CombinedShapeLightFragment(Varyings i) : SV_Target
+            void GetSliceUV(float2 uv, out float2 outUV)
             {
                 float totalFrames = _Rows * _Cols;
                 float frame = floor(_Time.y * _Speed);
                 frame = fmod(frame, totalFrames);
-    
+
                 float row = floor(frame / _Cols);
                 float col = fmod(frame, _Cols);
-    
-                // 计算子图 UV 范围
-                float2 cellSize = float2(1.0 / _Cols, 1.0 / _Rows);
+
+                // 翻转行
+                row = _Rows - 1 - row;
+
+                float2 cellSize   = float2(1.0 / _Cols, 1.0 / _Rows);
                 float2 cellOffset = float2(col, row) * cellSize;
-    
-                // 原始 UV 映射到子图空间
-                float2 uv = i.uv;
-                uv = uv * cellSize + cellOffset;
+
+                // 关键：把 uv 从 [0,1] 映射到 [halfTexel, 1-halfTexel]
+                // 这样采样点永远不会碰到格子边界
+                float2 halfTexel = _MainTex_TexelSize.xy * 0.5;
+                float2 uvMin = cellOffset + halfTexel;
+                float2 uvMax = cellOffset + cellSize - halfTexel;
+                outUV = lerp(uvMin, uvMax, uv);
+            }            
+            half4 CombinedShapeLightFragment(Varyings i) : SV_Target
+            {
+                float2 uv;
+                GetSliceUV(i.uv, uv);
 
                 const half4 main = i.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
                 const half4 mask = SAMPLE_TEXTURE2D(_MaskTex, sampler_MaskTex, uv);
 
-
                 SurfaceData2D surfaceData;
                 InputData2D inputData;
-
                 InitializeSurfaceData(main.rgb, main.a, mask, surfaceData);
                 InitializeInputData(i.uv, i.lightingUV, inputData);
 
                 half4 finalColor = CombinedShapeLightShared(surfaceData, inputData);
 
-                // 计算自发光（可以 > 1）
                 float3 emission = surfaceData.albedo.rgb * _EmissionColor.rgb * _EmissionStrength;
-                // 基础颜色保持清晰（限制在0-1）
                 finalColor.rgb = min(finalColor.rgb, 1.0);
-                // 高亮层单独输出（用于Bloom）
-                float3 bloomLayer = max(0, emission - 0.9); // 只提取高亮部分
+                float3 bloomLayer = max(0, emission - 0.9);
                 finalColor.rgb += bloomLayer;
 
                 return finalColor;
             }
+
+            
+            
             ENDHLSL
         }
-
         Pass
         {
             Tags { "LightMode" = "NormalsRendering"}
@@ -242,7 +248,6 @@ Shader "Custom/SpriteSliceAnim_Lit"
             }
             ENDHLSL
         }
-
         Pass
         {
             Tags { "LightMode" = "UniversalForward" "Queue"="Transparent" "RenderType"="Transparent"}

@@ -852,20 +852,6 @@
         {
             "m_OutputSlot": {
                 "m_Node": {
-                    "m_Id": "715f7d49e7644c3eabebdb086d7a3348"
-                },
-                "m_SlotId": 1
-            },
-            "m_InputSlot": {
-                "m_Node": {
-                    "m_Id": "181312386273413b9bf452e5170d20cb"
-                },
-                "m_SlotId": 1
-            }
-        },
-        {
-            "m_OutputSlot": {
-                "m_Node": {
                     "m_Id": "7a0a9875972a4283972da5d613f16b02"
                 },
                 "m_SlotId": 0
@@ -1309,6 +1295,20 @@
                     "m_Id": "a6715e8be3364badb2137d3989f4aa83"
                 },
                 "m_SlotId": 0
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "d6a1a52c9a8c45cab51a68c59c4bf5f4"
+                },
+                "m_SlotId": 3
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "181312386273413b9bf452e5170d20cb"
+                },
+                "m_SlotId": 1
             }
         },
         {
@@ -6116,10 +6116,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -326.6666564941406,
-            "y": 1817.33349609375,
-            "width": 209.3333740234375,
-            "height": 305.3330078125
+            "x": -321.9999694824219,
+            "y": 1880.6668701171875,
+            "width": 209.33334350585938,
+            "height": 305.3331298828125
         }
     },
     "m_Slots": [
@@ -8631,7 +8631,7 @@
     "m_Hidden": false,
     "m_ShaderOutputName": "_Pixel",
     "m_StageCapability": 3,
-    "m_Value": 10.0,
+    "m_Value": 64.0,
     "m_DefaultValue": 0.0,
     "m_Labels": []
 }

@@ -35,7 +35,11 @@
         }
     ],
     "m_GroupDatas": [],
-    "m_StickyNoteDatas": [],
+    "m_StickyNoteDatas": [
+        {
+            "m_Id": "0b9a85c087f745bfac8fa79acd839436"
+        }
+    ],
     "m_Edges": [
         {
             "m_OutputSlot": {
@@ -137,6 +141,26 @@
     },
     "m_SubDatas": [],
     "m_ActiveTargets": []
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.StickyNoteData",
+    "m_ObjectId": "0b9a85c087f745bfac8fa79acd839436",
+    "m_Title": "CutG",
+    "m_Content": "提取把RGB通道里的绿色",
+    "m_TextSize": 0,
+    "m_Theme": 0,
+    "m_Position": {
+        "serializedVersion": "2",
+        "x": 134.00006103515626,
+        "y": -275.33331298828127,
+        "width": 200.0,
+        "height": 160.0
+    },
+    "m_Group": {
+        "m_Id": ""
+    }
 }
 
 {
