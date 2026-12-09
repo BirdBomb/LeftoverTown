@@ -10,7 +10,7 @@ public class MapModCreateEditor : Editor
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
-        if (GUILayout.Button("设置当前地图模块"))
+        if (GUILayout.Button("地图配置→modTileMap"))
         {
             MapModCreate mapModCreate = (MapModCreate)target;
             if (mapModCreate != null)
@@ -18,7 +18,7 @@ public class MapModCreateEditor : Editor
                 mapModCreate.SetMapMod();
             }
         }
-        if (GUILayout.Button("保存当前地图模块"))
+        if (GUILayout.Button("modTileMap→ScriptableObject"))
         {
             MapModCreate mapModCreate = (MapModCreate)target;
             if (mapModCreate != null)
