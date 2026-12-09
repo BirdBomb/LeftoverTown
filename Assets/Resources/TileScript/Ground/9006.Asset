@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6f994f0a262b8a4293827c6d8e9f2b6, type: 3}
+  m_Name: 9006
+  m_EditorClassIdentifier: 
+  config_Sprite: {fileID: 21300000, guid: dc294c4c101c9b148b7a9af37792a739, type: 3}
+  config_InstancedGameObject: {fileID: 5209698432444258495, guid: f78a806208ac0cc49bcd51c0a484b53e, type: 3}
+  config_Passable: 0
+  offset_Passable: 0
+  config_Drag: 99
+  offset_Drag: 0
+  tileID: 0
+  tilePos: {x: 0, y: 0, z: 0}
+  tileObj: {fileID: 0}
