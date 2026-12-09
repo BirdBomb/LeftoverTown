@@ -415,6 +415,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f93d3b402627d2a4ca09e0f50441a07d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  textMeshProUGUI: {fileID: 0}
   bool_Loop: 1
   dloat_Distance: 1
   float_ShakeDuration: 0.1
@@ -430,7 +431,6 @@ GameObject:
   - component: {fileID: 3565916745475562541}
   - component: {fileID: 1032128665078994473}
   - component: {fileID: 2411991706045255468}
-  - component: {fileID: 8707294078417857842}
   m_Layer: 5
   m_Name: TileUI_Dialog
   m_TagString: Untagged
@@ -486,36 +486,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2085238712720466970}
   m_CullTransparentMesh: 1
---- !u!114 &8707294078417857842
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2085238712720466970}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.39215687}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &2560417007911982547
 GameObject:
   m_ObjectHideFlags: 0
@@ -553,8 +523,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 896, y: 64}
+  m_AnchoredPosition: {x: -23.999987, y: -10}
+  m_SizeDelta: {x: 848, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3348682195189098599
 CanvasRenderer:
@@ -584,7 +554,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ccfc68b3705e74840ad0f4b8c2cfa2ee, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 89d6530c8a78b93459155eb4f2080f8d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -653,6 +623,7 @@ MonoBehaviour:
   panel: {fileID: 561011975299920191}
   button: {fileID: 3759387894547719262}
   localizeStringEvent: {fileID: 6558522324281454602}
+  shakeText: {fileID: 33768791448319351}
 --- !u!1 &2800696698918320140
 GameObject:
   m_ObjectHideFlags: 0
@@ -726,8 +697,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 144}
-  m_SizeDelta: {x: 896, y: 64}
+  m_AnchoredPosition: {x: -23.999987, y: 94}
+  m_SizeDelta: {x: 848, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3467768043799562572
 CanvasRenderer:
@@ -757,7 +728,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ccfc68b3705e74840ad0f4b8c2cfa2ee, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 89d6530c8a78b93459155eb4f2080f8d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -826,6 +797,7 @@ MonoBehaviour:
   panel: {fileID: 6233072642943268023}
   button: {fileID: 8073993361682206776}
   localizeStringEvent: {fileID: 5847570118675909393}
+  shakeText: {fileID: 1210857688372189182}
 --- !u!1 &3913596793840736976
 GameObject:
   m_ObjectHideFlags: 0
@@ -863,8 +835,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 72}
-  m_SizeDelta: {x: 896, y: 64}
+  m_AnchoredPosition: {x: -24, y: 42}
+  m_SizeDelta: {x: 848, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &361744444724972621
 CanvasRenderer:
@@ -894,7 +866,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ccfc68b3705e74840ad0f4b8c2cfa2ee, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 89d6530c8a78b93459155eb4f2080f8d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -963,6 +935,7 @@ MonoBehaviour:
   panel: {fileID: 9074077310623147307}
   button: {fileID: 2190488345804092237}
   localizeStringEvent: {fileID: 6000927332195279205}
+  shakeText: {fileID: 7432853313346064233}
 --- !u!1 &4058766278906777662
 GameObject:
   m_ObjectHideFlags: 0
@@ -998,10 +971,10 @@ RectTransform:
   - {fileID: 4507840946565533567}
   m_Father: {fileID: 7739533670591333996}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 86}
-  m_SizeDelta: {x: 896, y: 172}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 424, y: 86}
+  m_SizeDelta: {x: 848, y: 172}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4176033398191236128
 CanvasRenderer:
@@ -1031,7 +1004,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: f7066813caf1031468b26cebf0a43b58, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dcc4a07504ebd06408964ed5cf4696f0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1100,7 +1073,6 @@ GameObject:
   - component: {fileID: 1606283496965118726}
   - component: {fileID: 2795939919493910421}
   - component: {fileID: 5249077664245668292}
-  - component: {fileID: 7175624359920953302}
   m_Layer: 5
   m_Name: Info
   m_TagString: Untagged
@@ -1124,8 +1096,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -12, y: -4}
-  m_SizeDelta: {x: 840, y: 88}
+  m_AnchoredPosition: {x: 0, y: -22.999996}
+  m_SizeDelta: {x: 816, y: 126}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1606283496965118726
 CanvasRenderer:
@@ -1264,22 +1236,6 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
---- !u!114 &7175624359920953302
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6526322532309606308}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f93d3b402627d2a4ca09e0f50441a07d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  bool_Loop: 1
-  dloat_Distance: 1
-  float_ShakeDuration: 0.1
-  int_ShakeTime: 20
 --- !u!1 &7099677451836812257
 GameObject:
   m_ObjectHideFlags: 0
@@ -1317,7 +1273,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 12, y: 0}
-  m_SizeDelta: {x: 848, y: 56}
+  m_SizeDelta: {x: 824, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &912256516853154912
 CanvasRenderer:
@@ -1468,6 +1424,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f93d3b402627d2a4ca09e0f50441a07d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  textMeshProUGUI: {fileID: 3100273474472808557}
   bool_Loop: 1
   dloat_Distance: 1
   float_ShakeDuration: 0.1
@@ -1509,7 +1466,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 12, y: 0}
-  m_SizeDelta: {x: 848, y: 56}
+  m_SizeDelta: {x: 824, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6092753572919467872
 CanvasRenderer:
@@ -1660,6 +1617,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f93d3b402627d2a4ca09e0f50441a07d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  textMeshProUGUI: {fileID: 1136320480704813424}
   bool_Loop: 1
   dloat_Distance: 1
   float_ShakeDuration: 0.1
@@ -1701,7 +1659,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 12, y: 0}
-  m_SizeDelta: {x: 848, y: 56}
+  m_SizeDelta: {x: 824, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2112638680603075732
 CanvasRenderer:
@@ -1852,6 +1810,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f93d3b402627d2a4ca09e0f50441a07d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  textMeshProUGUI: {fileID: 1661751978550294170}
   bool_Loop: 1
   dloat_Distance: 1
   float_ShakeDuration: 0.1
