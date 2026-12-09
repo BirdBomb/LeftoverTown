@@ -23,19 +23,7 @@ public class BuildingObj_Home_Horse : BuildingObj_Manmade
         if (actor_Bind != null) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/Animal_Horse",
-
-            pos = transform.position,
-            callBack = ((actor) =>
-            {
-                actor_Bind = actor.GetComponent<ActorManager>();
-                actor_Bind.brainManager.ForState_SetHomePos(buildingTile.tilePos);
-                actor_Bind.brainManager.ForState_SetActivityPos(buildingTile.tilePos);
-            })
-        });
-        MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
-        {
-            name = "Actor/Vehicle_Raft",
+            id = 203,
 
             pos = transform.position,
             callBack = ((actor) =>

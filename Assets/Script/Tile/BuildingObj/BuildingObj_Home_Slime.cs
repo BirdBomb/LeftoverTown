@@ -23,7 +23,7 @@ public class BuildingObj_Home_Slime : BuildingObj_Manmade
         if (actor_Bind != null) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/Monster_Slime",
+            id = 300,
 
             pos = transform.position,
             callBack = ((actor) =>

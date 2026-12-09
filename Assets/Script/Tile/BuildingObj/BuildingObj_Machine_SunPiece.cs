@@ -5,16 +5,24 @@ using System.IO;
 using System.Text;
 using UniRx;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using WebSocketSharp;
 
 public class BuildingObj_SunPiece : BuildingObj_Manmade
 {
     public GameObject prefab_UI;
+    public Light2D light2D;
     protected GameObject obj_SingalUI_F;
     protected GameObject obj_SingalUI_Awake;
     protected GameObject obj_HighlightUI;
     protected TileUI_SunPiece tileUI_Bind;
     public BuildingData_SunPiece buildingData_SunPiece = new BuildingData_SunPiece();
+    public override void Start()
+    {
+        DOTween.To(() => light2D.intensity, x => light2D.intensity = x, 0.05f, 1)
+        .SetEase(Ease.InOutSine)              // 呼吸感用正弦缓动最自然
+        .SetLoops(-1, LoopType.Yoyo);         // 无限循环，来回渐变        base.Start();
+    }
     #region//信息更新与上传
     public override void All_OnRawDataUpdate()
     {

@@ -12,35 +12,13 @@ public class BuildingObj_RockMountains : BuildingObj
     public SpriteRenderer sprite_Body;
     public SpriteRenderer sprite_Top;
 
-    private Material material;
-    private System.Random random = new System.Random();
-    public override void Start()
-    {
-        material = new Material(sprite_Top.sharedMaterial);
-        sprite_Top.material = material;
-        base.Start();
-    }
     public override void All_OnDraw()
     {
         int index = IndexCalculator.GetIndex
             (MapManager.Instance.CheckAround_Building(buildingTile.tilePos, (int id) => { return id >= 1110 && id < 1120; }, DirectionType.Eight));
-
-        sprite_Body.sprite = bodyList[random.Next(0, bodyList.Count)].sprites[index];
-        sprite_Top.sprite = topList[random.Next(0, topList.Count)].sprites[index];
-
-
-
-        //if (new System.Random().Next(0, 2) == 0)
-        //{
-        //    sprite_Body.sprite = bodyList_0[index];
-        //    sprite_Top.sprite = topList_0[index];
-        //}
-        //else
-        //{
-        //    sprite_Body.sprite = bodyList_1[index];
-        //    sprite_Top.sprite = topList_0[index];
-        //}
-
+       
+        sprite_Body.sprite = bodyList[UnityEngine.Random.Range(0, bodyList.Count)].sprites[index];
+        sprite_Top.sprite = topList[UnityEngine.Random.Range(0, topList.Count)].sprites[index];
         base.All_OnDraw();
     }
     public override int Local_TakeDamage(int val, DamageState damageState, ActorNetManager from)
@@ -56,33 +34,25 @@ public class BuildingObj_RockMountains : BuildingObj
         }
     }
     #region//ÑÒÊ¯Ç½
-    public override void All_OnHpDown(int offset)
+    public override void All_Shake(float duraction)
     {
-        if (offset < 0)
-        {
-            AudioManager.Instance.Play3DEffect(3002, transform.position);
-            All_Flash();
-        }
-        All_Shake();
-    }
-    private void All_Shake()
-    {
-        transform.DOKill();
-        transform.localScale = Vector3.one;
-        transform.DOPunchScale(new Vector3(0.2f, -0.1f, 0), 0.2f).SetEase(Ease.InOutBack);
         GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_RockSplash");
         effect.transform.position = transform.position;
+        base.All_Shake(duraction);
     }
-    private Sequence sequence;
-    private void All_Flash()
+    public override void All_Flash(float duraction)
     {
-        float light = 1;
-        if (sequence != null) sequence.Kill();
-        sequence = DOTween.Sequence();
-        sequence.Insert(0,
-            DOTween.To(() => light, x => light = x, 0, 0.2f).SetEase(Ease.InOutSine));
-        sequence.OnUpdate(() =>
-        { material.SetFloat("_White", light); });
+        sprite_Body.DOKill();
+        sprite_Body.color = Color.red;
+        sprite_Body.DOColor(Color.white, duraction)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() => sprite_Body.color = Color.white);
+        sprite_Top.DOKill();
+        sprite_Top.color = Color.red;
+        sprite_Top.DOColor(Color.white, duraction)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() => sprite_Top.color = Color.white);
+        AudioManager.Instance.Play3DEffect(3002, transform.position);
     }
 
     public override void All_OnBroken()

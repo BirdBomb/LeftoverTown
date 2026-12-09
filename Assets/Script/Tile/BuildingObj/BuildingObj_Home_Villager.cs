@@ -7,7 +7,7 @@ using System.Text;
 
 public class BuildingObj_Home_Villager : BuildingObj_Supply
 {
-    private ActorManager actor_Bind = new ActorManager();
+    private List<ActorManager> list_Actors = new List<ActorManager>();
     public override void Start()
     {
         All_CreateActor();
@@ -15,17 +15,20 @@ public class BuildingObj_Home_Villager : BuildingObj_Supply
     }
     public void All_CreateActor()
     {
-        if (actor_Bind) return;
-        MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
+        if (list_Actors.Count > 0) return;
+        for (int i = 0; i < 3; i++)
         {
-            name = "Actor/NPC_Villager",
-            pos = transform.position,
-            callBack = ((actor) =>
+            MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
             {
-                actor_Bind = actor.GetComponent<ActorManager>();
-                actor.brainManager.ForState_SetHomePos(buildingTile.tilePos);
-                actor_Bind.brainManager.ForState_SetActivityPos(buildingTile.tilePos);
-            })
-        });
+                id = 100,
+                pos = transform.position,
+                callBack = ((actor) =>
+                {
+                    actor.brainManager.ForState_SetHomePos(buildingTile.tilePos);
+                    actor.brainManager.ForState_SetActivityPos(buildingTile.tilePos);
+                    list_Actors.Add(actor);
+                })
+            });
+        }
     }
 }

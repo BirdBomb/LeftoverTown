@@ -18,7 +18,7 @@ public class BuildingObj_Home_Chicken : BuildingObj_ResourcePoint
         if (actor_Bind) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/Animal_Chicken",
+            id =201,
             pos = transform.position,
             callBack = ((actor) =>
             {

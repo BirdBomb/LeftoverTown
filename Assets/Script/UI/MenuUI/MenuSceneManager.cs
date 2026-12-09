@@ -32,7 +32,7 @@ public class MenuSceneManager : MonoBehaviour
     {
         Array values = Enum.GetValues(typeof(GlobalTime));
         // 随机选择一个
-        GlobalTime randomState = (GlobalTime)values.GetValue(new System.Random().Next(values.Length));
+        GlobalTime randomState = (GlobalTime)values.GetValue(UnityEngine.Random.Range(0, values.Length));
         UpdateGlobalTime(randomState);
     }
     private void FixedUpdate()
@@ -414,8 +414,8 @@ public class MenuSceneManager : MonoBehaviour
     }
     private void CreateRaindrop()
     {
-        float x = new System.Random().Next(-100, 100) * 0.01f * ruin_RangeX + transform.position.x;
-        float y = new System.Random().Next(-100, 100) * 0.01f * ruin_RangeY + transform.position.y;
+        float x = UnityEngine.Random.Range(-1f, 1f) * ruin_RangeX + transform.position.x;
+        float y = UnityEngine.Random.Range(-1f, 1f) * ruin_RangeY + transform.position.y;
         LiquidManager.Instance.AddWave(new Vector2(x, y));
         //GameObject muzzleFire101 = PoolManager.Instance.GetEffectObj("Effect/Effect_WaterDrop_" + new System.Random().Next(0, 2));
         //muzzleFire101.transform.localScale = new Vector3(1 - (2 * new System.Random().Next(0, 2)), 1, 1);

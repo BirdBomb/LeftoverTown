@@ -30,60 +30,38 @@ public class BuildingObj_Machine_Cook : BuildingObj_Manmade
     private void All_OnUpdateSecond(GameEvent.GameEvent_All_UpdateSecond eventData)
     {
         buildingData_Machine_Cook.ReadCookFinishSign(out int gameTime_CookFinishTime);
-        buildingData_Machine_Cook.ReadItemFood(out ItemData itemData);
-        All_Fire(bool_RawReady && eventData.gameTime < gameTime_CookFinishTime);
-        if (bool_RawReady)
-        {
-            if (eventData.gameTime > gameTime_CookFinishTime)
-            {
-                if (WorldManager.Instance.gameNetManager.Object.HasStateAuthority && itemData.I == 0)
-                {
-                    State_Cook();
+        buildingData_Machine_Cook.ReadItemFood(out ItemData itemData_Food);
+        bool cooking = eventData.gameTime < gameTime_CookFinishTime;
 
-                }
-            }
-            else
-            {
-                if (tileUI_Bind != null)
-                {
-                    tileUI_Bind.PlayBarAnima(1 - (gameTime_CookFinishTime - eventData.gameTime) / (float)config_CookDuration);
-                }
-            }
-        }
+        All_Fire(cooking);
+        All_DrawInside(itemData_Food.I,cooking);
+        tileUI_Bind?.PlayPotClose(cooking);
+        tileUI_Bind?.PlayCounter(cooking ? gameTime_CookFinishTime - eventData.gameTime : config_CookDuration, cooking);
     }
     #region//信息更新与上传
     public override void All_OnRawDataUpdate()
     {
         buildingData_Machine_Cook.Deserialize(local_ByteData);
-        buildingData_Machine_Cook.ReadItemRaw0(out ItemData itemData_Raw0);
-        buildingData_Machine_Cook.ReadItemRaw1(out ItemData itemData_Raw1);
-        buildingData_Machine_Cook.ReadItemRaw2(out ItemData itemData_Raw2);
-        buildingData_Machine_Cook.ReadItemFood(out ItemData itemData_Food);
-        bool_RawReady = (itemData_Raw0.I != 0 && itemData_Raw1.I != 0 && itemData_Raw2.I != 0);
-        All_DrawInside(itemData_Food.I);
         tileUI_Bind?.DrawAllCell();
         base.All_OnRawDataUpdate();
     }
     public void TryToPush()
     {
-        WorldManager.Instance.GetTime_NowSecond(out int second);
-        buildingData_Machine_Cook.WriteCookFinishSign(config_CookDuration + second);
         All_PushData(buildingData_Machine_Cook.Serialize());
     }
     #endregion
     #region//烹任
-    private List<short> list_Raw = new List<short>() { };
-    private bool bool_RawReady = false;
-
-    private void State_Cook()
+    /// <summary>
+    /// 开始烹饪
+    /// </summary>
+    public void State_Cook()
     {
         buildingData_Machine_Cook.ReadItemRaw0(out ItemData itemData_Raw0);
         buildingData_Machine_Cook.ReadItemRaw1(out ItemData itemData_Raw1);
         buildingData_Machine_Cook.ReadItemRaw2(out ItemData itemData_Raw2);
-        list_Raw.Clear();
-        list_Raw.Add(itemData_Raw0.I);
-        list_Raw.Add(itemData_Raw1.I);
-        list_Raw.Add(itemData_Raw2.I);
+        buildingData_Machine_Cook.ReadCookFinishSign(out int gameTime_CookFinishTime);
+        WorldManager.Instance.GetTime_NowSecond(out int gameTime_Now);
+        if (gameTime_CookFinishTime > gameTime_Now || itemData_Raw0.I == 0 || itemData_Raw1.I == 0 || itemData_Raw2.I == 0) { return; }
 
         int foodID = CookConfigData.Cook(itemData_Raw0.I, itemData_Raw1.I, itemData_Raw2.I);
         itemData_Raw0 = new ItemData();
@@ -92,10 +70,13 @@ public class BuildingObj_Machine_Cook : BuildingObj_Manmade
 
         Type type = Type.GetType("Item_" + foodID.ToString());
         ((ItemBase)Activator.CreateInstance(type)).StaticAction_InitData((short)foodID, out ItemData itemData_Food);
+
         buildingData_Machine_Cook.WriteItemRaw0(itemData_Raw0);
         buildingData_Machine_Cook.WriteItemRaw1(itemData_Raw1);
         buildingData_Machine_Cook.WriteItemRaw2(itemData_Raw2);
         buildingData_Machine_Cook.WriteItemFood(itemData_Food);
+        buildingData_Machine_Cook.WriteCookFinishSign(config_CookDuration + gameTime_Now);
+
         TryToPush();
     }
     private void All_Fire(bool on)
@@ -105,7 +86,7 @@ public class BuildingObj_Machine_Cook : BuildingObj_Manmade
             obj_Fire.SetActive(on);
         }
     }
-    private void All_DrawInside(short id)
+    private void All_DrawInside(short id,bool cooking)
     {
         if (id > 0)
         {

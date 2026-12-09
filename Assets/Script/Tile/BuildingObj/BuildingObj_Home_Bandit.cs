@@ -19,7 +19,7 @@ public class BuildingObj_Home_Bandit : BuildingObj_Supply
         if (actor_Bind) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/NPC_Bandit",
+            id = 110,
             pos = transform.position,
             callBack = ((actor) =>
             {

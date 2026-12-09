@@ -18,7 +18,7 @@ public class BuildingObj_Home_TeethDog : BuildingObj_ResourcePoint
         if (actor_Bind != null) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/Animal_TeethDog",
+            id = 204,
             pos = transform.position,
             callBack = ((actor) =>
             {

@@ -9,16 +9,10 @@ public class BuildingObj_Wall : BuildingObj_Manmade
 {
     public List<BuildingSpriteList> bodyList;
     public List<BuildingSpriteList> topList;
+    public Sprite[] front_List;
     public SpriteRenderer sprite_Body;
     public SpriteRenderer sprite_Top;
-    private Material material;
-    private System.Random random = new System.Random();
-    public override void Start()
-    {
-        material = new Material(sprite_Body.sharedMaterial);
-        sprite_Body.material = material;
-        base.Start();
-    }
+    public SpriteRenderer sprite_Front;
     public override int Local_TakeDamage(int val, DamageState damageState, ActorNetManager from)
     {
         if (damageState == DamageState.AttackStructureDamage)
@@ -36,36 +30,33 @@ public class BuildingObj_Wall : BuildingObj_Manmade
     {
         int index =IndexCalculator.GetIndex
             (MapManager.Instance.CheckAround_Building(buildingTile.tilePos, (int id) => { return id == buildingTile.tileID; }, DirectionType.Eight));
-        sprite_Body.sprite = bodyList[random.Next(0, bodyList.Count)].sprites[index];
-        sprite_Top.sprite = topList[random.Next(0, topList.Count)].sprites[index];
+        sprite_Body.sprite = bodyList[UnityEngine.Random.Range(0, bodyList.Count)].sprites[index];
+        sprite_Top.sprite = topList[UnityEngine.Random.Range(0, topList.Count)].sprites[index];
+        if (MapManager.Instance.GetGround(buildingTile.tilePos + Vector3Int.down,out GroundTile tile) && tile.tileID < 2000)
+        {
+            sprite_Front.sprite = front_List[UnityEngine.Random.Range(0, front_List.Length)];
+            sprite_Front.enabled = true;
+        }
+        else
+        {
+            sprite_Front.enabled = false;
+        }
         base.All_OnDraw();
     }
     #endregion
     #region//Ãÿ–ß
-    public override void All_OnHpDown(int offset)
+    public override void All_Flash(float duraction)
     {
-        if (offset < 0)
-        {
-            All_Flash();
-        }
-        All_Shake();
-    }
-    private void All_Shake()
-    {
-        transform.DOKill();
-        transform.localScale = Vector3.one;
-        transform.DOPunchScale(new Vector3(0.2f, -0.1f, 0), 0.2f).SetEase(Ease.InOutBack);
-    }
-    private Sequence sequence;
-    private void All_Flash()
-    {
-        float light = 1;
-        if (sequence != null) sequence.Kill();
-        sequence = DOTween.Sequence();
-        sequence.Insert(0,
-            DOTween.To(() => light, x => light = x, 0, 0.2f).SetEase(Ease.InOutSine));
-        sequence.OnUpdate(() =>
-        { material.SetFloat("_White", light); });
+        sprite_Body.DOKill();
+        sprite_Body.color = Color.red;
+        sprite_Body.DOColor(Color.white, duraction)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() => sprite_Body.color = Color.white);
+        sprite_Top.DOKill();
+        sprite_Top.color = Color.red;
+        sprite_Top.DOColor(Color.white, duraction)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() => sprite_Top.color = Color.white);
     }
     #endregion
     #region//“ı”∞

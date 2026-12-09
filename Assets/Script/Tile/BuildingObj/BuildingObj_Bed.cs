@@ -138,7 +138,7 @@ public class BuildingObj_Bed : BuildingObj_Manmade
         {
             buildingData_Bed.WriteSleeper(who.actorNetManager.Object.Id);
             TryToPush();
-            who.actorNetManager.Local_AddBuff(1001, 0, buildingTile.tilePos);
+            who.buffManager.Local_AddBuff(new BuffData(1001, 0, buildingTile.tilePos));
             switch (bedFace) 
             {
                 case BedFace.Left:

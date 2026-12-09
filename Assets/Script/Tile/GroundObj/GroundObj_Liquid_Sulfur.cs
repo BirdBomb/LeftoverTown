@@ -1,0 +1,31 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class GroundObj_Liquid_Sulfur : GroundObj_Liquid
+{
+    public SpriteRenderer spriteRenderer_WaterSurface;
+    public SpriteRenderer spriteRenderer_Water;
+    public List<BuildingSpriteList> waterList;
+    public List<BuildingSpriteList> waterSurfaceList;
+    public ParticleSystem particleSystem_Bubbles;
+    public override void Draw(int seed = 0)
+    {
+        int index = IndexCalculator.GetIndex
+        (MapManager.Instance.CheckAround_Ground(groundTile.tilePos, (int id) => { return id == groundTile.tileID; }, DirectionType.Eight));
+        spriteRenderer_Water.sprite = waterList[Random.Range(0, waterList.Count)].sprites[index];
+        DrawSurface(index);
+        base.Draw();
+    }
+    private void DrawSurface(int index)
+    {
+        spriteRenderer_WaterSurface.sprite = waterSurfaceList[Random.Range(0, waterSurfaceList.Count)].sprites[index];
+        spriteRenderer_WaterSurface.color = new Color(1, 1, 1, Random.Range(5, 10) * 0.1f);
+        //spriteRenderer_WaterSurface.transform.localScale = new Vector3(random.Next(-1, 2), 1, 1);
+    }
+
+    private void DrawBubble(int index)
+    {
+        particleSystem_Bubbles.gameObject.SetActive((index != 8));
+    }
+}

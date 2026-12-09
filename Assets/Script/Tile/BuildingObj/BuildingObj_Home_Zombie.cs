@@ -21,45 +21,16 @@ public class BuildingObj_Home_Zombie : BuildingObj_Manmade
     private void All_CreateActor()
     {
         if (actor_Bind) return;
-        int random = new System.Random().Next(0, 100);
-        if (random < 100)
+        MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
+            id = 400,
+            pos = transform.position,
+            callBack = ((actor) =>
             {
-                name = "Actor/Zombie_Spray",
-                pos = transform.position,
-                callBack = ((actor) =>
-                {
-                    actor_Bind = actor.GetComponent<ActorManager>();
-                    actor_Bind.brainManager.ForState_SetHomePos(buildingTile.tilePos);
-                })
-            });
-        }
-        else if(random < 80)
-        {
-            MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
-            {
-                name = "Actor/Zombie_Spray",
-                pos = transform.position,
-                callBack = ((actor) =>
-                {
-                    actor_Bind = actor.GetComponent<ActorManager>();
-                    actor_Bind.brainManager.ForState_SetHomePos(buildingTile.tilePos);
-                })
-            });
-        }
-        else
-        {
-            MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
-            {
-                name = "Actor/Zombie_Runner",
-                pos = transform.position,
-                callBack = ((actor) =>
-                {
-                    actor_Bind = actor.GetComponent<ActorManager>();
-                    actor_Bind.brainManager.ForState_SetHomePos(buildingTile.tilePos);
-                })
-            });
-        }
+                actor_Bind = actor.GetComponent<ActorManager>();
+                actor_Bind.brainManager.ForState_SetHomePos(buildingTile.tilePos);
+                actor_Bind.brainManager.ForState_SetActivityPos(buildingTile.tilePos);
+            })
+        });
     }
 }

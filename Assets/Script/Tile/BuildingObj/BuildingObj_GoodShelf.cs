@@ -20,7 +20,6 @@ public class BuildingObj_GoodShelf : BuildingObj_Manmade
     protected GameObject obj_SingalUI_Awake;
     protected GameObject obj_HighlightUI;
     protected TileUI_GoodShelf tileUI_Bind;
-    private System.Random random = new System.Random();
     public BuildingData_GoodShelf buildingData_GoodShelf = new BuildingData_GoodShelf();
     public override void Start()
     {
@@ -53,7 +52,7 @@ public class BuildingObj_GoodShelf : BuildingObj_Manmade
         if (now >= buildingData_GoodShelf.ReadSignTime())
         {
             buildingData_GoodShelf.WriteSignTime(now + int_ResetTime);
-            buildingData_GoodShelf.WriteItemDataList(Tool_GetRandomItemList(LootItemConfigData.GetLootRandomConfig(buildingTile.tileID).Loot_List, random.Next(3, 6)));
+            buildingData_GoodShelf.WriteItemDataList(Tool_GetRandomItemList(LootItemConfigData.GetLootRandomConfig(buildingTile.tileID).Loot_List, UnityEngine.Random.Range(3, 6)));
             ForState_PushData(buildingData_GoodShelf.Serialize());
         }
     }

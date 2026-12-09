@@ -18,11 +18,12 @@ public class BuildingObj_Home_Banker : BuildingObj_Supply
         if (actor_Bind) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/NPC_Banker",
+            id = 109,
             pos = transform.position,
             callBack = ((actor) =>
             {
                 actor_Bind = actor.GetComponent<ActorManager>();
+                actor.brainManager.ForState_SetWorkPos(buildingTile.tilePos);
                 actor.brainManager.ForState_SetHomePos(buildingTile.tilePos);
                 actor.brainManager.ForState_SetActivityPos(buildingTile.tilePos);
             })

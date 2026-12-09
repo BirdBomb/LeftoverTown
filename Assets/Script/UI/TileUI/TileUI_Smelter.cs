@@ -5,21 +5,24 @@ using System.Collections.Generic;
 using System.Text;
 using UniRx;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class TileUI_Smelter : TileUI
 {
-    [SerializeField, Header("格子面板")]
-    private Transform transform_Panel;
-    [SerializeField, Header("燃料进度条")]
-    private Transform transform_FuelBar;
-    [SerializeField, Header("炼制进度条")]
-    private Transform transform_RefiningBar; 
-    [SerializeField, Header("炼制前")]
-    private UI_GridCell gridCell_RefiningBefore;
-    [SerializeField, Header("炼制后")]
-    private UI_GridCell gridCell_RefiningAfter;
-    [SerializeField, Header("炼制原料")]
-    private UI_GridCell gridCell_Fuel;
+    [Header("格子面板")]
+    public Transform transform_Panel;
+    [Header("燃料进度条")]
+    public Transform transform_FuelBar;
+    [Header("炼制进度条")]
+    public Transform transform_RefiningBar; 
+    [Header("炼制前")]
+    public UI_GridCell gridCell_RefiningBefore;
+    [Header("炼制后")]
+    public UI_GridCell gridCell_RefiningAfter;
+    [Header("炼制原料")]
+    public UI_GridCell gridCell_Fuel;
+    [Header("火焰")]
+    public Image image_Fire;
     private BuildingObj_Machine_Smelter buildingObj_Bind;
     private void Awake()
     {
@@ -30,6 +33,10 @@ public class TileUI_Smelter : TileUI
         transform_Panel.DOKill();
         transform_Panel.localScale = Vector3.one;
         transform_Panel.DOPunchScale(new Vector3(0.1f, -0.1f, 0), 0.1f);
+        image_Fire.DOKill();
+        image_Fire.color = Color.white;
+        image_Fire.DOColor(Color.red, 1f).SetLoops(-1, LoopType.Yoyo);
+        image_Fire.DOFade(0.25f, 1f).SetLoops(-1, LoopType.Yoyo);
         base.Show();
     }
     public override void Hide()
@@ -69,18 +76,24 @@ public class TileUI_Smelter : TileUI
         transform_FuelBar.DOKill();
         if (fuelBarMax <= 0) fuelBarMax = 60;
         float fuelVal = (nextFuelSign - lastTimeSign) % fuelBarMax;
+        image_Fire.gameObject.SetActive(fuelVal > 0);
         if (fuelVal > 0) 
         {
             float val = fuelVal / (float)fuelBarMax;
             if (val == 1) transform_FuelBar.localScale = new Vector3(1, 1, 1);
-            transform_FuelBar.DOScaleX(fuelVal / (float)fuelBarMax, 1f).SetEase(Ease.Linear); 
+            transform_FuelBar.DOScaleX(val, 1f).SetEase(Ease.Linear); 
         }
         else transform_FuelBar.transform.localScale = new Vector3(0, 1, 1);
 
         transform_RefiningBar.DOKill();
         if (refiningBarMax <= 0) refiningBarMax = 60;
         float refiningVal = (nextRefiningSign - lastTimeSign) % refiningBarMax;
-        if (refiningVal > 0) transform_RefiningBar.DOScaleY(1 - refiningVal / (float)refiningBarMax, 1f).SetEase(Ease.Linear);
+        if (refiningVal > 0)
+        {
+            float val = refiningVal / (float)refiningBarMax;
+            if (val == 1) transform_RefiningBar.localScale = new Vector3(1, 0, 1);
+            transform_RefiningBar.DOScaleY(1 - val, 1f).SetEase(Ease.Linear);
+        }
         else transform_RefiningBar.transform.localScale = new Vector3(1, 0, 1);
     }
     #region//炼制

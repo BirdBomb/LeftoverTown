@@ -166,31 +166,45 @@ public class BuildingObj_Chair : BuildingObj_Manmade
         {
             buildingData_Chair.WriteSitter(who.actorNetManager.Object.Id);
             TryToPush();
-            who.actorNetManager.Local_AddBuff(1002, 0, buildingTile.tilePos);
+            who.buffManager.Local_AddBuff(new BuffData(1002, 0, buildingTile.tilePos));
             switch (chairFace)
             {
                 case ChairFace.Left:
                     {
-                        who.actorNetManager.RPC_Local_SetNetworkTransform(transform.position + new Vector3(-0.15f, -0.05f, 0));
+                        who.actorNetManager.RPC_Local_SetNetworkTransform(transform.position + new Vector3(-0.1875f, 0.0625f, 0));
                         who.actorNetManager.RPC_Local_SetBodyAction((short)BodyActionType.SitToLeft, 1, transform.position);
                         break;
                     }
                 case ChairFace.Right:
                     {
-                        who.actorNetManager.RPC_Local_SetNetworkTransform(transform.position + new Vector3(0.15f, -0.05f, 0));
+                        who.actorNetManager.RPC_Local_SetNetworkTransform(transform.position + new Vector3(0.1875f, 0.0625f, 0));
                         who.actorNetManager.RPC_Local_SetBodyAction((short)BodyActionType.SitToRight, 1, transform.position);
                         break;
                     }
                 case ChairFace.Down:
                     {
-                        who.actorNetManager.RPC_Local_SetNetworkTransform(transform.position + new Vector3(0, -0.05f, 0));
-                        who.actorNetManager.RPC_Local_SetBodyAction((short)BodyActionType.SitToDown, 1, transform.position);
+                        who.actorNetManager.RPC_Local_SetNetworkTransform(transform.position + new Vector3(0, -0.0625f, 0));
+                        if (UnityEngine.Random.Range(0, 2) > 0)
+                        {
+                            who.actorNetManager.RPC_Local_SetBodyAction((short)BodyActionType.SitToRight, 1, transform.position);
+                        }
+                        else
+                        {
+                            who.actorNetManager.RPC_Local_SetBodyAction((short)BodyActionType.SitToLeft, 1, transform.position);
+                        }
                         break;
                     }
                 case ChairFace.Up:
                     {
                         who.actorNetManager.RPC_Local_SetNetworkTransform(transform.position + new Vector3(0, 0, 0));
-                        who.actorNetManager.RPC_Local_SetBodyAction((short)BodyActionType.SitToDown, 1, transform.position);
+                        if (UnityEngine.Random.Range(0, 2) > 0)
+                        {
+                            who.actorNetManager.RPC_Local_SetBodyAction((short)BodyActionType.SitToRight, 1, transform.position);
+                        }
+                        else
+                        {
+                            who.actorNetManager.RPC_Local_SetBodyAction((short)BodyActionType.SitToLeft, 1, transform.position);
+                        }
                         break;
                     }
             }

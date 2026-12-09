@@ -15,8 +15,12 @@ public class UI_BossInfo : SingleTon<UI_BossInfo>,ISingleTon
     {
         public Transform backGround;
         public Transform hpBar;
+        public Text armorText;
+        public Text resistanceText;
         public Text hpText;
+        public Text hpText_Back;
         public TextMeshProUGUI nameText;
+        public TextMeshProUGUI nameText_Back;
 
         [HideInInspector] public float activeTimer;
         [HideInInspector] public NetworkId networkId;
@@ -72,13 +76,13 @@ public class UI_BossInfo : SingleTon<UI_BossInfo>,ISingleTon
     /// <summary>
     /// 显示或更新Boss信息
     /// </summary>
-    public void Show(int Hp, int MaxHp, string Name, NetworkId networkId)
+    public void Show(int Hp, int MaxHp, int armor, int resistance, string Name, NetworkId networkId)
     {
         if (dic_NetworkIdToIndex.ContainsKey(networkId))
         {
             // 已存在的Boss，更新信息并重置计时器
             int index = dic_NetworkIdToIndex[networkId];
-            UpdateBar(index, Hp, MaxHp, Name);
+            UpdateBar(index, Hp, MaxHp, armor, resistance, Name);
             ResetBarTimer(index);
         }
         else
@@ -99,7 +103,7 @@ public class UI_BossInfo : SingleTon<UI_BossInfo>,ISingleTon
     /// <summary>
     /// 更新指定索引的Boss条信息
     /// </summary>
-    private void UpdateBar(int index, int Hp, int MaxHp, string Name)
+    private void UpdateBar(int index, int Hp, int MaxHp, int armor, int resistance, string Name)
     {
         if (index < 0 || index >= bossBars.Count) return;
 
@@ -108,10 +112,12 @@ public class UI_BossInfo : SingleTon<UI_BossInfo>,ISingleTon
         bar.currentMaxHp = MaxHp;
 
         // 更新文本
-        if (bar.hpText != null)
-            bar.hpText.text = $"{Hp}/{MaxHp}";
-        if (bar.nameText != null)
-            bar.nameText.text = Name;
+        bar.hpText.text = $"{Hp}/{MaxHp}";
+        bar.hpText_Back.text = $"{Hp}/{MaxHp}";
+        bar.nameText.text = Name;
+        bar.nameText_Back.text = Name;
+        bar.armorText.text = armor.ToString();
+        bar.resistanceText.text = resistance.ToString();
         // 更新血条
         if (bar.hpBar != null)
         {
@@ -331,7 +337,7 @@ public class UI_BossInfo : SingleTon<UI_BossInfo>,ISingleTon
     {
         if (dic_NetworkIdToIndex.TryGetValue(networkId, out int index))
         {
-            UpdateBar(index, newHp, newMaxHp, bossBars[index].nameText?.text ?? "");
+            //UpdateBar(index, newHp, newMaxHp, bossBars[index].nameText?.text ?? "");
             ResetBarTimer(index);
         }
     }

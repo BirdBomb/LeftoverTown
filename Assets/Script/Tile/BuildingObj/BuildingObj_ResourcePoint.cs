@@ -21,7 +21,6 @@ public class BuildingObj_ResourcePoint : BuildingObj_Manmade
     private float float_totalLootTime => int_BaseLootTime + int_IncrementLootTime * int_LootTime;
     private int int_LootTime;//·­ÕÒ´ÎÊý
     private Coroutine lootCoroutine;
-    private System.Random random = new System.Random();
     public override void Start()
     {
         MessageBroker.Default.Receive<GameEvent.GameEvent_All_UpdateHour>().Subscribe(All_OnHourUpdate).AddTo(this);
@@ -91,7 +90,7 @@ public class BuildingObj_ResourcePoint : BuildingObj_Manmade
     {
         if (tran_BarFillUI != null) tran_BarFillUI.localScale = new Vector3(0, 1, 1);
         int_LootTime += 1;
-        var data = Tool_GetRandomItem(LootItemConfigData.GetLootRandomConfig(buildingTile.tileID).Loot_List,random);
+        var data = Tool_GetRandomItem(LootItemConfigData.GetLootRandomConfig(buildingTile.tileID).Loot_List);
         MessageBroker.Default.Publish(new PlayerEvent.PlayerEvent_Local_ItemBag_Add()
         {
             itemData = data,

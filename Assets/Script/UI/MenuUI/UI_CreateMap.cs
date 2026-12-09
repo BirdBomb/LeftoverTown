@@ -41,7 +41,7 @@ public class UI_CreateMap : MonoBehaviour
     private MapTileTypeData floorTypeData = new MapTileTypeData();
     private MapCreate mapCreater_Bind = new MapCreate();
     private string mapSeed = "";
-    private string mapName;
+    private string mapName = "default";
     private string bind_MapInfoPath;
     private string bind_BuildingInfoPath;
     private string bind_BuildingTypePath;
@@ -86,8 +86,7 @@ public class UI_CreateMap : MonoBehaviour
         StringBuilder strRan = new StringBuilder();
         for (int i = 0; i < 12; i++)
         {
-            UnityEngine.Random.InitState(System.DateTime.Now.Second + i);
-            strRan.Append(chars[UnityEngine.Random.Range(0, 37)]);
+            strRan.Append(chars[RandomManager.Range(System.DateTime.Now.Second + i, 0, chars.Length)]);
         }
         mapSeed = strRan.ToString();
         input_MapSeed.text = mapSeed;

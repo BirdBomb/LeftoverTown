@@ -24,8 +24,7 @@ public class BuildingObj_Home_Rabbit : BuildingObj_Manmade
         if (actor_Bind != null) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/Animal_Rabbit",
-
+            id = 200,
             pos = transform.position,
             callBack = ((actor) =>
             {

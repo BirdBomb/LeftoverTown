@@ -26,6 +26,7 @@ public class UI_Console : MonoBehaviour
         btn_changeItemType_9000.onClick.AddListener(() => { ChangeItemType(9); });
         btn_changeBuildingType.onClick.AddListener(() => { ChangeBuildingType(); });
         btn_changeFloorType.onClick.AddListener(() => { ChangeFloorType(); });
+        btn_CreateActor.onClick.AddListener(() => { CreateActor(); });
         btn_Save.onClick.AddListener(() => 
         {
             MessageBroker.Default.Publish(new MapEvent.MapEvent_Local_SaveMapData()
@@ -177,6 +178,24 @@ public class UI_Console : MonoBehaviour
         if (data.State == ConsoleState.Floor)
         {
             ConsoleUIArchitecture.Interface.SendCommand(new ConsoleCommand_CreateFloor());
+        }
+    }
+    #endregion
+    #region//ÕÙ»½
+    [SerializeField, Header("½ÇÉ«ID")]
+    private TMP_InputField input_ActorID;
+    [SerializeField, Header("ÕÙ»½½ÇÉ«")]
+    private Button btn_CreateActor;
+    private void CreateActor()
+    {
+        ActorConfig actorConfig = ActorConfigData.GetActorConfig(int.Parse(input_ActorID.text));
+        ActorManager player = WorldActorManager.Instance.GetPlayer().actorManager_Bind;
+        if (player != null && actorConfig.ID > 0)
+        {
+            MessageBroker.Default.Publish(new PlayerEvent.PlayerEvent_Local_TrySpawnActor()
+            {
+                id = actorConfig.ID,
+            });
         }
     }
     #endregion

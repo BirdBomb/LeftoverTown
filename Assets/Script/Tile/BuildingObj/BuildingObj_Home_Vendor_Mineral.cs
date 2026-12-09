@@ -17,12 +17,13 @@ public class BuildingObj_Home_Vendor_Mineral : BuildingObj_Manmade
         if (actor_Bind != null) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/NPC_Vendor_Mineral",
+            id = 101,
             pos = transform.position,
             callBack = ((actor) =>
             {
                 actor_Bind = actor.GetComponent<ActorManager>();
                 actor_Bind.brainManager.ForState_SetHomePos(buildingTile.tilePos);
+                actor_Bind.brainManager.ForState_SetWorkPos(buildingTile.tilePos);
                 actor_Bind.brainManager.ForState_SetActivityPos(buildingTile.tilePos);
             })
         });

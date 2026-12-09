@@ -1,0 +1,78 @@
+using DG.Tweening;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class BuildingObj_Volcanic : BuildingObj
+{
+    public List<BuildingSpriteList> bodyList;
+    public List<BuildingSpriteList> topList;
+
+    public SpriteRenderer sprite_Body;
+    public SpriteRenderer sprite_Top;
+
+    public override void All_OnDraw()
+    {
+        int index = IndexCalculator.GetIndex
+            (MapManager.Instance.CheckAround_Building(buildingTile.tilePos, (int id) => { return id == buildingTile.tileID; }, DirectionType.Eight));
+
+        sprite_Body.sprite = bodyList[UnityEngine.Random.Range(0, bodyList.Count)].sprites[index];
+        sprite_Top.sprite = topList[UnityEngine.Random.Range(0, topList.Count)].sprites[index];
+        base.All_OnDraw();
+    }
+    public override int Local_TakeDamage(int val, DamageState damageState, ActorNetManager from)
+    {
+        if (damageState == DamageState.AttackBludgeoningDamage)
+        {
+            return base.Local_TakeDamage(val, damageState, from);
+        }
+        else
+        {
+            Local_IneffectiveDamage(damageState, from);
+            return 0;
+        }
+    }
+    #region//岩石墙
+    public override void All_Flash(float duraction)
+    {
+        sprite_Body.DOKill();
+        sprite_Body.color = Color.red;
+        sprite_Body.DOColor(Color.white, duraction)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() => sprite_Body.color = Color.white);
+        sprite_Top.DOKill();
+        sprite_Top.color = Color.red;
+        sprite_Top.DOColor(Color.white, duraction)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() => sprite_Top.color = Color.white);
+    }
+    public override void All_OnBroken()
+    {
+        AudioManager.Instance.Play3DEffect(3003, transform.position);
+        base.All_OnBroken();
+    }
+    public override void All_Broken()
+    {
+        if (WorldManager.Instance.gameNetManager.Object.HasStateAuthority)
+        {
+            State_CreateLootItem(Tool_GetFixedItemList(LootItemConfigData.GetLootFixedConfig(buildingTile.tileID).Loot_List));
+        }
+        base.All_Broken();
+    }
+    #endregion
+    #region//阴影
+    [Header("阴影启用")]
+    public bool bool_Shadow = false;
+    public PolygonCollider2D polyCollider;
+    public override void DrawShadow()
+    {
+        if (!bool_Shadow) return;
+        ShadowManager.Instance.AddPolygons((Vector2Int)buildingTile.tilePos, polyCollider);
+    }
+    public override void RemoveShadow()
+    {
+        if (!bool_Shadow) return;
+        ShadowManager.Instance.RemovePolygons((Vector2Int)buildingTile.tilePos);
+    }
+    #endregion
+}

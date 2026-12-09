@@ -30,6 +30,7 @@ public class BuildingTile : TileBase
         tileData.sprite = config_Sprite;
         tileData.gameObject = config_InstancedGameObject;
         tileData.color = Color.white;
+        tileData.flags |= TileFlags.InstantiateGameObjectRuntimeOnly;
         base.GetTileData(position, tilemap, ref tileData);
     }
     public void InitData(BuildingTile buildingTile, Vector3Int vector3Int, int id)
@@ -77,11 +78,11 @@ public class BuildingTile : TileBase
     /// ½ÇÉ«Õ¾ÔÚÍßÆ¬ÉÏ
     /// </summary>
     /// <param name="who"></param>
-    public virtual void StandOnTileByActor(ActorManager who)
+    public virtual void StandOnTileByActor(ActorManager who, bool standOn)
     {
         if (tileObj)
         {
-            tileObj.All_ActorStandOn(who);
+            tileObj.All_ActorStandOn(who, standOn);
         }
     }
     /// <summary>

@@ -17,7 +17,7 @@ public class BuildingObj_Home_Guard : BuildingObj_Manmade
         if (actor_Bind != null) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/NPC_Guard",
+            id = 105,
             pos = transform.position,
             callBack = ((actor) =>
             {

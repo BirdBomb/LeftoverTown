@@ -21,7 +21,7 @@ public class BuildingObj_Home_SpiderMachine : BuildingObj_Manmade
         if (actor_Bind) return;
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/Robot_SpiderThrow",
+            id = 500,
             pos = transform.position,
             callBack = ((actor) =>
             {
@@ -32,7 +32,7 @@ public class BuildingObj_Home_SpiderMachine : BuildingObj_Manmade
         });
         MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
         {
-            name = "Actor/Robot_SpiderFire",
+            id = 501,
             pos = transform.position,
             callBack = ((actor) =>
             {

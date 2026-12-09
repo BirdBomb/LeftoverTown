@@ -37,7 +37,8 @@ public class BuildingObj_Supply : BuildingObj_Box
         if (now>= buildingData_Box.ReadSignTime())
         {
             buildingData_Box.WriteSignTime(now + int_ResetTime);
-            buildingData_Box.WriteItemDataList(Tool_GetRandomItemList(LootItemConfigData.GetLootRandomConfig(buildingTile.tileID).Loot_List, new System.Random().Next(3, 6)));
+            buildingData_Box.WriteItemDataList(Tool_GetRandomItemList
+                (LootItemConfigData.GetLootRandomConfig(buildingTile.tileID).Loot_List, UnityEngine.Random.Range(3, 6)));
             All_TryToPush();
         }
     }

@@ -18,20 +18,24 @@ public class UI_GridCell : MonoBehaviour, IPointerClickHandler, IPointerEnterHan
 {
     [SerializeField, Header("图标图集")]
     private SpriteAtlas spriteAtlas_ItemIcon;
+    [SerializeField, Header("图标模糊图集")]
+    private SpriteAtlas spriteAtlas_ItemGlowIcon;
     [SerializeField, Header("背景图集")]
     private SpriteAtlas spriteAtlas_ItemBG;
     [SerializeField, Header("图标背景")]
     private Image image_IconBG;
+    [SerializeField, Header("质量背景")]
+    private Image image_QualityBG;
     [SerializeField, Header("图标主要")]
     private Image image_IconMain;
+    [SerializeField, Header("图标辉光")]
+    private Image image_IconGlow;
     [SerializeField, Header("冷冻遮罩")]
     private Image image_IconMask;
     [SerializeField, Header("角标")]
     private Text text_CornerMark;
-    [SerializeField, Header("滑动条背景")]
-    private Transform panel_Bar;
-    [SerializeField, Header("滑动条填充")]
-    private Image image_Bar;
+    [SerializeField, Header("新鲜度")]
+    private Image image_Freshness;
     private bool bool_Pointing = false;
     private bool bool_Showing = false;
 
@@ -81,12 +85,8 @@ public class UI_GridCell : MonoBehaviour, IPointerClickHandler, IPointerEnterHan
         if (_bindItemBase == null || _bindItemBase.itemData.I != data.I)
         {
             CreateItemBase(data, itemPath_Bind);
-            UpdateItemBase(data);
         }
-        else
-        {
-            UpdateItemBase(data);
-        }
+        UpdateItemBase(data);
         return _bindItemBase;
     }
     /// <summary>
@@ -129,18 +129,44 @@ public class UI_GridCell : MonoBehaviour, IPointerClickHandler, IPointerEnterHan
     /// <summary>
     /// 绘制格子
     /// </summary>
-    /// <param name="mainIcon"></param>
-    /// <param name="childIcon"></param>
-    /// <param name="backGround"></param>
-    /// <param name="name"></param>
+    /// <param name="id"></param>
+    /// <param name="bgLevel"></param>
+    /// <param name="qualityLevel"></param>
     /// <param name="info"></param>
-    public void DrawCell(string mainIcon, string backGround, string info)
+    /// <param name="infoColor"></param>
+    public void DrawCell(short id, int rarityLevel = 0, int qualityLevel = -1, string info = "")
     {
         bool_Showing = true;
         image_IconBG.gameObject.SetActive(true);
-        image_IconMain.sprite = spriteAtlas_ItemIcon.GetSprite(mainIcon);
-        image_IconBG.sprite = spriteAtlas_ItemBG.GetSprite(backGround);
+        image_IconMain.sprite = spriteAtlas_ItemIcon.GetSprite($"Item_{id}");
+        image_IconGlow.sprite = spriteAtlas_ItemGlowIcon.GetSprite($"Item_{id}");
+        image_IconGlow.color = DrawColor(rarityLevel);
+        image_IconBG.sprite = spriteAtlas_ItemBG.GetSprite($"ItemBG_{rarityLevel}");
+        image_QualityBG.sprite = spriteAtlas_ItemBG.GetSprite($"ItemQuality_{qualityLevel}");
         text_CornerMark.text = info;
+        text_CornerMark.color = new Color(0.6f, 0.6f, 0.6f);
+    }
+    private Color DrawColor(int colorLevel)
+    {
+        Color glowColor;
+        switch (colorLevel)
+        {
+            case 0:
+                glowColor = new Color(0.3f, 0.1f, 0.1f, 1); break;
+            case 1:
+                glowColor = new Color(0.25f, 0.6f, 0.07f, 1); break;
+            case 2:
+                glowColor = new Color(0f, 0.5f, 0.575f, 1); break;
+            case 3:
+                glowColor = new Color(0.96f, 0.19f, 0.4f, 1); break;
+            case 4:
+                glowColor = new Color(1, 0.5f, 0, 1); break;
+            case 5:
+                glowColor = new Color(1, 0, 0, 1); break;
+            default:
+                glowColor = new Color(1, 1, 1, 1); break;
+        }
+        return glowColor;
     }
     /// <summary>
     /// 设置格子
@@ -163,15 +189,16 @@ public class UI_GridCell : MonoBehaviour, IPointerClickHandler, IPointerEnterHan
     /// <summary>
     /// 清空格子
     /// </summary>
-    public void CleanCell()
+    private void CleanCell()
     {
         bool_Showing = false;
         text_CornerMark.text = "";
         str_itemInfo = "";
         image_IconMain.sprite = spriteAtlas_ItemIcon.GetSprite("Item_Default");
+        image_IconGlow.sprite = spriteAtlas_ItemGlowIcon.GetSprite("Item_Default");
+        image_QualityBG.sprite = spriteAtlas_ItemBG.GetSprite("ItemQuality_-1");
         image_IconBG.gameObject.SetActive(false);
-        panel_Bar.gameObject.SetActive(false);
-        image_Bar.transform.localScale = Vector3.one;
+        image_Freshness.gameObject.SetActive(false);
         if (bool_Pointing)
         {
             MessageBroker.Default.Publish(new UIEvent.UIEvent_HidenfoTextUI()
@@ -189,15 +216,11 @@ public class UI_GridCell : MonoBehaviour, IPointerClickHandler, IPointerEnterHan
         image_IconMask.gameObject.SetActive(freeze);
     }
     #endregion
-    #region//滑动条
-    public void SetSliderVal(float val)
+    #region//新鲜度
+    public void SetFreshnessColor(Color color,float val)
     {
-        panel_Bar.gameObject.SetActive(true);
-        image_Bar.transform.localScale = new Vector3(val, 1, 1);
-    }
-    public void SetSliderColor(Color color)
-    {
-        image_Bar.color = color;
+        image_Freshness.gameObject.SetActive(true);
+        image_Freshness.color = color;
     }
     #endregion
     #region//UI交互

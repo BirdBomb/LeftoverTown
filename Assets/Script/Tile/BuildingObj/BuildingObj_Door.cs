@@ -6,8 +6,10 @@ using UnityEngine;
 public class BuildingObj_Door : BuildingObj_Manmade
 {
     public Transform trans_Root;
+    public GameObject gameObject_Door_H_Top;
     public GameObject gameObject_Door_H_Close;
     public GameObject gameObject_Door_H_Open;
+    public GameObject gameObject_Door_V_Top; 
     public GameObject gameObject_Door_V_Close;
     public GameObject gameObject_Door_V_Open;
     [Header("ÒõÓ°ÆôÓÃ")]
@@ -34,12 +36,17 @@ public class BuildingObj_Door : BuildingObj_Manmade
     }
     private void ChangeDoorDir()
     {
-        Around around = MapManager.Instance.CheckAround_Building(buildingTile.tilePos, (int id) => { return id > 0; }, DirectionType.Four);
+        Around around = MapManager.Instance.CheckAround_Building(buildingTile.tilePos, (int id) => 
+        {
+            return BuildingConfigData.GetBuildingConfig(id).Building_Type == BuildingType.Structure;
+        }, DirectionType.Four);
+        gameObject_Door_V_Top?.SetActive(around.U && around.D);
+        gameObject_Door_H_Top?.SetActive(around.L && around.R);
         if (around.U && around.D)
         {
             doorDir = DoorDir.V;
         }
-        else
+        else if (around.L && around.R)
         {
             doorDir = DoorDir.H;
         }

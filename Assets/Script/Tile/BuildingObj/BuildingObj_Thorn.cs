@@ -7,16 +7,13 @@ using UnityEngine;
 public class BuildingObj_Thorn : BuildingObj
 {
     public SpriteRenderer spriteRenderer;
-    private Material material;
     [Header("æ£º¨…À∫¶")]
     public short short_Damage;
     [Header("æ£º¨Õº∆¨")]
     public Sprite[] sprites_State0;
     public override void Start()
     {
-        material = new Material(spriteRenderer.sharedMaterial);
-        spriteRenderer.sprite = sprites_State0[new System.Random().Next(0, sprites_State0.Length)];
-        spriteRenderer.material = material;
+        spriteRenderer.sprite = sprites_State0[Random.Range(0, sprites_State0.Length)];
         base.Start();
     }
     public override int Local_TakeDamage(int val, DamageState damageState, ActorNetManager from)
@@ -32,32 +29,6 @@ public class BuildingObj_Thorn : BuildingObj
         }
     }
     #region//∑Ω∑®
-    public override void All_OnHpDown(int offset)
-    {
-        if (offset < 0)
-        {
-            AudioManager.Instance.Play3DEffect(3000, transform.position);
-            All_Flash();
-        }
-        All_Shake();
-    }
-    private void All_Shake()
-    {
-        transform.DOKill();
-        transform.localScale = Vector3.one;
-        transform.DOPunchScale(new Vector3(0.2f, -0.1f, 0), 0.2f).SetEase(Ease.InOutBack);
-    }
-    private Sequence sequence;
-    private void All_Flash()
-    {
-        float light = 1;
-        if (sequence != null) sequence.Kill();
-        sequence = DOTween.Sequence();
-        sequence.Insert(0,
-            DOTween.To(() => light, x => light = x, 0, 0.2f).SetEase(Ease.InOutSine));
-        sequence.OnUpdate(() =>
-        { material.SetFloat("_White", light); });
-    }
     public override void All_OnBroken()
     {
         AudioManager.Instance.Play3DEffect(3000, transform.position);
@@ -71,17 +42,9 @@ public class BuildingObj_Thorn : BuildingObj
         }
         base.All_Broken();
     }
-    public override void All_ActorStandOn(ActorManager actor)
+    public override bool All_ActorFaraway(ActorManager actor)
     {
-        if (actor.actorAuthority.isLocal)
-        {
-            GameObject effect = PoolManager.Instance.GetEffectObj("Effect/Effect_Impact");
-            effect.GetComponent<Effect_Impact>().PlayPiercing(actor.transform.position - transform.position);
-            effect.transform.position = actor.transform.position;
-
-            actor.actionManager.TakeDamage(short_Damage, DamageState.AttackPiercingDamage, null);
-        }
-        base.All_ActorStandOn(actor);
+        return base.All_ActorFaraway(actor);
     }
     #endregion
 }

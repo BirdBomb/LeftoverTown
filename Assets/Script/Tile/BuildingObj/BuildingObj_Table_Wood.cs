@@ -4,35 +4,16 @@ using UnityEngine;
 
 public class BuildingObj_Table_Wood : BuildingObj_Table
 {
-    [SerializeField]
-    private SpriteRenderer spriteRenderer;
-    [SerializeField]
-    private Sprite sprite_L;
-    [SerializeField]
-    private Sprite sprite_M;
-    [SerializeField]
-    private Sprite sprite_R;
-    [SerializeField]
-    private Sprite sprite_S;
+
+    public List<BuildingSpriteList> spriteList;
+    public SpriteRenderer sprite_Table;
+
+
     public override void All_OnDraw()
     {
-        Around around = MapManager.Instance.CheckAround_Building(buildingTile.tilePos, (int id) => { return id == buildingTile.tileID; }, DirectionType.Four);
-        if (around.R && around.L)
-        {
-            spriteRenderer.sprite = sprite_M;
-        }
-        else if (around.R)
-        {
-            spriteRenderer.sprite = sprite_L;
-        }
-        else if (around.L)
-        {
-            spriteRenderer.sprite = sprite_R;
-        }
-        else
-        {
-            spriteRenderer.sprite = sprite_S;
-        }
+        int index = IndexCalculator.GetIndex
+            (MapManager.Instance.CheckAround_Building(buildingTile.tilePos, (int id) => { return id == buildingTile.tileID; }, DirectionType.Eight));
+        sprite_Table.sprite = spriteList[UnityEngine.Random.Range(0, spriteList.Count)].sprites[index];
         base.All_OnDraw();
     }
 }

@@ -24,7 +24,6 @@ public class BuildingObj_Machine_Digger : BuildingObj_Machine_ByFuel
     private TileUI_Digger tileUI_Bind;
 
     public BuildingData_Machine_Digger buildingData_Machine_Digger = new BuildingData_Machine_Digger();
-    private System.Random random = new System.Random();
 
     public override void AllClinet_OnSecondUpdate(GameEvent.GameEvent_All_UpdateSecond eventData)
     {
@@ -69,7 +68,7 @@ public class BuildingObj_Machine_Digger : BuildingObj_Machine_ByFuel
         {
             energy = Mathf.Max(0, energy - int_DigTime);
             digCompeletSign += int_DigTime;
-            var itemData = Tool_GetRandomItem(LootItemConfigData.GetLootRandomConfig(buildingTile.tileID).Loot_List, random);
+            var itemData = Tool_GetRandomItem(LootItemConfigData.GetLootRandomConfig(buildingTile.tileID).Loot_List);
             GameToolManager.Instance.PutInItemList(itemDatas, itemData, 0, 5, out _);
         }
         buildingData_Machine_Digger.WriteItemDataList(itemDatas);

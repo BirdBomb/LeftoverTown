@@ -18,7 +18,6 @@ public class BuildingObj_RockBed : BuildingObj
     }
     public override void Start()
     {
-        InitializeMaterial();
         SubscribeToEvents();
         LoadInitialState();
         base.Start();
@@ -46,18 +45,9 @@ public class BuildingObj_RockBed : BuildingObj
     private RockState rockState_Now;
     public BuildingData_RockBed buildingData_RockBed = new BuildingData_RockBed();
     private Sequence sequence;
-    private Material material;
     #endregion
 
     #region 初始化
-    private void InitializeMaterial()
-    {
-        if (spriteRenderer != null)
-        {
-            material = new Material(spriteRenderer.sharedMaterial);
-            spriteRenderer.material = material;
-        }
-    }
     public virtual void SubscribeToEvents()
     {
         MessageBroker.Default.Receive<GameEvent.GameEvent_All_UpdateHour>()
@@ -141,13 +131,6 @@ public class BuildingObj_RockBed : BuildingObj
             TryToPush();
         }
     }
-    public override void All_OnHpDown(int offset)
-    {
-        if (offset < 0)
-        {
-            PlayHurtEffect();
-        }
-    }
     #endregion
     #region 生长计算
     public void All_OnHourUpdated(GameEvent.GameEvent_All_UpdateHour eventData)
@@ -206,19 +189,19 @@ public class BuildingObj_RockBed : BuildingObj
     {
         Local_SetHp(int.MaxValue);
         PlayStateChangeAnimation();
-        spriteRenderer.sprite = sprites_RockBase[new System.Random().Next(0, sprites_RockBase.Length)];
+        spriteRenderer.sprite = sprites_RockBase[UnityEngine.Random.Range(0, sprites_RockBase.Length)];
     }
     public virtual void All_ConfigureOpenState()
     {
         Local_SetHp(int_RockHp);
         PlayStateChangeAnimation();
-        spriteRenderer.sprite = sprites_RockOpen[new System.Random().Next(0, sprites_RockOpen.Length)];
+        spriteRenderer.sprite = sprites_RockOpen[UnityEngine.Random.Range(0, sprites_RockOpen.Length)];
     }
     public virtual void All_ConfigureCompleteState()
     {
         Local_SetHp(int_RockHp);
         PlayStateChangeAnimation();
-        spriteRenderer.sprite = sprites_RockComplete[new System.Random().Next(0, sprites_RockComplete.Length)];
+        spriteRenderer.sprite = sprites_RockComplete[UnityEngine.Random.Range(0, sprites_RockComplete.Length)];
     }
 
     #endregion
@@ -228,21 +211,6 @@ public class BuildingObj_RockBed : BuildingObj
         transform.DOKill();
         transform.localScale = Vector3.one;
         transform.DOPunchScale(new Vector3(0.1f, 0.1f, 0), 0.1f);
-    }
-    private void PlayHurtEffect()
-    {
-        transform.DOKill();
-        transform.localScale = Vector3.one;
-        transform.DOPunchScale(new Vector3(0.2f, -0.1f, 0), 0.2f).SetEase(Ease.InOutBack);
-
-        AudioManager.Instance.Play3DEffect(3002, transform.position);
-        float light = 1;
-        if (sequence != null) sequence.Kill();
-        sequence = DOTween.Sequence();
-        sequence.Insert(0,
-            DOTween.To(() => light, x => light = x, 0, 0.2f).SetEase(Ease.InOutSine));
-        sequence.OnUpdate(() =>
-        { material.SetFloat("_White", light); });
     }
     private void PlayBrokenEffect()
     {

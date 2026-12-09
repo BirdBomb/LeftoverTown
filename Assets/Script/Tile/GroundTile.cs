@@ -13,9 +13,9 @@ public class GroundTile : TileBase
     [SerializeField, Header("地块实例")]
     public GameObject config_InstancedGameObject;
     [SerializeField, Header("通行")]
-    public bool config_Pass;
+    public bool config_Passable;
     [HideInInspector]
-    public bool offset_Pass;
+    public bool offset_Passable;
     [SerializeField, Header("阻力")]
     public int config_Drag;
     [HideInInspector]
@@ -34,12 +34,13 @@ public class GroundTile : TileBase
         tileData.gameObject = config_InstancedGameObject;
         tileData.color = Color.white;
         tileData.transform = Matrix4x4.identity;
+        tileData.flags |= TileFlags.InstantiateGameObjectRuntimeOnly;
     }
     public void InitData(GroundTile groundTile,Vector3Int vector3Int,int id)
     {
         config_InstancedGameObject = groundTile.config_InstancedGameObject;
-        config_Pass = groundTile.config_Pass;
-        offset_Pass = groundTile.config_Pass;
+        config_Passable = groundTile.config_Passable;
+        offset_Passable = groundTile.config_Passable;
         config_Drag = groundTile.config_Drag;
         offset_Drag = groundTile.config_Drag;
         tilePos = vector3Int;

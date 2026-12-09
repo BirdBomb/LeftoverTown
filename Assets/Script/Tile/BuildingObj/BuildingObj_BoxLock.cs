@@ -18,7 +18,6 @@ public class BuildingObj_BoxLock : BuildingObj_Box
     public int int_UnLockPro;
     #endregion
     private Coroutine coroutine_Unlock;
-    private System.Random random = new System.Random();
     #region ÐÅÏ¢½»»¥
     public override void All_OnRawDataUpdate()
     {
@@ -88,8 +87,8 @@ public class BuildingObj_BoxLock : BuildingObj_Box
 
 
 
-            buildingData_Box.WriteLock(random.Next(0, 99) >= All_CalculateUnlockPro());
-            buildingData_Box.WriteItemDataList(Tool_GetRandomItemList(LootItemConfigData.GetLootRandomConfig(2908).Loot_List, new System.Random().Next(3, 6)));
+            buildingData_Box.WriteLock(UnityEngine.Random.Range(0, 99) >= All_CalculateUnlockPro());
+            buildingData_Box.WriteItemDataList(Tool_GetRandomItemList(LootItemConfigData.GetLootRandomConfig(2908).Loot_List, UnityEngine.Random.Range(3, 6)));
             All_TryToPush();
 
             OpenOrCloseUI(!buildingData_Box.ReadLock());

@@ -17,7 +17,7 @@ public class BuildingObj_Home_Guide : BuildingObj_Manmade
         {
             MessageBroker.Default.Publish(new GameEvent.GameEvent_State_SpawnActor()
             {
-                name = "Actor/SpecialNPC_Guide",
+                id = 700,
                 pos = transform.position,
                 callBack = ((actor) =>
                 {

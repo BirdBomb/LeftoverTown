@@ -72,7 +72,7 @@ public class TileUI_Home_ZombieHook : TileUI
             });
             MessageBroker.Default.Publish(new GameEvent.GameEvent_Local_SpawnActor()
             {
-                name = "Actor/Zombie_Hook",
+                id = 900,
                 pos = buildingObj_Bind.transform.position + Vector3.up * 2,
             });
             buildingObj_Bind.buildingData_Home_ZombieHook.WriteUseableTime(gameTime_Now + buildingObj_Bind.int_UseableWait);

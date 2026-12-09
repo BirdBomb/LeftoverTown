@@ -84,7 +84,7 @@ public class BuildingObj : MonoBehaviour
     /// <summary>
     /// 角色站在
     /// </summary>
-    public virtual void All_ActorStandOn(ActorManager actor)
+    public virtual void All_ActorStandOn(ActorManager actor, bool standOn)
     {
 
     }
@@ -131,6 +131,11 @@ public class BuildingObj : MonoBehaviour
                     offset = new Vector3(0.5f, 0.5f, 0);
                     break;
                 }
+            case AreaSize._3X2:
+                {
+                    offset = new Vector3(0, 1f, 0);
+                    break;
+                }
             case AreaSize._3X3:
                 {
                     offset = new Vector3(0, 1f, 0);
@@ -163,6 +168,11 @@ public class BuildingObj : MonoBehaviour
             case AreaSize._2X2:
                 {
                     size = "HighlightUI_2x2";
+                    break;
+                }
+            case AreaSize._3X2:
+                {
+                    size = "HighlightUI_3x3";
                     break;
                 }
             case AreaSize._3X3:
@@ -235,17 +245,16 @@ public class BuildingObj : MonoBehaviour
         {
             weightCount += (int)lootInfos[i].Weight;
         }
-        System.Random rand = new System.Random();
         for (int c = 0; c < count; c++)
         {
             int temp = 0;
             for (int i = 0; i < lootInfos.Length; i++)
             {
-                int random = rand.Next(0, weightCount);
+                int random = UnityEngine.Random.Range(0, weightCount);
                 temp += (int)lootInfos[i].Weight;
                 if (random < temp)
                 {
-                    lootItemDatas.Add(Tool_CreateItemData(lootInfos[i].ID, (short)new System.Random().Next(lootInfos[i].CountMin, lootInfos[i].CountMax + 1)));
+                    lootItemDatas.Add(Tool_CreateItemData(lootInfos[i].ID, (short)UnityEngine.Random.Range(lootInfos[i].CountMin, lootInfos[i].CountMax + 1)));
                     break;
                 }
             }
@@ -253,7 +262,7 @@ public class BuildingObj : MonoBehaviour
         return lootItemDatas;
 
     }
-    public virtual ItemData Tool_GetRandomItem(LootRandomInfo[] lootInfos,System.Random random)
+    public virtual ItemData Tool_GetRandomItem(LootRandomInfo[] lootInfos)
     {
         if (lootInfos == null) return new ItemData();
         short id = 0;
@@ -266,12 +275,12 @@ public class BuildingObj : MonoBehaviour
         }
         for (int i = 0; i < lootInfos.Length; i++)
         {
-            var val = random.Next(0, weightCount);
+            var val = UnityEngine.Random.Range(0, weightCount);
             temp += (int)lootInfos[i].Weight;
             if (val < temp)
             {
                 id = lootInfos[i].ID;
-                count = (short)random.Next(lootInfos[i].CountMin, lootInfos[i].CountMax + 1);
+                count = (short)UnityEngine.Random.Range(lootInfos[i].CountMin, lootInfos[i].CountMax + 1);
                 break;
             }
         }
@@ -283,7 +292,7 @@ public class BuildingObj : MonoBehaviour
         if (lootInfos == null) return lootItemDatas;
         for (int i = 0; i < lootInfos.Length; i++)
         {
-            lootItemDatas.Add(Tool_CreateItemData(lootInfos[i].ID, (short)new System.Random().Next(lootInfos[i].CountMin, lootInfos[i].CountMax + 1)));
+            lootItemDatas.Add(Tool_CreateItemData(lootInfos[i].ID, (short)UnityEngine.Random.Range(lootInfos[i].CountMin, lootInfos[i].CountMax + 1)));
         }
         Debug.Log(lootItemDatas.Count);
         return lootItemDatas;
@@ -344,13 +353,6 @@ public class BuildingObj : MonoBehaviour
     /// </summary>
     public virtual void Local_IneffectiveDamage(DamageState damageState, ActorNetManager from)
     {
-        if (from.actorManager_Local.actorAuthority.isPlayer)
-        {
-            //MessageBroker.Default.Publish(new PlayerEvent.PlayerEvent_Local_SendText()
-            //{
-            //    text = "我应该换个工具",
-            //});
-        }
         Local_ChangeHp(0);
     }
     /// <summary>
@@ -450,9 +452,11 @@ public class BuildingObj : MonoBehaviour
     /// <param name="offset"></param>
     public virtual void All_OnHpDown(int offset)
     {
-        transform.DOKill();
-        transform.localScale = Vector3.one;
-        transform.DOPunchScale(new Vector3(0.2f, -0.1f, 0), 0.2f).SetEase(Ease.InOutBack);
+        if (offset < 0)
+        {
+            All_Shake(0.2f);
+            All_Flash(0.5f);
+        }
     }
     /// <summary>
     /// 破坏调用
@@ -470,6 +474,20 @@ public class BuildingObj : MonoBehaviour
 
     }
     #endregion
+    #region//表现
+    public virtual void All_Shake(float duraction)
+    {
+        transform.DOKill();
+        transform.localScale = Vector3.one;
+        transform.DOPunchScale(new Vector3(0.2f, -0.1f, 0), duraction).SetEase(Ease.InOutBack);
+    }
+    public virtual void All_Flash(float duraction)
+    {
+
+    }
+
+    #endregion
+
     #region//阴影
     public virtual void DrawShadow()
     {

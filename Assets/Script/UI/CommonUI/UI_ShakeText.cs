@@ -79,7 +79,6 @@ public class UI_ShakeText : MonoBehaviour
             var capturedOriPos = oriPos;
 
             var sequence_Shake = DOTween.Sequence();
-            UnityEngine.Random.InitState(i + seed);
             Vector3 endPos = UnityEngine.Random.insideUnitCircle * dloat_Distance;
             sequence_Shake.Insert(0,
                 DOTween.To(() => pos, x => pos = x, endPos, float_ShakeDuration).SetEase(Ease.InOutSine).SetLoops((int)(int_ShakeTime * 0.5f), LoopType.Yoyo));

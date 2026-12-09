@@ -22,7 +22,6 @@ public class BuildingObj_Machine_TvByFuel : BuildingObj_Machine_ByFuel
     private TileUI_TV tileUI_Bind;
     private int temp_SoundTimer;
     private int temp_SoundDuraction = 2;
-    private System.Random random = new System.Random();
     public BuildingData_Machine_TvByFuel buildingData_Machine_TvByFuel = new BuildingData_Machine_TvByFuel();
 
     public override void AllClinet_OnSecondUpdate(GameEvent.GameEvent_All_UpdateSecond eventData)
@@ -46,7 +45,7 @@ public class BuildingObj_Machine_TvByFuel : BuildingObj_Machine_ByFuel
                 {
                     textMesh_Sound.transform.DOPunchScale(new Vector3(-0.01f, 0.01f, 0), 0.2f).SetEase(Ease.InOutBack);
                     list_String = LocalizationManager.Instance.GetLocalization("Vhs_String", itemData_VHS.I.ToString()).Split("/").ToList();
-                    if (list_String.Count > 0) textMesh_Sound.text = list_String[random.Next(0, list_String.Count)];
+                    if (list_String.Count > 0) textMesh_Sound.text = list_String[UnityEngine.Random.Range(0, list_String.Count)];
                     temp_SoundTimer = 0;
                 }
                 else
